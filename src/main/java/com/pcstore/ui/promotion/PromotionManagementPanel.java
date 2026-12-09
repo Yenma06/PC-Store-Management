@@ -1,0 +1,28 @@
+package com.pcstore.ui.promotion;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import javax.swing.JPanel;
+
+/**
+ * Khuyến mãi và voucher - M5 owns this form.
+ * Design this class in NetBeans GUI Builder. Keep database code in DAO/Service packages.
+ */
+public class PromotionManagementPanel extends JPanel {
+    public PromotionManagementPanel() {
+        initComponents();
+        setBackground(new Color(246, 248, 251));
+        setName("PromotionManagementPanel");
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initComponents() {
+        //GEN-BEGIN:initComponents
+        setLayout(new BorderLayout());
+        //GEN-END:initComponents
+    }
+    public void openPromotionForm() {
+        new com.pcstore.ui.promotion.dialog.PromotionFormDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
+    }
+
+}

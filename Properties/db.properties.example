@@ -1,0 +1,8 @@
+# Copy this file to Properties/db.properties and enter your own SQL Server login.
+# Example for SQL Server using TCP port 1433:
+db.url=jdbc:sqlserver://localhost:1433;databaseName=pc_store_management;encrypt=true;trustServerCertificate=true;loginTimeout=10
+db.user=sa
+db.password=CHANGE_ME
+
+# For SQL Server Express named instance, use this URL instead:
+# db.url=jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=pc_store_management;encrypt=true;trustServerCertificate=true;loginTimeout=10

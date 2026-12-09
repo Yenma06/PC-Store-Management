@@ -1,0 +1,24 @@
+package com.pcstore.ui.product;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import javax.swing.JPanel;
+
+/**
+ * Danh mục và thương hiệu - M2 owns this form.
+ * Design this class in NetBeans GUI Builder. Keep database code in DAO/Service packages.
+ */
+public class CatalogManagementPanel extends JPanel {
+    public CatalogManagementPanel() {
+        initComponents();
+        setBackground(new Color(246, 248, 251));
+        setName("CatalogManagementPanel");
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initComponents() {
+        //GEN-BEGIN:initComponents
+        setLayout(new BorderLayout());
+        //GEN-END:initComponents
+    }
+}

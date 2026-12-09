@@ -1,0 +1,24 @@
+package com.pcstore.ui.report;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import javax.swing.JPanel;
+
+/**
+ * Báo cáo và thống kê - M5 owns this form.
+ * Design this class in NetBeans GUI Builder. Keep database code in DAO/Service packages.
+ */
+public class ReportsPanel extends JPanel {
+    public ReportsPanel() {
+        initComponents();
+        setBackground(new Color(246, 248, 251));
+        setName("ReportsPanel");
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initComponents() {
+        //GEN-BEGIN:initComponents
+        setLayout(new BorderLayout());
+        //GEN-END:initComponents
+    }
+}

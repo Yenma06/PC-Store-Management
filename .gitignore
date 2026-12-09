@@ -1,0 +1,17 @@
+# Maven / Java
+target/
+*.class
+*.log
+
+# Local SQL Server credentials
+Properties/db.properties
+**/db.properties
+.env
+
+# IDE / OS
+.nb-gradle/
+nbproject/private/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+package com.pcstore.ui.product.dialog;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Window;
+import javax.swing.JDialog;
+import javax.swing.WindowConstants;
+
+/** Chi tiết sản phẩm - design this dialog in NetBeans GUI Builder. */
+public class ProductDetailDialog extends JDialog {
+    public ProductDetailDialog() {
+        this((Window) null);
+    }
+
+    public ProductDetailDialog(Window owner) {
+        super(owner, "Chi tiết sản phẩm", ModalityType.APPLICATION_MODAL);
+        initComponents();
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        setMinimumSize(new Dimension(640, 420));
+        setSize(820, 560);
+        setLocationRelativeTo(owner);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initComponents() {
+        //GEN-BEGIN:initComponents
+        getContentPane().setLayout(new BorderLayout());
+        //GEN-END:initComponents
+    }
+}

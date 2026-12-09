@@ -1,0 +1,30 @@
+package com.pcstore.ui.customer.dialog;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Window;
+import javax.swing.JDialog;
+import javax.swing.WindowConstants;
+
+/** Lịch sử mua hàng - design this dialog in NetBeans GUI Builder. */
+public class CustomerHistoryDialog extends JDialog {
+    public CustomerHistoryDialog() {
+        this((Window) null);
+    }
+
+    public CustomerHistoryDialog(Window owner) {
+        super(owner, "Lịch sử mua hàng", ModalityType.APPLICATION_MODAL);
+        initComponents();
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        setMinimumSize(new Dimension(640, 420));
+        setSize(820, 560);
+        setLocationRelativeTo(owner);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initComponents() {
+        //GEN-BEGIN:initComponents
+        getContentPane().setLayout(new BorderLayout());
+        //GEN-END:initComponents
+    }
+}
