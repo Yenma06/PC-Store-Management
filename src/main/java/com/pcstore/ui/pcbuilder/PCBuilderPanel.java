@@ -28,4 +28,7 @@ public class PCBuilderPanel extends JPanel {
         new com.pcstore.ui.pcbuilder.dialog.PCBuildSaveDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
 
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // End of variables declaration//GEN-END:variables
 }
