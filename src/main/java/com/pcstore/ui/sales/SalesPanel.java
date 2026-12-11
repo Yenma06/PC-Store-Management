@@ -28,4 +28,7 @@ public class SalesPanel extends JPanel {
         new com.pcstore.ui.sales.dialog.InvoiceDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
 
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // End of variables declaration//GEN-END:variables
 }
