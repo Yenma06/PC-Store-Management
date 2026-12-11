@@ -13,6 +13,7 @@ Các Form thực tế nằm trong `src/main/java/com/pcstore/ui`. Tất cả đ�
 | EmployeeFormDialog | `ui/employee/dialog/EmployeeFormDialog.java` | JDialog | Có |
 | AccountInfoDialog | `ui/dialog/AccountInfoDialog.java` | JDialog | Có |
 | ChangePasswordDialog | `ui/dialog/ChangePasswordDialog.java` | JDialog | Có |
+| StoreInfoDialog | `ui/dialog/StoreInfoDialog.java` | JDialog | Có |
 
 ## M2
 
@@ -62,4 +63,4 @@ Các Form thực tế nằm trong `src/main/java/com/pcstore/ui`. Tất cả đ�
 | ReturnDetailDialog | `ui/aftersales/dialog/ReturnDetailDialog.java` | JDialog |
 | ReportsPanel | `ui/report/ReportsPanel.java` | JPanel |
 
-Tổng số Form GUI Builder: 1 LoginForm + 14 JPanel + 19 JDialog = 34. Cộng MainForm source-managed là 35 màn hình/cửa sổ. MainForm không mở Design Builder để bảo toàn CardLayout và điều hướng.
+Tổng số Form GUI Builder: 1 LoginForm + 14 JPanel + 20 JDialog = 35. Cộng MainForm source-managed là 36 Form mục tiêu theo bảng phân công. MainForm không mở Design Builder để bảo toàn CardLayout và điều hướng. StoreInfoDialog thuộc M1, phục vụ F45.

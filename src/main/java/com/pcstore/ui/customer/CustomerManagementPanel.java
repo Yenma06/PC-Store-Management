@@ -15,12 +15,11 @@ public class CustomerManagementPanel extends JPanel {
         setName("CustomerManagementPanel");
     }
 
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
     private void initComponents() {
-        //GEN-BEGIN:initComponents
         setLayout(new BorderLayout());
-        //GEN-END:initComponents
-    }
+    }// </editor-fold>//GEN-END:initComponents
     public void openCustomerForm() {
         new com.pcstore.ui.customer.dialog.CustomerFormDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }

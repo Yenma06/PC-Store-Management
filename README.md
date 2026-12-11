@@ -3,8 +3,8 @@
 ## Trạng thái
 
 - Đã có Maven project và điểm chạy `com.pcstore.Main`.
-- Đã có `MainForm` hoạt động với Sidebar cố định, Header cố định và CardLayout chuyển 13 trang.
-- 14 JPanel Form module, 1 LoginForm và 19 JDialog Form dạng khung để các thành viên mở tab Design trong NetBeans.
+- Đã có `MainForm` hoạt động với Sidebar cố định, Header cố định và CardLayout chuyển 14 trang.
+- 35 Form GUI Builder gồm 1 LoginForm (JFrame), 14 JPanel và 20 JDialog; cộng MainForm source-managed là 36 Form mục tiêu theo bảng phân công.
 - Đã có kết nối SQL Server qua JDBC, file cấu hình mẫu, class kiểm tra kết nối, DAO đọc dữ liệu, model cơ bản và service khởi đầu (bao gồm transaction tạo đơn bán).
 
 ## Công nghệ

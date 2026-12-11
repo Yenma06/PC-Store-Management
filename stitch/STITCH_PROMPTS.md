@@ -330,3 +330,157 @@ Use the existing PC STORE MANAGEMENT visual design system exactly. This is a mod
 - Đổi trả ở mức `return_requests`; không có `return_items` hoặc liên kết trực tiếp đến từng dòng sản phẩm trả.
 - Khuyến mãi lưu trong `promotions`; không có giới hạn lượt sử dụng hay bảng gắn promotion vào từng SKU/category.
 - Build PC lưu các loại CPU, MAINBOARD, RAM, SSD, VGA, PSU, CASE, MONITOR, OTHER; thông số tương thích là text trong `products.technical_specs`, không phải cột chuẩn hóa riêng.
+
+
+---
+
+# B. Sắp xếp lại Stitch theo bảng phân công JAVA chính thức
+
+Phần này **được ưu tiên hơn mọi cách phân công cũ** nếu có nội dung khác nhau. Nguồn chuẩn là `Bảng phân công JAVA.docx`.
+
+## Cơ cấu 5 thành viên – 36 Form
+
+| Thành viên | Form | Chức năng |
+|---|---:|---|
+| L – M1 Hệ thống | 8 | F01–F08, F45 |
+| Hoàn – M2 Sản phẩm & Build PC | 7 | F09–F18 |
+| Trang – M3 Khách hàng & Bán hàng | 8 | F19–F27 |
+| Hải – M4 Kho & Nhà cung cấp | 6 | F29–F36, F43 |
+| Phước – M5 Khuyến mãi & Hậu mãi | 7 | F28, F37–F42, F44, F46–F47 |
+| **Tổng** | **36** | **47 chức năng** |
+
+MainForm là một JFrame source-managed thuộc M1; không tạo Form Builder cho MainForm. Các Form còn lại gồm 1 LoginForm, 14 JPanel và 20 JDialog, có cặp `.java` + `.form`.
+
+## Master Prompt – Tổ chức lại canvas theo 5 thành viên
+
+Dán prompt dưới đây vào **project Stitch hiện tại**. Yêu cầu Stitch ưu tiên nhóm/sắp xếp các màn hình đã có, không tạo bản sao màn hình.
+
+```text
+You are organizing the existing PC STORE MANAGEMENT Stitch project for a five-member Java Swing team.
+
+Use the official assignment below as the single source of truth. Organize the existing canvas into exactly five clearly separated member areas. Do not invent owners, forms, screens or features. Do not change the approved MainForm design system.
+
+Create these five labeled canvas areas:
+
+01_M1_SYSTEM — Owner: L
+Forms (8):
+- MainForm (JFrame, source-managed reference only; not a NetBeans GUI Builder form)
+- LoginForm (JFrame)
+- DashboardPanel (JPanel)
+- EmployeeManagementPanel (JPanel)
+- EmployeeFormDialog (JDialog)
+- AccountInfoDialog (JDialog)
+- ChangePasswordDialog (JDialog)
+- StoreInfoDialog (JDialog)
+
+Functions: F01-F08 and F45.
+M1 alone owns the app shell, fixed sidebar, fixed header, global navigation, UI theme and navigation icons.
+
+02_M2_PRODUCT_PC_BUILDER — Owner: Hoan
+Forms (7):
+- ProductManagementPanel (JPanel)
+- CatalogManagementPanel (JPanel; tabs Danh mục and Thương hiệu)
+- ProductFormDialog (JDialog)
+- ProductDetailDialog (JDialog)
+- PCBuilderPanel (JPanel)
+- ComponentPickerDialog (JDialog)
+- PCBuildSaveDialog (JDialog)
+
+Functions: F09-F18.
+
+03_M3_CUSTOMER_SALES — Owner: Trang
+Forms (8):
+- CustomerManagementPanel (JPanel)
+- CustomerFormDialog (JDialog)
+- CustomerHistoryDialog (JDialog)
+- SalesPanel (JPanel)
+- CheckoutDialog (JDialog)
+- InvoiceDialog (JDialog)
+- OrderManagementPanel (JPanel)
+- OrderDetailDialog (JDialog)
+
+Functions: F19-F27. M3 owns checkout and applying a voucher during checkout. M3 must not own or redesign the promotion administration forms.
+
+04_M4_INVENTORY_SUPPLIER — Owner: Hai
+Forms (6):
+- InventoryPanel (JPanel)
+- StockHistoryPanel (JPanel)
+- StockAdjustmentDialog (JDialog)
+- SupplierImportPanel (JPanel; tabs Nhà cung cấp and Phiếu nhập)
+- SupplierFormDialog (JDialog)
+- ImportReceiptDialog (JDialog)
+
+Functions: F29-F36 and F43. F43 inventory and best-selling report data belongs to M4. Present it as a tab/section in InventoryPanel or StockHistoryPanel; do not add a seventh Form.
+
+05_M5_PROMOTION_AFTERSALES_REPORTS — Owner: Phuoc
+Forms (7):
+- PromotionManagementPanel (JPanel)
+- PromotionFormDialog (JDialog)
+- WarrantyReturnPanel (JPanel; tabs Bảo hành and Đổi trả)
+- WarrantyDetailDialog (JDialog)
+- ReturnRequestDialog (JDialog)
+- ReturnDetailDialog (JDialog)
+- ReportsPanel (JPanel)
+
+Functions: F28, F37-F42, F44, F46-F47. M5 owns promotion display/administration, warranty, returns, customer feedback, revenue reporting and CSV export. M5 supplies voucher validation logic to M3 but does not redesign or own CheckoutDialog.
+
+CANVAS ORGANIZATION:
+- Group the existing designs into these five owner areas.
+- Prefix screen titles with member and Java class, for example M3_CheckoutDialog.
+- Show the Java class name, Swing type and F-code beside each screen.
+- If a screen already exists, group it instead of creating a duplicate.
+- Create a missing reference design only for StoreInfoDialog.
+- Create a small overview board linking the five member areas.
+- Do not generate all detailed screens again.
+
+SHARED DESIGN SYSTEM:
+- Preserve the approved MainForm visual identity: dark navy sidebar, white header, blue accent, light workspace, same typography and spacing.
+- Every JPanel design represents only the central workspace. Do not redraw the sidebar/header inside a JPanel.
+- Every JDialog is a modal child window and must not contain the parent sidebar/header.
+- Use Vietnamese interface labels and desktop 1440x900 references.
+- Use Swing-friendly controls: JPanel, JLabel, JButton, JTextField, JComboBox, JTable, JScrollPane, JTabbedPane and JDialog.
+- Do not create mobile layouts or web React pages.
+
+DATABASE BOUNDARY:
+- Follow the existing official SQL Server schema. Do not invent unsupported stored fields or tables.
+- Do not show a separate payment table, invoice table, voucher table, stock movement ledger, return item table or support ticket table as if they exist.
+- Do not invent VAT/e-invoice data or real bank gateway confirmation.
+- Preserve the functional owner assignments above even where modules interact.
+
+The final canvas must show exactly five owner areas and these form counts: 8, 7, 8, 6, 7 (36 total including source-managed MainForm).
+```
+
+## Prompt bổ sung – StoreInfoDialog (M1/F45)
+
+```text
+Create one modal JDialog reference screen named M1_StoreInfoDialog for PC STORE MANAGEMENT.
+
+Purpose: display store information and customer-facing store policies, owned by M1 and mapped to F45.
+
+Use the existing PC STORE navy/blue visual design system. This is a modal child dialog, not a new application page. Do not draw the parent sidebar or header. Use a clean 820x560 desktop dialog.
+
+Sections:
+- Store name and store logo area
+- Store address, phone and email
+- Business hours
+- Customer support contact
+- Policy tabs or sections: Đổi trả, Bảo hành, Thanh toán, Giao hàng
+- Buttons: Chỉnh sửa, Lưu thay đổi, Đóng
+
+Use Vietnamese labels. Do not invent legal terms, tax numbers or real contact details; use clearly marked sample placeholders. The design must be recreatable with Java Swing JDialog, JPanel, JLabel, JTextField, JTextArea, JTabbedPane and JButton.
+
+Java class: com.pcstore.ui.dialog.StoreInfoDialog.
+Owner: M1.
+Feature: F45.
+```
+
+## Quy tắc thực hiện cho thành viên
+
+1. Chỉ thiết kế màn hình thuộc khu vực được giao.
+2. Không tạo lại MainForm, Sidebar, Header hoặc icon toàn cục nếu không phải M1.
+3. JPanel chỉ thiết kế phần nội dung trung tâm.
+4. JDialog không chứa Sidebar/Header.
+5. Tạo một màn hình mỗi lần; duyệt màn hình đó trước khi tiếp tục.
+6. Lưu ảnh tại `Resources/Stitch/M1` đến `Resources/Stitch/M5`, dùng đúng tên class Java.
+7. Sau khi duyệt thiết kế, dựng lại bằng NetBeans GUI Builder; commit cả `.java` và `.form`.
+

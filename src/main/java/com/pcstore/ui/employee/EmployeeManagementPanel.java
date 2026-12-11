@@ -15,12 +15,11 @@ public class EmployeeManagementPanel extends JPanel {
         setName("EmployeeManagementPanel");
     }
 
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
     private void initComponents() {
-        //GEN-BEGIN:initComponents
         setLayout(new BorderLayout());
-        //GEN-END:initComponents
-    }
+    }// </editor-fold>//GEN-END:initComponents
     public void openEmployeeForm() {
         new com.pcstore.ui.employee.dialog.EmployeeFormDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }

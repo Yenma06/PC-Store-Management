@@ -15,12 +15,11 @@ public class ProductManagementPanel extends JPanel {
         setName("ProductManagementPanel");
     }
 
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
     private void initComponents() {
-        //GEN-BEGIN:initComponents
         setLayout(new BorderLayout());
-        //GEN-END:initComponents
-    }
+    }// </editor-fold>//GEN-END:initComponents
     public void openProductForm() {
         new com.pcstore.ui.product.dialog.ProductFormDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
@@ -28,4 +27,7 @@ public class ProductManagementPanel extends JPanel {
         new com.pcstore.ui.product.dialog.ProductDetailDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
 
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // End of variables declaration//GEN-END:variables
 }
