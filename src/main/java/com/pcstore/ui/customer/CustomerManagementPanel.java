@@ -28,4 +28,7 @@ public class CustomerManagementPanel extends JPanel {
         new com.pcstore.ui.customer.dialog.CustomerHistoryDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
 
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // End of variables declaration//GEN-END:variables
 }
