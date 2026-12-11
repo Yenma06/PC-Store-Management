@@ -27,8 +27,9 @@
 | Thêm/sửa nhân viên | `src/main/java/com/pcstore/ui/employee/dialog/EmployeeFormDialog.java` → Design |
 | Thông tin tài khoản | `src/main/java/com/pcstore/ui/dialog/AccountInfoDialog.java` → Design |
 | Đổi mật khẩu | `src/main/java/com/pcstore/ui/dialog/ChangePasswordDialog.java` → Design |
+| Thông tin cửa hàng và chính sách (F45) | `src/main/java/com/pcstore/ui/dialog/StoreInfoDialog.java` → Design |
 
-M1 là người duy nhất sửa `MainForm.java`. Có sẵn `service/PasswordService.java` để hash/verify PBKDF2; vẫn cần triển khai giao diện Login và cập nhật password_hash bằng thao tác khởi tạo an toàn. MainForm hiện chạy được ở chế độ thiết kế và điều hướng tới các JPanel. Login chưa được bật làm điểm vào vì seed SQL có `password_hash = NULL`; cần tạo hash/luồng khởi tạo mật khẩu trước khi xác thực.
+M1 là người duy nhất sửa `MainForm.java`. M1 cũng sở hữu `StoreInfoDialog` cho F45; cửa sổ này được mở từ menu Tài khoản trên Header. Có sẵn `service/PasswordService.java` để hash/verify PBKDF2; vẫn cần triển khai giao diện Login và cập nhật password_hash bằng thao tác khởi tạo an toàn. MainForm hiện chạy được ở chế độ thiết kế và điều hướng tới các JPanel. Login chưa được bật làm điểm vào vì seed SQL có `password_hash = NULL`; cần tạo hash/luồng khởi tạo mật khẩu trước khi xác thực.
 
 ## M2 – Sản phẩm và Build PC
 
@@ -70,7 +71,7 @@ DAO khởi đầu: `dao/CustomerDAO.java`, `dao/SalesOrderDAO.java`. Có service
 | Thêm/sửa nhà cung cấp | `ui/supplier/dialog/SupplierFormDialog.java` |
 | Lập phiếu nhập | `ui/supplier/dialog/ImportReceiptDialog.java` |
 
-DAO khởi đầu: `dao/InventoryDAO.java`, `dao/StockHistoryDAO.java`, `dao/SupplierDAO.java`, `dao/PurchaseReceiptDAO.java`; service kho/nhập: `service/InventoryService.java`, `service/PurchaseReceiptService.java`. Schema có phiếu nhập và tồn kho nhưng không có bảng ledger `stock_transactions`; không trình bày lịch sử điều chỉnh như dữ liệu được lưu riêng.
+DAO khởi đầu: `dao/InventoryDAO.java`, `dao/StockHistoryDAO.java`, `dao/SupplierDAO.java`, `dao/PurchaseReceiptDAO.java`; service kho/nhập: `service/InventoryService.java`, `service/PurchaseReceiptService.java`. M4 sở hữu F43 – báo cáo tồn kho và sản phẩm bán chạy (có thể đặt thành tab trong `InventoryPanel`). Schema có phiếu nhập và tồn kho nhưng không có bảng ledger `stock_transactions`; không trình bày lịch sử điều chỉnh như dữ liệu được lưu riêng.
 
 ## M5 – Khuyến mãi, bảo hành, đổi trả, báo cáo
 
@@ -84,7 +85,7 @@ DAO khởi đầu: `dao/InventoryDAO.java`, `dao/StockHistoryDAO.java`, `dao/Sup
 | Chi tiết yêu cầu đổi trả | `ui/aftersales/dialog/ReturnDetailDialog.java` |
 | Báo cáo | `ui/report/ReportsPanel.java` |
 
-DAO khởi đầu: `dao/PromotionDAO.java`, `dao/AfterSalesDAO.java`, `dao/ReportDAO.java`. Voucher và chương trình cùng dùng bảng `promotions`; không tạo bảng voucher mới.
+M5 sở hữu F28 (hiển thị chương trình khuyến mãi), F37–F42 (bảo hành, đổi trả, phản hồi và doanh thu), F44 (xuất CSV), F46 (quản lý chương trình) và F47 (quản lý voucher). F43 thuộc M4. M3 chỉ gọi nghiệp vụ voucher từ checkout và không sửa Form của M5. DAO khởi đầu: `dao/PromotionDAO.java`, `dao/AfterSalesDAO.java`, `dao/ReportDAO.java`. Voucher và chương trình cùng dùng bảng `promotions`; không tạo bảng voucher mới.
 
 ---
 
