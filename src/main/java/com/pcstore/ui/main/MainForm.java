@@ -17,6 +17,7 @@ import com.pcstore.ui.aftersales.WarrantyReturnPanel;
 import com.pcstore.ui.report.ReportsPanel;
 import com.pcstore.ui.dialog.AccountInfoDialog;
 import com.pcstore.ui.dialog.ChangePasswordDialog;
+import com.pcstore.ui.dialog.StoreInfoDialog;
 import com.pcstore.ui.theme.UITheme;
 import com.pcstore.ui.theme.NavIcon;
 
