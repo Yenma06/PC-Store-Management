@@ -286,8 +286,12 @@ public class MainForm extends JFrame {
         info.addActionListener(e -> new AccountInfoDialog(this).setVisible(true));
         javax.swing.JMenuItem password = new javax.swing.JMenuItem("Đổi mật khẩu");
         password.addActionListener(e -> new ChangePasswordDialog(this).setVisible(true));
+        javax.swing.JMenuItem storeInfo = new javax.swing.JMenuItem("Thông tin cửa hàng và chính sách");
+        storeInfo.addActionListener(e -> new StoreInfoDialog(this).setVisible(true));
         popup.add(info);
         popup.add(password);
+        popup.addSeparator();
+        popup.add(storeInfo);
         popup.show(anchor, 0, anchor.getHeight());
     }
 
