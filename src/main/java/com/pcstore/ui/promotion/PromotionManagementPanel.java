@@ -15,12 +15,11 @@ public class PromotionManagementPanel extends JPanel {
         setName("PromotionManagementPanel");
     }
 
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
     private void initComponents() {
-        //GEN-BEGIN:initComponents
         setLayout(new BorderLayout());
-        //GEN-END:initComponents
-    }
+    }// </editor-fold>//GEN-END:initComponents
     public void openPromotionForm() {
         new com.pcstore.ui.promotion.dialog.PromotionFormDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
