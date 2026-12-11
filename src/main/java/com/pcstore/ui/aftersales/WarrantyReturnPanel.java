@@ -31,4 +31,7 @@ public class WarrantyReturnPanel extends JPanel {
         new com.pcstore.ui.aftersales.dialog.ReturnDetailDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
 
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // End of variables declaration//GEN-END:variables
 }
