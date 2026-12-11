@@ -15,12 +15,11 @@ public class OrderManagementPanel extends JPanel {
         setName("OrderManagementPanel");
     }
 
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
     private void initComponents() {
-        //GEN-BEGIN:initComponents
         setLayout(new BorderLayout());
-        //GEN-END:initComponents
-    }
+    }// </editor-fold>//GEN-END:initComponents
     public void openOrderDetailDialog() {
         new com.pcstore.ui.sales.dialog.OrderDetailDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
