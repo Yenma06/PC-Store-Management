@@ -15,12 +15,11 @@ public class InventoryPanel extends JPanel {
         setName("InventoryPanel");
     }
 
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
     private void initComponents() {
-        //GEN-BEGIN:initComponents
         setLayout(new BorderLayout());
-        //GEN-END:initComponents
-    }
+    }// </editor-fold>//GEN-END:initComponents
     public void openStockAdjustmentDialog() {
         new com.pcstore.ui.inventory.dialog.StockAdjustmentDialog(javax.swing.SwingUtilities.getWindowAncestor(this)).setVisible(true);
     }
