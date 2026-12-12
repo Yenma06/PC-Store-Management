@@ -17,9 +17,10 @@ Các mục sau đã được xử lý trong nhánh fix/pre-handoff-integration v
 
 - M1 shell logout: clear session và quay về LoginForm.
 - M1 StoreHomePanel gọi `ProductService.featuredProducts(4)` của M2; không gọi ProductDAO trực tiếp và không tải toàn bộ catalog về trang chủ.
-- M2 ProductService có read API lấy sản phẩm nổi bật; tồn tại chi nhánh phải lấy qua InventoryService M4.
+- M2 ProductService có read API lấy sản phẩm nổi bật và `sellingPriceForOrder(connection, productId)` để M3 đọc lại giá hiện tại; tồn tại chi nhánh phải lấy qua InventoryService M4.
 - M4 InventoryService có `availableQuantity(storeId, productId)` để đọc tồn và `decrementForSale(connection, storeId, productId, quantity)` để khóa/kiểm tra/trừ tồn trong transaction.
-- M3 SalesService gọi M4 bằng cùng JDBC Connection; không được viết SQL UPDATE inventory.
+- M5 PromotionService có `validateForCheckout(connection, promotionCode, subtotal)` để M3 xác thực voucher và nhận promotionId/discountAmount.
+- M3 SalesService gọi M2/M4/M5 bằng cùng JDBC Connection; server tự tính lại giá/chiết khấu/tổng tiền, kiểm tra chủ đơn với AppSession và không được viết SQL UPDATE inventory.
 - OrderDraft hỗ trợ STORE/CUSTOMER, employeeId nullable đúng cho đơn khách và yêu cầu storeId/thông tin người nhận.
 - SalesOrderDAO dùng LEFT JOIN employees nên không bỏ đơn online.
 - PCBuildDAO có `findByCustomer(customerId)`.
