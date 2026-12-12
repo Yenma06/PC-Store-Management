@@ -65,9 +65,11 @@ git status
 Stage đúng file thuộc module mình, ví dụ:
 
 ```bash
-git add src/main/java/com/pcstore/ui/<package-cua-ban>/
-git add src/main/java/com/pcstore/dao/<file-do-ban-so-huu>.java
-git add src/main/java/com/pcstore/service/<file-do-ban-so-huu>.java
+# Ví dụ M2 stage package UI product của mình; member khác thay bằng package được giao.
+git add src/main/java/com/pcstore/ui/product/
+# Chỉ stage DAO/Service nếu file đó thuộc ownership của bạn.
+git add src/main/java/com/pcstore/dao/ProductDAO.java
+git add src/main/java/com/pcstore/service/ProductService.java
 git commit -m "feat(Mx): implement assigned module"
 git push -u origin feature/memberX-module
 ```
