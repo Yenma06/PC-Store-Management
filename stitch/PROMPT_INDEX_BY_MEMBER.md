@@ -148,4 +148,4 @@ DESIGN RULES:
 
 ## Quy tắc dùng prompt riêng
 
-Sau khi sắp xếp canvas, từng thành viên chỉ tạo/hoàn thiện màn hình nằm trong đúng ô hàng của mình. Prompt chi tiết từng màn hình nằm trong STITCH_PROMPTS.md. M1 sở hữu Prompt 36 (StoreHomePanel) và Prompt 44 (CustomerProfilePanel); các prompt khác giữ owner trong bảng trên.
+Sau khi sắp xếp canvas, từng thành viên chỉ tạo/hoàn thiện màn hình nằm trong đúng ô hàng của mình. Prompt chi tiết từng màn hình nằm trong STITCH_PROMPTS.md. M1 sở hữu Prompt 36 (StoreHomePanel), Prompt 44 (CustomerProfilePanel) và Prompt 48 (chỉnh CustomerMainForm để hiển thị StoreHomePanel làm trang mặc định, bỏ các nhãn kỹ thuật khỏi giao diện khách). Khi thiết kế lại trang chủ, dùng Prompt 36 cho nội dung và Prompt 48 để đặt nội dung đó vào khung CustomerMainForm.
