@@ -1,18 +1,27 @@
 package com.pcstore.service;
 
 import com.pcstore.dao.JdbcExecutor;
+import com.pcstore.model.CartItem;
 import com.pcstore.model.OrderDraft;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * M3 owns order creation and the transaction.
- * Inventory SQL is encapsulated by M4's InventoryService and uses this same connection.
+ * Product prices are re-read through M2; voucher validation through M5;
+ * inventory locking/decrement through M4. All use the same JDBC connection.
  */
 public class SalesService {
     private final InventoryService inventoryService = new InventoryService();
+    private final ProductService productService = new ProductService();
+    private final PromotionService promotionService = new PromotionService();
+
+    private record PricedItem(CartItem source, BigDecimal unitPrice, BigDecimal lineTotal) { }
 
     public long createPaidOrder(OrderDraft draft) throws SQLException {
         if (draft == null) throw new IllegalArgumentException("Đơn hàng không được null.");
@@ -21,6 +30,22 @@ public class SalesService {
     }
 
     private long createOrderInTransaction(Connection connection, OrderDraft draft) throws SQLException {
+        // Re-read the current sale price from M2's ProductService. Never trust UI prices/totals.
+        List<PricedItem> pricedItems = new ArrayList<>();
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (CartItem item : draft.items()) {
+            BigDecimal unitPrice = productService.sellingPriceForOrder(connection, item.productId());
+            BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(item.quantity()));
+            pricedItems.add(new PricedItem(item, unitPrice, lineTotal));
+            subtotal = subtotal.add(lineTotal);
+        }
+
+        // Validate the voucher through M5 inside the same transaction.
+        PromotionService.VoucherResult voucher =
+                promotionService.validateForCheckout(connection, draft.promotionCode(), subtotal);
+        BigDecimal discount = voucher.discountAmount();
+        BigDecimal total = subtotal.subtract(discount).max(BigDecimal.ZERO);
+
         String insertOrder = "INSERT INTO dbo.sales_orders("
                 + "order_code,customer_id,employee_id,store_id,subtotal,discount_amount,total_amount,"
                 + "payment_method,payment_status,order_status,promotion_id,order_channel,"
@@ -37,15 +62,15 @@ public class SalesService {
             else statement.setLong(3, draft.employeeId());
 
             statement.setLong(4, draft.storeId());
-            statement.setBigDecimal(5, draft.subtotal());
-            statement.setBigDecimal(6, draft.discountAmount());
-            statement.setBigDecimal(7, draft.totalAmount());
+            statement.setBigDecimal(5, subtotal);
+            statement.setBigDecimal(6, discount);
+            statement.setBigDecimal(7, total);
             statement.setString(8, draft.paymentMethod());
             statement.setString(9, draft.paymentStatus());
             statement.setString(10, draft.orderStatus());
 
-            if (draft.promotionId() == null) statement.setNull(11, java.sql.Types.BIGINT);
-            else statement.setLong(11, draft.promotionId());
+            if (voucher.promotionId() == null) statement.setNull(11, java.sql.Types.BIGINT);
+            else statement.setLong(11, voucher.promotionId());
 
             statement.setString(12, draft.orderChannel());
             statement.setString(13, draft.recipientName());
@@ -62,15 +87,16 @@ public class SalesService {
         String insertItem = "INSERT INTO dbo.sales_order_items"
                 + "(order_id,product_id,quantity,unit_price,line_total) VALUES(?,?,?,?,?)";
         try (PreparedStatement itemStatement = connection.prepareStatement(insertItem)) {
-            for (var item : draft.items()) {
+            for (PricedItem priced : pricedItems) {
+                CartItem item = priced.source();
                 itemStatement.setLong(1, orderId);
                 itemStatement.setLong(2, item.productId());
                 itemStatement.setInt(3, item.quantity());
-                itemStatement.setBigDecimal(4, item.unitPrice());
-                itemStatement.setBigDecimal(5, item.lineTotal());
+                itemStatement.setBigDecimal(4, priced.unitPrice());
+                itemStatement.setBigDecimal(5, priced.lineTotal());
                 itemStatement.executeUpdate();
 
-                // M4 performs the stock lock/check/decrement on the same transaction connection.
+                // M4 performs the stock lock/check/decrement on this same transaction connection.
                 inventoryService.decrementForSale(
                         connection, draft.storeId(), item.productId(), item.quantity());
             }
