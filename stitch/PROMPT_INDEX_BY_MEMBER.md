@@ -1,55 +1,151 @@
-# Stitch Prompt Index – 49 màn hình cho 5 thành viên
+# Stitch Prompt Index – 49 màn hình PC STORE
 
-**Mục tiêu:** 49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed.
+**Tổng mục tiêu:** 49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed.
 
-| Owner | Số form | Phạm vi |
-|---|---:|---|
-| M1 – L | 9 (7 builder + 2 source) | Auth, hai shell, Dashboard, nhân viên |
-| M2 – Hoàn | 11 | Product, PC Builder, customer catalog |
-| M3 – Trang | 13 | Customer admin, POS, cart, checkout, order/profile |
-| M4 – Hải | 6 | Inventory, supplier, receipts |
-| M5 – Phước | 10 | Promotion, aftersales, reports, customer warranty/return |
+| Hàng canvas | Owner | Tổng | Nội dung |
+|---|---|---:|---|
+| 1 | M1 – L | 11 | Login, hai shell, trang chủ/hồ sơ khách, Dashboard/nhân viên |
+| 2 | M2 – Hoàn | 10 | Product, catalog, PC Builder |
+| 3 | M3 – Trang | 12 | Customer admin, POS, cart, checkout, order |
+| 4 | M4 – Hải | 6 | Inventory, supplier, receipt |
+| 5 | M5 – Phước | 10 | Promotion, after-sales, reports |
 
-## M1 – Auth & shells
+## M1 – L (11)
 
-MainForm (source-managed), CustomerMainForm (source-managed), LoginForm (login chọn Nhân viên/Khách hàng + đăng ký khách), DashboardPanel, EmployeeManagementPanel, EmployeeFormDialog, AccountInfoDialog, ChangePasswordDialog, StoreInfoDialog. F01–F08, F45, C01.
+**Cột khách hàng – bên trái:** LoginForm (cửa ngõ chung), CustomerMainForm (source-managed shell), StoreHomePanel, CustomerProfilePanel.
 
-## M2 – Product & PC
+**Cột nhân viên – bên phải:** MainForm (source-managed shell), DashboardPanel, EmployeeManagementPanel, EmployeeFormDialog, AccountInfoDialog, ChangePasswordDialog, StoreInfoDialog.
 
-ProductManagementPanel, CatalogManagementPanel, ProductFormDialog, ProductDetailDialog, PCBuilderPanel, ComponentPickerDialog, PCBuildSaveDialog, StoreHomePanel, StoreCatalogPanel, StoreProductDetailDialog, CustomerPCBuilderPanel. F09–F18, C02–C05.
+## M2 – Hoàn (10)
 
-## M3 – Customer & sales
+**Cột khách hàng – bên trái:** StoreCatalogPanel, StoreProductDetailDialog, CustomerPCBuilderPanel.
 
-CustomerManagementPanel, CustomerFormDialog, CustomerHistoryDialog, SalesPanel, CheckoutDialog, InvoiceDialog, OrderManagementPanel, OrderDetailDialog, CustomerCartPanel, CustomerCheckoutDialog, CustomerOrderHistoryPanel, CustomerOrderDetailDialog, CustomerProfilePanel. F19–F27, C06–C10.
+**Cột nhân viên – bên phải:** ProductManagementPanel, CatalogManagementPanel, ProductFormDialog, ProductDetailDialog, PCBuilderPanel, ComponentPickerDialog, PCBuildSaveDialog.
 
-## M4 – Inventory & supplier
+## M3 – Trang (12)
 
-InventoryPanel, StockHistoryPanel, StockAdjustmentDialog, SupplierImportPanel, SupplierFormDialog, ImportReceiptDialog. F29–F36, F43, C14 data contract.
+**Cột khách hàng – bên trái:** CustomerCartPanel, CustomerCheckoutDialog, CustomerOrderHistoryPanel, CustomerOrderDetailDialog.
 
-## M5 – Promotion & after-sales
+**Cột nhân viên – bên phải:** CustomerManagementPanel, CustomerFormDialog, CustomerHistoryDialog, SalesPanel, CheckoutDialog, InvoiceDialog, OrderManagementPanel, OrderDetailDialog.
 
-PromotionManagementPanel, PromotionFormDialog, WarrantyReturnPanel, WarrantyDetailDialog, ReturnRequestDialog, ReturnDetailDialog, ReportsPanel, CustomerPromotionPanel, CustomerWarrantyPanel, CustomerReturnRequestDialog. F28, F37–F42, F44, F46–F47, C11–C13.
+## M4 – Hải (6)
 
-## Master prompt sắp xếp canvas
+**Cột khách hàng – bên trái:** không có Form riêng. Thêm một note/integration card: M4 cung cấp dữ liệu tồn theo cửa hàng cho catalog, chi tiết sản phẩm, giỏ hàng; chỉ M4 sở hữu InventoryService.
+
+**Cột nhân viên – bên phải:** InventoryPanel, StockHistoryPanel, StockAdjustmentDialog, SupplierImportPanel, SupplierFormDialog, ImportReceiptDialog.
+
+## M5 – Phước (10)
+
+**Cột khách hàng – bên trái:** CustomerPromotionPanel, CustomerWarrantyPanel, CustomerReturnRequestDialog.
+
+**Cột nhân viên – bên phải:** PromotionManagementPanel, PromotionFormDialog, WarrantyReturnPanel, WarrantyDetailDialog, ReturnRequestDialog, ReturnDetailDialog, ReportsPanel.
+
+## Prompt sắp xếp canvas 2 cột × 5 hàng
+
+Dán nguyên prompt sau vào project Stitch hiện tại:
 
 ```text
-Organize the existing PC STORE Stitch project for a Java Swing / NetBeans desktop application with TWO distinct user experiences. Do not create a web app, mobile app, HTML or React source. Reuse/group existing screens; do not regenerate all of them.
+Reorganize the EXISTING PC STORE Stitch project into one clear assignment board for the five-member Java Swing team. Reuse and move/group existing screens; do not regenerate all screens and do not duplicate any screen.
 
-M1 – L: AUTH & SHELL (9): MainForm (source-managed employee JFrame), CustomerMainForm (source-managed customer JFrame), LoginForm (shared login, account type Employee/Customer, customer registration only), DashboardPanel, EmployeeManagementPanel, EmployeeFormDialog, AccountInfoDialog, ChangePasswordDialog, StoreInfoDialog.
+CANVAS STRUCTURE:
+- Make exactly TWO vertical columns:
+  LEFT COLUMN title: "KHÁCH HÀNG – CUSTOMER STOREFRONT"
+  RIGHT COLUMN title: "NHÂN VIÊN – STAFF MANAGEMENT"
+- Make exactly FIVE horizontal rows, ordered TOP TO BOTTOM:
+  Row 1: M1 – L
+  Row 2: M2 – Hoàn
+  Row 3: M3 – Trang
+  Row 4: M4 – Hải
+  Row 5: M5 – Phước
+- Each row spans both columns. Put that member's customer-owned screens in the LEFT cell and staff-owned screens in the RIGHT cell.
+- Add a clear row header with member name and form count.
+- Every screen card must show its exact Java class name, Swing type (JFrame/JPanel/JDialog), and one owner only.
+- Maintain enough space for screen thumbnails; use a large landscape board. Do not arrange all forms as one long vertical list.
 
-M2 – HOAN: PRODUCT & PC (11): ProductManagementPanel, CatalogManagementPanel, ProductFormDialog, ProductDetailDialog, PCBuilderPanel, ComponentPickerDialog, PCBuildSaveDialog, StoreHomePanel, StoreCatalogPanel, StoreProductDetailDialog, CustomerPCBuilderPanel.
+ROW 1 – M1 / L:
+LEFT / CUSTOMER:
+1. LoginForm – JFrame / shared entry; includes Employee or Customer account selector and Customer Register mode.
+2. CustomerMainForm – JFrame source-managed shell reference, not a GUI Builder form.
+3. StoreHomePanel – JPanel.
+4. CustomerProfilePanel – JPanel.
+RIGHT / STAFF:
+1. MainForm – JFrame source-managed shell reference, not a GUI Builder form.
+2. DashboardPanel – JPanel.
+3. EmployeeManagementPanel – JPanel.
+4. EmployeeFormDialog – JDialog.
+5. AccountInfoDialog – JDialog.
+6. ChangePasswordDialog – JDialog.
+7. StoreInfoDialog – JDialog.
 
-M3 – TRANG: CUSTOMER & SALES (13): CustomerManagementPanel, CustomerFormDialog, CustomerHistoryDialog, SalesPanel, CheckoutDialog, InvoiceDialog, OrderManagementPanel, OrderDetailDialog, CustomerCartPanel, CustomerCheckoutDialog, CustomerOrderHistoryPanel, CustomerOrderDetailDialog, CustomerProfilePanel.
+ROW 2 – M2 / HOÀN:
+LEFT / CUSTOMER:
+1. StoreCatalogPanel – JPanel.
+2. StoreProductDetailDialog – JDialog.
+3. CustomerPCBuilderPanel – JPanel.
+RIGHT / STAFF:
+1. ProductManagementPanel – JPanel.
+2. CatalogManagementPanel – JPanel.
+3. ProductFormDialog – JDialog.
+4. ProductDetailDialog – JDialog.
+5. PCBuilderPanel – JPanel.
+6. ComponentPickerDialog – JDialog.
+7. PCBuildSaveDialog – JDialog.
 
-M4 – HAI: INVENTORY & SUPPLIER (6): InventoryPanel, StockHistoryPanel, StockAdjustmentDialog, SupplierImportPanel, SupplierFormDialog, ImportReceiptDialog.
+ROW 3 – M3 / TRANG:
+LEFT / CUSTOMER:
+1. CustomerCartPanel – JPanel.
+2. CustomerCheckoutDialog – JDialog.
+3. CustomerOrderHistoryPanel – JPanel.
+4. CustomerOrderDetailDialog – JDialog.
+RIGHT / STAFF:
+1. CustomerManagementPanel – JPanel.
+2. CustomerFormDialog – JDialog.
+3. CustomerHistoryDialog – JDialog.
+4. SalesPanel – JPanel (POS).
+5. CheckoutDialog – JDialog (staff POS checkout).
+6. InvoiceDialog – JDialog.
+7. OrderManagementPanel – JPanel.
+8. OrderDetailDialog – JDialog.
 
-M5 – PHUOC: PROMOTION & AFTER-SALES (10): PromotionManagementPanel, PromotionFormDialog, WarrantyReturnPanel, WarrantyDetailDialog, ReturnRequestDialog, ReturnDetailDialog, ReportsPanel, CustomerPromotionPanel, CustomerWarrantyPanel, CustomerReturnRequestDialog.
+ROW 4 – M4 / HẢI:
+LEFT / CUSTOMER:
+- Do not create a separate customer form. Add one small integration note card: "Inventory availability data supplied by M4 to M2/M3 screens. M4 owns InventoryDAO/InventoryService and every inventory update."
+RIGHT / STAFF:
+1. InventoryPanel – JPanel.
+2. StockHistoryPanel – JPanel.
+3. StockAdjustmentDialog – JDialog.
+4. SupplierImportPanel – JPanel.
+5. SupplierFormDialog – JDialog.
+6. ImportReceiptDialog – JDialog.
 
-Keep the employee MainForm's fixed navy sidebar, header and CardLayout. CustomerMainForm must instead have an ecommerce desktop header with PC STORE brand, prominent search, account/cart actions, horizontal category bar and central workspace. All pages are desktop 1440x900 and Swing-friendly. JPanel screens only design the central content; JDialogs do not redraw either shell. Use Vietnamese labels. M1 alone owns both shells and route registration. Do not duplicate any class or owner.
-Data boundaries: M4 owns inventory updates; M5 owns voucher validation; M3 owns order transactions and calls those services; M1 owns customer authentication. No public employee registration. No bank gateway/e-invoice/shipping tracking/wishlist/reviews/chat/return-items unless a future migration is approved.
-Group the existing frames into five named member areas and only add customer storefront screens that are missing.
+ROW 5 – M5 / PHƯỚC:
+LEFT / CUSTOMER:
+1. CustomerPromotionPanel – JPanel.
+2. CustomerWarrantyPanel – JPanel.
+3. CustomerReturnRequestDialog – JDialog.
+RIGHT / STAFF:
+1. PromotionManagementPanel – JPanel.
+2. PromotionFormDialog – JDialog.
+3. WarrantyReturnPanel – JPanel.
+4. WarrantyDetailDialog – JDialog.
+5. ReturnRequestDialog – JDialog.
+6. ReturnDetailDialog – JDialog.
+7. ReportsPanel – JPanel.
+
+DESIGN RULES:
+- The customer column is always LEFT; the employee column is always RIGHT.
+- Member rows are always in M1, M2, M3, M4, M5 order from top to bottom.
+- Keep the two application shells visually distinct. CustomerMainForm has a retail storefront top header, search bar, account/cart actions and horizontal category nav. MainForm keeps the existing navy employee sidebar and fixed top header.
+- Do not draw parent shell header/sidebar inside an individual JPanel. JDialogs are separate modal windows without shell duplication.
+- Use desktop Java Swing design references (1440x900); Vietnamese labels; use components that can be recreated in NetBeans: JPanel, JLabel, JButton, JTextField, JComboBox, JTable, JScrollPane, JTabbedPane and JDialog.
+- Use PC STORE branding. Do not copy HACOM logos, exact artwork or brand assets.
+- Keep screen thumbnails/cards grouped in the correct row and column. If a screen already exists, move/group it instead of creating a copy.
+- Do not move a screen into two owners. M1 owns StoreHomePanel and CustomerProfilePanel. M2 owns catalog/product detail/PC Builder. M3 owns cart/checkout/order screens. M4 owns inventory implementation. M5 owns promotion/after-sales forms.
+- The total counts must remain: M1=11, M2=10, M3=12, M4=6, M5=10; 49 total including the two source-managed JFrame shell references.
+- Mark MainForm and CustomerMainForm as source-managed shell references, not GUI Builder screens.
+- Keep one index/overview at the top of the canvas summarizing the two columns and five member rows.
 ```
 
-## Quy tắc
+## Quy tắc dùng prompt riêng
 
-Dùng cùng một project Stitch. Dùng app shell nhân viên làm tham chiếu cho module quản lý và prompt storefront riêng cho màn hình khách. Không tạo project riêng hoặc copy sidebar nhân viên sang khách hàng.
+Sau khi sắp xếp canvas, từng thành viên chỉ tạo/hoàn thiện màn hình nằm trong đúng ô hàng của mình. Prompt chi tiết từng màn hình nằm trong STITCH_PROMPTS.md. M1 sở hữu Prompt 36 (StoreHomePanel) và Prompt 44 (CustomerProfilePanel); các prompt khác giữ owner trong bảng trên.
