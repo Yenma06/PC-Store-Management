@@ -37,7 +37,7 @@ import javax.swing.border.EmptyBorder;
 
 /**
  * Trang chủ mua sắm dành cho khách hàng.
- * M1 sở hữu bố cục trang chủ; dữ liệu sản phẩm đọc qua ProductDAO của M2.
+ * M1 sở hữu bố cục trang chủ; dữ liệu sản phẩm đọc qua ProductService của M2.
  */
 public class StoreHomePanel extends JPanel {
     private static final Color NAVY = new Color(13, 35, 76);
