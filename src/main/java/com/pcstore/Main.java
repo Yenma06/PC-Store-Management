@@ -1,7 +1,6 @@
 package com.pcstore;
 
-import com.pcstore.config.AppSession;
-import com.pcstore.ui.main.MainForm;
+import com.pcstore.ui.auth.LoginForm;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -15,10 +14,7 @@ public final class Main {
             } catch (Exception ex) {
                 System.err.println("Không thể đặt Look & Feel hệ thống: " + ex.getMessage());
             }
-            // Mở MainForm ở chế độ giao diện để nhóm có thể thiết kế trước khi hoàn thiện đăng nhập.
-            // M1 sẽ thay điểm vào này bằng LoginForm sau khi hoàn thành F01.
-            AppSession.startDesignSession();
-            new MainForm().setVisible(true);
+            new LoginForm().setVisible(true);
         });
     }
 }

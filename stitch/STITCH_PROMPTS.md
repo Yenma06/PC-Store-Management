@@ -36,7 +36,7 @@ CENTRAL WORKSPACE: light neutral background, takes the remaining width and heigh
 
 STYLE: professional desktop ERP/POS software, dark navy sidebar, blue accent, white cards, subtle borders, readable Vietnamese typography, consistent spacing. Keep components practical to recreate with Java Swing: JPanel, JLabel, JButton, JTextField, JComboBox, JTable, JScroll pane and JTabbedPane.
 
-This is a visual design reference for a Java Swing application. Do not generate mobile layouts.
+This is a visual design reference for a Java Swing application. The project now has separate employee and customer JFrame shells. Do not generate mobile layouts.
 ```
 
 ## Prompt 2 – tạo các trang module mà không thay app shell
@@ -484,3 +484,100 @@ Feature: F45.
 6. Lưu ảnh tại `Resources/Stitch/M1` đến `Resources/Stitch/M5`, dùng đúng tên class Java.
 7. Sau khi duyệt thiết kế, dựng lại bằng NetBeans GUI Builder; commit cả `.java` và `.form`.
 
+
+
+# C. CUSTOMER STOREFRONT PROMPTS – 36–47
+
+Use the separate CustomerMainForm look and feel: ecommerce desktop header with PC STORE brand, prominent search, account/cart actions, horizontal categories. These are JPanel/JDialog contents only. Do not draw the parent header again.
+
+## Prompt 36 – Trang chủ cửa hàng (M1 / StoreHomePanel)
+
+```text
+Create StoreHomePanel for a customer-facing desktop computer store. Workspace only; do not draw the parent header or navigation. Add a promotional hero area, quick category tiles (Laptop, PC Gaming, PC Văn phòng, CPU, VGA, RAM, SSD, Màn hình, Gear), featured products, best sellers and current promotion highlights. Product cards show image placeholder, product name, sale price, warranty and stock availability. Actions Xem sản phẩm, Xem tất cả, Xây dựng PC. Use products/categories/inventory/promotions data only. Do not invent review ratings, wishlist counts or promotion-to-SKU relationships. Swing-friendly JPanel/JScrollPane components; Vietnamese labels.
+```
+
+## Prompt 37 – Catalog khách (M2 / StoreCatalogPanel)
+
+```text
+Create StoreCatalogPanel. Workspace only. Include breadcrumb, page title, result count, sort dropdown, left filters for category/brand/price/availability, search results and a product-card grid. Cards show image, SKU, name, sale price, warranty and availability by store. Actions Chi tiết and Thêm vào giỏ. Use actual product and inventory fields; no reviews or wishlist. Provide pagination and empty state.
+```
+
+## Prompt 38 – Chi tiết sản phẩm (M2 / StoreProductDetailDialog)
+
+```text
+Create a modal StoreProductDetailDialog, no parent shell. Desktop 1050x720. Left product image placeholder and thumbnails; right product name, SKU, category/brand, sale price, warranty, status and description. Tabs for technical specifications and stock by store. Quantity selector and buttons Thêm vào giỏ, Mua ngay, Đóng. Only SELLING products can be bought. Do not invent ratings/reviews or discounts tied to SKU.
+```
+
+## Prompt 39 – Build PC khách (M2 / CustomerPCBuilderPanel)
+
+```text
+Create CustomerPCBuilderPanel. Workspace only. Component groups CPU, Mainboard, RAM, SSD, VGA, PSU, Case, Monitor, with selected product, key technical_specs, price and Chọn linh kiện. Summary area with budget, total and basic compatibility note. Actions Kiểm tra tương thích, Lưu cấu hình, Thêm cấu hình vào giỏ, Làm mới. Save customer build with customer_id and employee_id NULL. Do not claim full hardware compatibility or invent normalized spec columns.
+```
+
+## Prompt 40 – Giỏ hàng (M3 / CustomerCartPanel)
+
+```text
+Create CustomerCartPanel for signed-in customer. Show product rows/table with image placeholder, SKU, name, unit price, quantity, line total and remove action. Show selected store/availability, subtotal, voucher area, discount and total. Buttons Tiếp tục mua sắm and Tiến hành thanh toán. Cart is in-memory for this version; do not suggest SQL persistence. Recalculate totals at checkout.
+```
+
+## Prompt 41 – Checkout online (M3 / CustomerCheckoutDialog)
+
+```text
+Create CustomerCheckoutDialog, modal, no parent shell. Sections: customer contact, recipient name, recipient phone, shipping address, customer note, fulfillment store, order lines, voucher and totals. Payment only Tiền mặt or Chuyển khoản (mô phỏng). Buttons Quay lại and Đặt hàng. Persist order_channel=CUSTOMER, customer_id from session, employee_id=NULL, store_id, recipient fields and sales_order_items. No bank gateway or shipper tracking.
+```
+
+## Prompt 42 – Đơn hàng của tôi (M3 / CustomerOrderHistoryPanel)
+
+```text
+Create CustomerOrderHistoryPanel. Filters for order code, date and status. Table: Mã đơn, Ngày đặt, Số sản phẩm, Tổng tiền, Thanh toán, Trạng thái, Thao tác. Open CustomerOrderDetailDialog. Query only the signed-in customer's records; do not allow arbitrary customer_id from UI. Empty state suggests browsing the catalog.
+```
+
+## Prompt 43 – Chi tiết đơn khách (M3 / CustomerOrderDetailDialog)
+
+```text
+Create CustomerOrderDetailDialog. Display order code/date, status, payment, items, subtotal, discount, total, recipient name/phone/address and note. Optional Yêu cầu đổi trả action for eligible order. Query with order ID and current customer ID. Do not display VAT/e-invoice fields.
+```
+
+## Prompt 44 – Hồ sơ khách (M1 / CustomerProfilePanel)
+
+```text
+Create CustomerProfilePanel. Show customer code, display name, username read-only, type, phone, email, address and tax code for business. Allow edits to profile fields; no password hash. Password changes go through separate auth flow owned by M1. Do not include staff role/store controls.
+```
+
+## Prompt 45 – Khuyến mãi khách (M5 / CustomerPromotionPanel)
+
+```text
+Create CustomerPromotionPanel. Show active promotions with name, promo code if available, discount type/value, minimum order, maximum discount and start/end. Button Mua sắm ngay. Data from promotions. Do not claim a promotion applies to a selected SKU/category; validation occurs at checkout via PromotionService.
+```
+
+## Prompt 46 – Tra cứu bảo hành (M5 / CustomerWarrantyPanel)
+
+```text
+Create CustomerWarrantyPanel. Search warranty code or serial; show warranty code, product, dates and status. Query warranty_cards joined to order items/products/orders and restrict results to the signed-in customer. No repair timeline, repair technician, parts or costs unless supported by a future schema.
+```
+
+## Prompt 47 – Gửi yêu cầu đổi trả khách (M5 / CustomerReturnRequestDialog)
+
+```text
+Create CustomerReturnRequestDialog, modal, no parent shell. Select one eligible order owned by current customer, enter required reason and optional note. Show order summary. Save order-level request to return_requests with customer_id from session. State clearly that item-level return selection is unavailable in current schema. Do not allow submitting another customer's order.
+```
+
+## Customer storefront design rules
+
+- One shared customer shell (CustomerMainForm), not duplicated in individual JPanel.
+- Use desktop 1440x900; Vietnamese labels; Swing-friendly components.
+- Do not create web/mobile HTML/React.
+- No wishlist/reviews/chat/payment gateway/e-invoice/shipping tracking/return_items unless schema is later expanded.
+- Keep every screen assigned to exactly one member.
+
+
+## Phân công prompt sau khi cân bằng thành viên
+
+- Prompt 36 – StoreHomePanel: **M1** (bố cục trang chủ; dùng read API của M2/M5).
+- Prompt 44 – CustomerProfilePanel: **M1** (hồ sơ tài khoản khách).
+- Các form catalog/chi tiết/Build PC: M2.
+- Các form cart/checkout/order: M3.
+- Tồn kho: M4, không tạo Form khách độc lập.
+- Khuyến mãi/bảo hành/đổi trả phía khách: M5.
+
+Bố cục board Stitch bắt buộc: khách hàng ở cột trái, nhân viên ở cột phải; năm hàng từ trên xuống M1, M2, M3, M4, M5. Dùng prompt trong `PROMPT_INDEX_BY_MEMBER.md`.
