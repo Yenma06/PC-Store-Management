@@ -36,9 +36,16 @@ IF COL_LENGTH(N'dbo.sales_orders', N'customer_note') IS NULL
     ALTER TABLE dbo.sales_orders ADD customer_note NVARCHAR(MAX) NULL;
 GO
 
--- A store/POS order requires an employee; a customer order does not.
+-- Recreate the employee foreign keys around the nullability change.
+IF OBJECT_ID(N'dbo.fk_order_employee', N'F') IS NOT NULL
+    ALTER TABLE dbo.sales_orders DROP CONSTRAINT fk_order_employee;
+GO
 ALTER TABLE dbo.sales_orders ALTER COLUMN employee_id BIGINT NULL;
 GO
+ALTER TABLE dbo.sales_orders WITH CHECK
+    ADD CONSTRAINT fk_order_employee FOREIGN KEY (employee_id) REFERENCES dbo.employees(employee_id);
+GO
+
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name=N'CK_sales_orders_channel_actor')
 BEGIN
     ALTER TABLE dbo.sales_orders WITH CHECK ADD CONSTRAINT CK_sales_orders_channel_actor CHECK (
@@ -66,7 +73,13 @@ END;
 GO
 
 -- A customer may save a PC build without an employee creator.
+IF OBJECT_ID(N'dbo.fk_build_employee', N'F') IS NOT NULL
+    ALTER TABLE dbo.pc_builds DROP CONSTRAINT fk_build_employee;
+GO
 ALTER TABLE dbo.pc_builds ALTER COLUMN employee_id BIGINT NULL;
+GO
+ALTER TABLE dbo.pc_builds WITH CHECK
+    ADD CONSTRAINT fk_build_employee FOREIGN KEY (employee_id) REFERENCES dbo.employees(employee_id);
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name=N'CK_pc_builds_owner')
 BEGIN
