@@ -17,4 +17,10 @@ public class ProductService {
     public List<Map<String, Object>> featuredProducts(int limit) throws SQLException {
         return productDAO.findFeatured(limit);
     }
+
+    /** Reads the current SELLING product price using the order's existing connection. */
+    public java.math.BigDecimal sellingPriceForOrder(java.sql.Connection connection, long productId)
+            throws SQLException {
+        return productDAO.findSellingPrice(connection, productId);
+    }
 }
