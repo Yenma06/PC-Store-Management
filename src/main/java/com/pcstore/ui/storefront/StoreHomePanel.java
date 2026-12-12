@@ -266,9 +266,13 @@ public class StoreHomePanel extends JPanel {
         card.add(name);
         card.add(Box.createVerticalStrut(4));
         card.add(sub);
-        card.addMouseListener(new MouseAdapter() {
+        MouseAdapter openCatalog = new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent e) { openPage("catalog"); }
-        });
+        };
+        card.addMouseListener(openCatalog);
+        icon.addMouseListener(openCatalog);
+        name.addMouseListener(openCatalog);
+        sub.addMouseListener(openCatalog);
         return card;
     }
 
@@ -538,7 +542,8 @@ public class StoreHomePanel extends JPanel {
     }
 
     private void loadProductImage(String path, JLabel target) {
-        if (path == null || path.isBlank() || "null".equalsIgnoreCase(path)) return;
+        if (path == null || path.isBlank() || "null".equalsIgnoreCase(path)
+                || !(path.startsWith("https://") || path.startsWith("http://"))) return;
         new SwingWorker<BufferedImage, Void>() {
             @Override
             protected BufferedImage doInBackground() throws Exception {
