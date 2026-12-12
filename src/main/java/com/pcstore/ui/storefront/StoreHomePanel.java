@@ -1,6 +1,6 @@
 package com.pcstore.ui.storefront;
 
-import com.pcstore.dao.ProductDAO;
+import com.pcstore.service.ProductService;
 import com.pcstore.ui.main.CustomerMainForm;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -19,7 +19,6 @@ import java.awt.image.BufferedImage;
 import java.net.URL;
 import java.net.URLConnection;
 import java.text.NumberFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -433,17 +432,7 @@ public class StoreHomePanel extends JPanel {
         new SwingWorker<List<Map<String, Object>>, Void>() {
             @Override
             protected List<Map<String, Object>> doInBackground() throws Exception {
-                List<Map<String, Object>> all = new ProductDAO().search("", null, null);
-                List<Map<String, Object>> available = new ArrayList<>();
-                List<Map<String, Object>> selling = new ArrayList<>();
-                for (Map<String, Object> row : all) {
-                    if (!"SELLING".equalsIgnoreCase(String.valueOf(row.get("status")))) continue;
-                    selling.add(row);
-                    Object stock = row.get("total_stock");
-                    if (stock instanceof Number && ((Number) stock).intValue() > 0) available.add(row);
-                }
-                List<Map<String, Object>> source = available.isEmpty() ? selling : available;
-                return new ArrayList<>(source.subList(0, Math.min(4, source.size())));
+                return new ProductService().featuredProducts(4);
             }
 
             @Override

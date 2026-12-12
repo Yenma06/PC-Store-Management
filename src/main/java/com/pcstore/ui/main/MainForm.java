@@ -1,6 +1,7 @@
 package com.pcstore.ui.main;
 
 import com.pcstore.config.AppSession;
+import com.pcstore.ui.auth.LoginForm;
 import com.pcstore.ui.dashboard.DashboardPanel;
 import com.pcstore.ui.employee.EmployeeManagementPanel;
 import com.pcstore.ui.product.ProductManagementPanel;
@@ -301,10 +302,8 @@ public class MainForm extends JFrame {
                 "Xác nhận đăng xuất", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
             AppSession.clear();
-            JOptionPane.showMessageDialog(this,
-                    "Phiên thiết kế đã kết thúc. M1 sẽ nối thao tác này với LoginForm sau khi hoàn thiện xác thực.",
-                    "Thông tin", JOptionPane.INFORMATION_MESSAGE);
             dispose();
+            new LoginForm().setVisible(true);
         }
     }
 
