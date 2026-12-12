@@ -345,9 +345,11 @@ Lệnh Git mẫu:
 
 ~~~bash
 git status
-git add src/main/java/com/pcstore/ui/<package-cua-ban>/
-git add src/main/java/com/pcstore/dao/       # chỉ file DAO do bạn sở hữu
-git add src/main/java/com/pcstore/service/   # chỉ file Service do bạn sở hữu
+# Ví dụ M2 stage package UI product của mình; thành viên khác thay bằng package được giao.
+git add src/main/java/com/pcstore/ui/product/
+# Chỉ stage DAO/Service nếu file đó thuộc ownership của bạn.
+git add src/main/java/com/pcstore/dao/ProductDAO.java
+git add src/main/java/com/pcstore/service/ProductService.java
 git commit -m "feat(Mx): implement assigned module"
 git push -u origin feature/memberX-module
 ~~~
