@@ -1,122 +1,98 @@
-# README hướng dẫn 5 thành viên – tìm đúng file để thiết kế
+# Hướng dẫn 5 thành viên – phân công cuối cùng
 
-## Nguyên tắc chung
+## Nguyên tắc
 
-1. Mọi người clone cùng repository và làm trên nhánh riêng.
-2. Mở project bằng NetBeans thông qua `pom.xml`.
-3. File giao diện Java nằm trong `src/main/java/com/pcstore/ui/`.
-4. Với JPanel/JDialog Form, mở file `.java` rồi chọn tab **Design**. File `.form` đi kèm phải được giữ cùng tên và cùng thư mục.
-5. MainForm là app shell dùng chung, chỉ M1 quản lý. M2–M5 không tạo JFrame mới và không vẽ lại Sidebar/Header.
-6. Folder `Form-*` ở root chỉ là mục lục bàn giao/ảnh tham chiếu; không đặt file Java thứ hai vào đó.
+1. Java 17 + Swing + NetBeans GUI Builder; không chuyển sang web.
+2. Một màn hình – một owner. Không sửa source/.form của thành viên khác.
+3. M1 sở hữu LoginForm, AppSession, MainForm, CustomerMainForm, Main.java.
+4. MainForm dành cho nhân viên; CustomerMainForm dành cho khách. Không đổi sidebar theo role.
+5. Chỉ M1 thêm route vào shell. Các member khác chỉ tạo JPanel/JDialog đã được giao.
+6. Các folder Form-* root chỉ là tài liệu/ảnh; Java thật ở `src/main/java/com/pcstore/`.
+7. Chạy migration 02 sau schema và seed để bật login khách và đơn online.
 
----
+## M1 – L: Auth, hai app shell, nền tảng nhân viên (9 mục)
 
-## M1 – MainForm, đăng nhập, Dashboard, nhân viên
-
-### File bắt buộc sở hữu
-
-| Công việc | Mở file |
+| Form/tác vụ | File |
 |---|---|
-| Khung ứng dụng, Sidebar, Header, CardLayout | `src/main/java/com/pcstore/ui/main/MainForm.java` |
-| Màu sắc/font dùng chung | `src/main/java/com/pcstore/ui/theme/UITheme.java` |
-| Điểm chạy ứng dụng | `src/main/java/com/pcstore/Main.java` |
-| Phiên đăng nhập | `src/main/java/com/pcstore/config/AppSession.java` |
-| Thiết kế màn hình đăng nhập | `src/main/java/com/pcstore/ui/auth/LoginForm.java` → Design |
-| Dashboard | `src/main/java/com/pcstore/ui/dashboard/DashboardPanel.java` → Design |
-| Quản lý nhân viên | `src/main/java/com/pcstore/ui/employee/EmployeeManagementPanel.java` → Design |
-| Thêm/sửa nhân viên | `src/main/java/com/pcstore/ui/employee/dialog/EmployeeFormDialog.java` → Design |
-| Thông tin tài khoản | `src/main/java/com/pcstore/ui/dialog/AccountInfoDialog.java` → Design |
-| Đổi mật khẩu | `src/main/java/com/pcstore/ui/dialog/ChangePasswordDialog.java` → Design |
-| Thông tin cửa hàng và chính sách (F45) | `src/main/java/com/pcstore/ui/dialog/StoreInfoDialog.java` → Design |
+| Login/Đăng ký (chọn Nhân viên/Khách hàng) | `ui/auth/LoginForm.java` |
+| Staff MainForm – source-managed | `ui/main/MainForm.java` |
+| CustomerMainForm – source-managed | `ui/main/CustomerMainForm.java` |
+| Dashboard | `ui/dashboard/DashboardPanel.java` |
+| Quản lý nhân viên | `ui/employee/EmployeeManagementPanel.java` |
+| Thêm/sửa nhân viên | `ui/employee/dialog/EmployeeFormDialog.java` |
+| Thông tin tài khoản | `ui/dialog/AccountInfoDialog.java` |
+| Đổi mật khẩu | `ui/dialog/ChangePasswordDialog.java` |
+| Thông tin cửa hàng | `ui/dialog/StoreInfoDialog.java` |
 
-M1 là người duy nhất sửa `MainForm.java`. M1 cũng sở hữu `StoreInfoDialog` cho F45; cửa sổ này được mở từ menu Tài khoản trên Header. Có sẵn `service/PasswordService.java` để hash/verify PBKDF2; vẫn cần triển khai giao diện Login và cập nhật password_hash bằng thao tác khởi tạo an toàn. MainForm hiện chạy được ở chế độ thiết kế và điều hướng tới các JPanel. Login chưa được bật làm điểm vào vì seed SQL có `password_hash = NULL`; cần tạo hash/luồng khởi tạo mật khẩu trước khi xác thực.
+Chức năng F01–F08, F45, C01. M1 làm customer authentication, đăng ký theo transaction customers + customer_accounts, AppSession và điều hướng sau login. Chỉ customer được tự đăng ký; employee do admin tạo.
 
-## M2 – Sản phẩm và Build PC
+CustomerMainForm route keys: `home`, `catalog`, `pcbuilder`, `promotions`, `cart`, `orders`, `warranty`, `profile`. M1 đăng ký các JPanel đã được thành viên khác tạo, không viết nội dung các panel.
 
-| Form | File Java mở bằng Design |
+## M2 – Hoàn: Product và PC Builder (11 GUI Builder Forms)
+
+| Form | File tương đối từ com.pcstore |
 |---|---|
 | Quản lý sản phẩm | `ui/product/ProductManagementPanel.java` |
 | Danh mục & thương hiệu | `ui/product/CatalogManagementPanel.java` |
 | Thêm/sửa sản phẩm | `ui/product/dialog/ProductFormDialog.java` |
-| Chi tiết sản phẩm | `ui/product/dialog/ProductDetailDialog.java` |
-| Xây dựng PC | `ui/pcbuilder/PCBuilderPanel.java` |
+| Chi tiết quản trị | `ui/product/dialog/ProductDetailDialog.java` |
+| PC Builder nhân viên | `ui/pcbuilder/PCBuilderPanel.java` |
 | Chọn linh kiện | `ui/pcbuilder/dialog/ComponentPickerDialog.java` |
 | Lưu cấu hình | `ui/pcbuilder/dialog/PCBuildSaveDialog.java` |
+| Trang chủ khách | `ui/storefront/StoreHomePanel.java` |
+| Danh mục khách | `ui/storefront/StoreCatalogPanel.java` |
+| Chi tiết khách | `ui/storefront/StoreProductDetailDialog.java` |
+| PC Builder khách | `ui/storefront/CustomerPCBuilderPanel.java` |
 
-Đường dẫn đầy đủ bắt đầu từ `src/main/java/com/pcstore/`. DAO khởi đầu: `dao/ProductDAO.java`, `dao/PCBuildDAO.java`.
+F09–F18, C02–C05. M2 sở hữu ProductDAO và truy vấn products/categories/brands. Muốn hiển thị tồn thì gọi API read-only M4; không UPDATE inventory.
 
-## M3 – Khách hàng, bán hàng, đơn hàng
+## M3 – Trang: Khách hàng, POS và đơn hàng (13 GUI Builder Forms)
 
-| Form | File Java mở bằng Design |
+| Form | File tương đối từ com.pcstore |
 |---|---|
-| Quản lý khách hàng | `ui/customer/CustomerManagementPanel.java` |
-| Thêm/sửa khách hàng | `ui/customer/dialog/CustomerFormDialog.java` |
-| Lịch sử mua hàng | `ui/customer/dialog/CustomerHistoryDialog.java` |
-| Bán hàng POS | `ui/sales/SalesPanel.java` |
-| Checkout/Thanh toán | `ui/sales/dialog/CheckoutDialog.java` |
+| Quản lý khách nội bộ | `ui/customer/CustomerManagementPanel.java` |
+| Thêm/sửa khách | `ui/customer/dialog/CustomerFormDialog.java` |
+| Lịch sử mua nội bộ | `ui/customer/dialog/CustomerHistoryDialog.java` |
+| POS | `ui/sales/SalesPanel.java` |
+| Checkout tại quầy | `ui/sales/dialog/CheckoutDialog.java` |
 | Hóa đơn | `ui/sales/dialog/InvoiceDialog.java` |
-| Quản lý đơn | `ui/sales/OrderManagementPanel.java` |
-| Chi tiết đơn | `ui/sales/dialog/OrderDetailDialog.java` |
+| Quản lý đơn nội bộ | `ui/sales/OrderManagementPanel.java` |
+| Chi tiết đơn nội bộ | `ui/sales/dialog/OrderDetailDialog.java` |
+| Giỏ khách | `ui/storefront/CustomerCartPanel.java` |
+| Checkout online | `ui/storefront/CustomerCheckoutDialog.java` |
+| Lịch sử đơn khách | `ui/storefront/CustomerOrderHistoryPanel.java` |
+| Chi tiết đơn khách | `ui/storefront/CustomerOrderDetailDialog.java` |
+| Hồ sơ khách | `ui/storefront/CustomerProfilePanel.java` |
 
-DAO khởi đầu: `dao/CustomerDAO.java`, `dao/SalesOrderDAO.java`. Có service transaction mẫu ở `service/SalesService.java`; cần M3/M4 đọc, chạy thử và hoàn thiện kiểm thử trước khi dùng trong demo.
+F19–F27, C06–C10. M3 sở hữu SalesService/OrderDAO và transaction tạo đơn. M3 gọi InventoryService M4 và PromotionService M5; không sửa code module khác.
 
-## M4 – Kho và nhà cung cấp
+## M4 – Hải: Kho và nhà cung cấp (6 GUI Builder Forms)
 
-| Form | File Java mở bằng Design |
-|---|---|
-| Quản lý kho | `ui/inventory/InventoryPanel.java` |
-| Lịch sử nhập/xuất | `ui/inventory/StockHistoryPanel.java` |
-| Điều chỉnh tồn | `ui/inventory/dialog/StockAdjustmentDialog.java` |
-| Nhà cung cấp & nhập hàng | `ui/supplier/SupplierImportPanel.java` |
-| Thêm/sửa nhà cung cấp | `ui/supplier/dialog/SupplierFormDialog.java` |
-| Lập phiếu nhập | `ui/supplier/dialog/ImportReceiptDialog.java` |
+`ui/inventory/InventoryPanel.java`, `ui/inventory/StockHistoryPanel.java`, `ui/inventory/dialog/StockAdjustmentDialog.java`, `ui/supplier/SupplierImportPanel.java`, `ui/supplier/dialog/SupplierFormDialog.java`, `ui/supplier/dialog/ImportReceiptDialog.java`.
 
-DAO khởi đầu: `dao/InventoryDAO.java`, `dao/StockHistoryDAO.java`, `dao/SupplierDAO.java`, `dao/PurchaseReceiptDAO.java`; service kho/nhập: `service/InventoryService.java`, `service/PurchaseReceiptService.java`. M4 sở hữu F43 – báo cáo tồn kho và sản phẩm bán chạy (có thể đặt thành tab trong `InventoryPanel`). Schema có phiếu nhập và tồn kho nhưng không có bảng ledger `stock_transactions`; không trình bày lịch sử điều chỉnh như dữ liệu được lưu riêng.
+F29–F36, F43, C14 data contract. M4 là owner duy nhất mọi query/mutation inventory. M2/M3 chỉ gọi public InventoryService. F43 – báo cáo tồn/bán chạy thuộc M4.
 
-## M5 – Khuyến mãi, bảo hành, đổi trả, báo cáo
+## M5 – Phước: Khuyến mãi, hậu mãi, báo cáo (10 GUI Builder Forms)
 
-| Form | File Java mở bằng Design |
-|---|---|
-| Khuyến mãi/voucher | `ui/promotion/PromotionManagementPanel.java` |
-| Thêm/sửa khuyến mãi | `ui/promotion/dialog/PromotionFormDialog.java` |
-| Bảo hành/đổi trả | `ui/aftersales/WarrantyReturnPanel.java` |
-| Chi tiết bảo hành | `ui/aftersales/dialog/WarrantyDetailDialog.java` |
-| Tạo yêu cầu đổi trả | `ui/aftersales/dialog/ReturnRequestDialog.java` |
-| Chi tiết yêu cầu đổi trả | `ui/aftersales/dialog/ReturnDetailDialog.java` |
-| Báo cáo | `ui/report/ReportsPanel.java` |
+`ui/promotion/PromotionManagementPanel.java`, `ui/promotion/dialog/PromotionFormDialog.java`, `ui/aftersales/WarrantyReturnPanel.java`, `ui/aftersales/dialog/WarrantyDetailDialog.java`, `ui/aftersales/dialog/ReturnRequestDialog.java`, `ui/aftersales/dialog/ReturnDetailDialog.java`, `ui/report/ReportsPanel.java`, `ui/storefront/CustomerPromotionPanel.java`, `ui/storefront/CustomerWarrantyPanel.java`, `ui/storefront/CustomerReturnRequestDialog.java`.
 
-M5 sở hữu F28 (hiển thị chương trình khuyến mãi), F37–F42 (bảo hành, đổi trả, phản hồi và doanh thu), F44 (xuất CSV), F46 (quản lý chương trình) và F47 (quản lý voucher). F43 thuộc M4. M3 chỉ gọi nghiệp vụ voucher từ checkout và không sửa Form của M5. DAO khởi đầu: `dao/PromotionDAO.java`, `dao/AfterSalesDAO.java`, `dao/ReportDAO.java`. Voucher và chương trình cùng dùng bảng `promotions`; không tạo bảng voucher mới.
+F28, F37–F42, F44, F46–F47, C11–C13. M5 sở hữu PromotionService và AfterSalesDAO. M3 gọi voucher service; không sửa CheckoutDialog của M3.
 
----
+## Cách mở form trong NetBeans
 
-## Cách mở một Form trong NetBeans
+1. Mở project bằng File → Open Project, chọn thư mục có pom.xml.
+2. Projects → Source Packages → com.pcstore → ui → package được giao.
+3. Double-click .java → tab Design.
+4. Mở Palette, kéo thả JPanel, JLabel, JButton, JTextField, JComboBox, JTable, JScrollPane, JTabbedPane.
+5. Chỉnh Variable Name ở Properties → Code.
+6. Ctrl+S; commit cả .java + .form.
 
-1. Mở tab **Projects**.
-2. Mở `Source Packages` → `com.pcstore.ui` → package được giao.
-3. Double-click file `.java` tương ứng.
-4. Chuyển từ tab Source sang **Design**.
-5. Mở Palette và kéo thả JPanel, JLabel, JButton, JTextField, JComboBox, JTable, JScrollPane, JTabbedPane...
-6. Đổi biến component trong cửa sổ Properties → Code → Variable Name.
-7. Lưu bằng Ctrl+S. Commit cả `.java` và `.form`.
+Hai MainForm là source-managed; không có tab Design. Không xóa .form, không sửa code initComponents thủ công.
 
-Nếu không thấy Design: kiểm tra file `.form` cùng tên, cùng package; không xóa hoặc di chuyển file đó. Nếu NetBeans báo form không hợp lệ, báo M1 và không tự tạo JFrame/JPanel trùng tên.
+## Quy tắc giao việc và bàn giao
 
-## Quy tắc sự kiện mở dialog
-
-Mỗi JPanel có helper method sẵn, ví dụ:
-
-```java
-private void btnCheckoutActionPerformed(java.awt.event.ActionEvent evt) {
-    openCheckoutDialog();
-}
-```
-
-Vào Properties → Events → actionPerformed của JButton, double-click để NetBeans tạo event handler, sau đó gọi helper method tương ứng.
-
-## Quy tắc bàn giao Git
-
-- Mỗi người chỉ sửa module mình sở hữu và thư mục `Form-*` tương ứng.
-- Không sửa `MainForm.java`, `UITheme.java`, `Main.java` nếu không phải M1.
-- Không sửa `pom.xml`, `Database/` và `AppSession` nếu chưa thống nhất.
-- Commit cặp `.java` + `.form`, README module và ảnh Stitch.
-- Push nhánh riêng, tạo Pull Request vào `develop`; M1 review rồi merge.
+- Không thành viên nào sửa MainForm/CustomerMainForm trừ M1.
+- Không ai khác sửa DAO/service của M4/M5.
+- Trước khi làm: pull develop, làm nhánh riêng.
+- PR vào develop; ghi rõ file ownership, schema migration cần có, API được gọi và test đã chạy.
+- Chạy `mvn --batch-mode clean verify`; mở Design trên NetBeans thực tế trước khi merge.

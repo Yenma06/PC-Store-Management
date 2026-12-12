@@ -1,40 +1,22 @@
-# MainForm Navigation
+# Navigation – hai shell
 
-MainForm đã dựng bằng source code để bảo vệ phần khung dùng chung. M1 chỉ sửa file này và `UITheme.java`.
+## Staff MainForm
 
-## Vùng giao diện
+Giữ sidebar trái/header/cardlayout hiện tại; route: dashboard, employees, products, catalog, pcbuilder, customers, sales, orders, inventory, stockHistory, supplierImport, promotion, warrantyReturns, reports. Chỉ M1 sửa.
 
-- Sidebar: WEST, rộng 238 px, không thay đổi khi chuyển trang.
-- Header: NORTH, chứa tiêu đề, tên nhân viên, vai trò, tài khoản và đăng xuất.
-- Workspace: CENTER, dùng `CardLayout`.
+## CustomerMainForm
 
-## Trang đang đăng ký
+JFrame source-managed, không có sidebar nhân viên. Header có PC STORE, tìm kiếm, tài khoản/giỏ hàng; nav ngang cho Trang chủ, Sản phẩm, Build PC, Khuyến mãi, Bảo hành, Đơn hàng.
 
-| Sidebar | CardLayout key | Class |
+| Key | Panel | Owner |
 |---|---|---|
-| Tổng quan | `dashboard` | DashboardPanel |
-| Nhân viên | `employees` | EmployeeManagementPanel |
-| Sản phẩm | `products` | ProductManagementPanel |
-| Danh mục & thương hiệu | `catalog` | CatalogManagementPanel |
-| Xây dựng PC | `pcbuilder` | PCBuilderPanel |
-| Khách hàng | `customers` | CustomerManagementPanel |
-| Bán hàng | `sales` | SalesPanel |
-| Đơn hàng | `orders` | OrderManagementPanel |
-| Kho hàng | `inventory` | InventoryPanel |
-| Lịch sử nhập/xuất | `stockHistory` | StockHistoryPanel |
-| Nhà cung cấp & nhập hàng | `supplierImport` | SupplierImportPanel |
-| Khuyến mãi & voucher | `promotion` | PromotionManagementPanel |
-| Bảo hành & đổi trả | `warrantyReturns` | WarrantyReturnPanel |
-| Báo cáo | `reports` | ReportsPanel |
+| home | StoreHomePanel | M2 |
+| catalog | StoreCatalogPanel | M2 |
+| pcbuilder | CustomerPCBuilderPanel | M2 |
+| promotions | CustomerPromotionPanel | M5 |
+| cart | CustomerCartPanel | M3 |
+| orders | CustomerOrderHistoryPanel | M3 |
+| warranty | CustomerWarrantyPanel | M5 |
+| profile | CustomerProfilePanel | M3 |
 
-## Chuyển trang
-
-Nút menu gọi `showPage(key)`. `CardLayout` chuyển card trong cùng Workspace; không tạo JFrame mới.
-
-## Thêm trang mới
-
-Chỉ M1 thực hiện: tạo JPanel Form, thêm import, tạo instance trong `registerPages()`, thêm `addPage(key, title, panel, owner, sourcePath)`, sau đó thêm nút vào Sidebar.
-
-## Trạng thái đăng nhập
-
-Starter khởi động trong chế độ thiết kế (`AppSession.startDesignSession()`). Đăng nhập chưa được tích hợp vì password_hash ở dữ liệu seed đang NULL. M1 phải hoàn thiện LoginForm/password hashing rồi cập nhật `Main.main()` để mở LoginForm trước MainForm.
+M1 chỉ đăng ký panel và cung cấp `showPage(String key)`. Màn hình dialog mở bởi panel owner. LoginForm chuyển đến shell tương ứng theo AccountType. Logout clear AppSession rồi quay về LoginForm.

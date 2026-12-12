@@ -1,54 +1,21 @@
-# Quy tắc tích hợp MainForm và các module
+# Integration Contract – tránh xung đột giữa module
 
-## MainForm sở hữu
+## Shells
 
-- `MainForm.java` là nơi tạo Sidebar, Header, CardLayout và đăng ký các trang.
-- Key route đã đăng ký: `dashboard`, `employees`, `products`, `catalog`, `pcbuilder`, `customers`, `sales`, `orders`, `inventory`, `supplierImport`, `promotion`, `warrantyReturns`, `reports`.
-- Không tạo JFrame riêng cho các trang trong Sidebar.
+M1 duy nhất sửa LoginForm, AppSession, MainForm, CustomerMainForm, Main.java. MainForm là nhân viên; CustomerMainForm là cửa hàng khách. Route khách ổn định: home, catalog, pcbuilder, promotions, cart, orders, warranty, profile. M1 đăng ký page; module owner không sửa shell.
 
-## Module sở hữu
+## API/DAO boundaries
 
-Mỗi trang nghiệp vụ phải là JPanel Form nằm trong package được giao. Dialog là JDialog Form. Không đặt JFrame cho page nghiệp vụ.
+- **M2 Product:** sở hữu ProductDAO, product models và trang product/storefront. Không UPDATE inventory.
+- **M4 Inventory:** sở hữu InventoryDAO/InventoryService. Công bố API query availability, verify quantity, decrement stock trong transaction, receive stock. Chỉ M4 viết inventory SQL.
+- **M5 Promotion:** sở hữu PromotionDAO/PromotionService và aftersales. Công bố API kiểm tra voucher trả promotion id, discount và lý do lỗi. Chỉ M5 sửa logic khuyến mãi.
+- **M3 Sales:** sở hữu SalesService và order DAO. Tạo POS + online order; gọi ProductDAO M2, InventoryService M4 và PromotionService M5.
+- **M1 Auth:** sở hữu customer_accounts/customer registration/login. Public signup chỉ CUSTOMER.
 
-## Mở dialog
+Mỗi owner phải ghi signature DTO/public service trong PR đầu tiên của module. Không tự đổi chữ ký do thành viên khác sở hữu.
 
-JPanel dùng `SwingUtilities.getWindowAncestor(this)` để lấy owner. Ví dụ helper đã đặt trong `SalesPanel`:
+## Transaction rules
 
-```java
-public void openCheckoutDialog() {
-    new CheckoutDialog(SwingUtilities.getWindowAncestor(this)).setVisible(true);
-}
-```
+M3 tạo đơn bằng một Connection và một transaction: re-read price, check promotion, check inventory, insert order/items, decrement inventory qua API transactional M4, commit/rollback. M4 tự quản lý transaction phiếu nhập. Không dùng nhiều connection riêng lẻ trong một transaction.
 
-## Nạp dữ liệu
-
-Dùng DAO trong `com.pcstore.dao`. Không viết SQL nối chuỗi từ nội dung JTextField. Dùng `JdbcExecutor.query(sql, params...)` và `JdbcExecutor.update(sql, params...)`.
-
-## Transaction bán hàng
-
-Khi M3/M4 hoàn thiện luồng bán:
-
-1. Mở `Connection` một lần.
-2. `setAutoCommit(false)`.
-3. Kiểm tra inventory theo store/product và khóa hàng phù hợp (`UPDLOCK, ROWLOCK`) nếu triển khai cạnh tranh dữ liệu.
-4. Insert `sales_orders`.
-5. Insert tất cả `sales_order_items`.
-6. Trừ `inventory.quantity`, đảm bảo quantity không âm.
-7. `commit`; nếu lỗi thì `rollback`.
-
-Không dùng các hàm update mở connection riêng cho từng bước trong một transaction, vì chúng không bảo đảm atomic.
-
-## Transaction nhập hàng
-
-1. Tạo/đọc phiếu nhập và các dòng hàng.
-2. Khi xác nhận, cập nhật trạng thái receipt.
-3. Cộng `inventory.quantity` trong cùng connection/transaction.
-4. Commit hoặc rollback toàn bộ.
-
-## Những phần không có trong schema
-
-- Không có `payments` tách biệt; phương thức/trạng thái lưu trong `sales_orders`.
-- Không có `stock_transactions`; không lưu lịch sử điều chỉnh riêng.
-- Không có `return_items`; không lưu từng dòng hàng trả.
-- Không có ticket table; không thể lưu phiếu hỗ trợ dài hạn.
-- Không có bảng link promotions-products; không tự gán voucher vào SKU cụ thể.
+Online order: order_channel=CUSTOMER, customer_id từ session, employee_id=NULL, store_id đã chọn, recipient_name/phone/address required. POS: order_channel=STORE, employee_id required.

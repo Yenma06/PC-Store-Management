@@ -1,105 +1,73 @@
 # PC Store Management – Java Swing / NetBeans / SQL Server
 
-## Trạng thái
+## Định hướng sản phẩm
 
-- Đã có Maven project và điểm chạy `com.pcstore.Main`.
-- Đã có `MainForm` hoạt động với Sidebar cố định, Header cố định và CardLayout chuyển 14 trang.
-- 35 Form GUI Builder gồm 1 LoginForm (JFrame), 14 JPanel và 20 JDialog; cộng MainForm source-managed là 36 Form mục tiêu theo bảng phân công.
-- Đã có kết nối SQL Server qua JDBC, file cấu hình mẫu, class kiểm tra kết nối, DAO đọc dữ liệu, model cơ bản và service khởi đầu (bao gồm transaction tạo đơn bán).
+PC STORE là ứng dụng desktop Java Swing mô phỏng một cửa hàng máy tính trực tuyến với hai khu vực:
+
+- **Khách hàng:** đăng ký/đăng nhập, xem sản phẩm, tìm kiếm/lọc, Build PC, giỏ hàng, đặt mua, xem đơn, hồ sơ, tra cứu bảo hành và gửi yêu cầu đổi trả.
+- **Nhân viên:** quản lý sản phẩm/khách hàng, bán hàng POS, quản lý đơn, kho, nhà cung cấp, nhập hàng, khuyến mãi, hậu mãi và báo cáo.
+
+Đây là ứng dụng desktop Swing, không phải website chạy trong trình duyệt. Giao diện khách hàng có trải nghiệm cửa hàng thương mại điện tử theo cảm hứng chung từ HACOM nhưng dùng thương hiệu PC STORE riêng.
+
+## Kiến trúc giao diện
+
+Một cửa sổ xác thực chung điều hướng đến hai JFrame độc lập:
+
+1. `LoginForm` – chọn loại tài khoản Nhân viên/Khách hàng; đăng nhập; đăng ký chỉ dành cho khách.
+2. `MainForm` – giao diện quản lý nhân viên hiện tại, giữ sidebar và header.
+3. `CustomerMainForm` – giao diện cửa hàng khách hàng, có tìm kiếm, điều hướng danh mục, tài khoản, giỏ hàng và workspace.
+
+**Không gộp hai giao diện vào một MainForm.** M1 sở hữu hai JFrame shell và route registration. M2–M5 chỉ tạo JPanel/JDialog của module mình.
 
 ## Công nghệ
 
-- Java 17
-- Apache NetBeans + Swing GUI Builder
-- Maven
-- Microsoft SQL Server 2019+
-- Microsoft JDBC Driver `13.6.2.jre11`
-- GitHub
-- Google Stitch để tạo hình tham chiếu giao diện
-
-Microsoft JDBC Driver `13.6.2.jre11` là artifact cho Java 11 trở lên theo tài liệu Microsoft: https://learn.microsoft.com/en-us/sql/connect/jdbc/using-the-jdbc-driver
+Java 17 · Apache NetBeans Swing GUI Builder · Maven · Microsoft SQL Server 2019+ · Microsoft JDBC Driver `13.6.2.jre11` · GitHub · Google Stitch làm hình tham chiếu.
 
 ## Mở project
 
-1. Giải nén project hoặc clone repository.
-2. Mở NetBeans → File → Open Project → chọn thư mục chứa `pom.xml`.
-3. Nếu NetBeans hỏi tải Maven dependencies, chọn Resolve/Reload Project.
-4. Chạy `com.pcstore.Main` để mở MainForm. MainForm chạy ở chế độ thiết kế, không yêu cầu SQL Server để mở khung UI.
+1. NetBeans → File → Open Project → chọn thư mục có `pom.xml`.
+2. Resolve/Reload Maven dependencies nếu được hỏi.
+3. Chạy `com.pcstore.Main` để mở `LoginForm`. Sau xác thực, chuyển đến MainForm hoặc CustomerMainForm.
 
-## Kết nối SQL Server
+## Database
 
-1. Chạy `Database/pc_store_management_sqlserver.sql` trên môi trường mới hoặc database đã sao lưu. **Script này DROP rồi tạo lại database cùng tên.**
-2. Chạy `Database/pc_store_management_hacom_seed_sqlserver.sql`.
-3. Copy `Properties/db.properties.example` thành `Properties/db.properties`.
-4. Sửa `db.url`, `db.user`, `db.password` theo SQL Server cục bộ.
-5. Trong NetBeans, Run File class `com.pcstore.config.DatabaseConnectionTest`.
+Schema gốc có 17 bảng. Để hỗ trợ tài khoản khách và đơn online, chạy theo thứ tự:
 
-Không commit `Properties/db.properties` hoặc mật khẩu thật.
+1. `Database/pc_store_management_sqlserver.sql`
+2. `Database/pc_store_management_hacom_seed_sqlserver.sql`
+3. `Database/02_customer_storefront_migration.sql`
 
-## Cấu trúc mã nguồn
+**Cảnh báo:** schema gốc DROP database cùng tên trước khi tạo lại. Chỉ chạy trên DB mới hoặc sau khi backup. Migration số 02 là additive, không DROP database; nó thêm `customer_accounts` và trường phục vụ đơn online/cấu hình PC của khách.
 
-```text
-src/main/java/com/pcstore/
-├── Main.java
-├── config/             # DBConnection, AppSession, DB test
-├── dao/                # JdbcExecutor và DAO truy vấn SQL
-├── model/              # Product, Customer, CartItem, InvoiceData...
-├── service/            # Luật nghiệp vụ, transaction, voucher, password hash
-└── ui/
-    ├── main/           # MainForm – chỉ M1 sửa
-    ├── auth/            # LoginForm – M1
-    ├── dashboard/       # DashboardPanel – M1
-    ├── employee/        # EmployeeManagementPanel – M1
-    ├── product/         # ProductManagementPanel, CatalogManagementPanel – M2
-    ├── pcbuilder/       # PCBuilderPanel – M2
-    ├── customer/        # CustomerManagementPanel – M3
-    ├── sales/           # SalesPanel, OrderManagementPanel – M3
-    ├── inventory/       # InventoryPanel – M4
-    ├── supplier/        # SupplierImportPanel – M4
-    ├── promotion/       # PromotionManagementPanel – M5
-    ├── aftersales/      # WarrantyReturnPanel – M5
-    └── report/          # ReportsPanel – M5
-```
+Xem `docs/SQL_DATABASE_AUDIT.md` và `docs/CUSTOMER_STOREFRONT_ARCHITECTURE.md`.
 
-Mỗi JPanel/JDialog thiết kế trong NetBeans có hai file cùng tên: `.java` và `.form`. Luôn commit cả hai.
+## Cấu trúc source
 
-## Tìm đúng tệp cần thiết kế
+`src/main/java/com/pcstore/` có config, dao, model, service và ui. UI gồm `main`, `auth`, `storefront` cùng các module dashboard, employee, product, pcbuilder, customer, sales, inventory, supplier, promotion, aftersales và report.
 
-Mở `docs/README_MEMBER_GUIDE.md` hoặc `docs/FORM_DIRECTORY_MAP.md`. Từng thành viên có danh sách chính xác tên class, package và đường dẫn file. Các thư mục `Form-*` ở cấp root chỉ để đọc hướng dẫn và lưu ảnh Stitch; file Java thật luôn ở `src/main/java`.
+GUI Builder Form có cặp `.java` + `.form`. MainForm và CustomerMainForm là source-managed, không mở Design.
 
-## Phân chia quyền sở hữu
+## Phân công
 
-- M1: `ui/main`, `ui/auth`, `ui/dashboard`, `ui/employee`, `config/AppSession`, `ui/theme`.
-- M2: `ui/product`, `ui/pcbuilder`, DAO liên quan sản phẩm và cấu hình PC.
-- M3: `ui/customer`, `ui/sales`, DAO khách hàng/đơn hàng.
-- M4: `ui/inventory`, `ui/supplier`, DAO kho/nhập hàng.
-- M5: `ui/promotion`, `ui/aftersales`, `ui/report`, DAO hậu mãi/báo cáo.
+| Thành viên | Phạm vi |
+|---|---|
+| M1 – L | Login/đăng ký, session, hai shell, Dashboard, nhân viên, tài khoản |
+| M2 – Hoàn | Sản phẩm, danh mục, Build PC; trang chủ/catalog/chi tiết phía khách |
+| M3 – Trang | Khách hàng, POS, đơn hàng; giỏ hàng/checkout/lịch sử/hồ sơ phía khách |
+| M4 – Hải | Kho, nhà cung cấp, nhập hàng và toàn bộ xử lý tồn kho |
+| M5 – Phước | Khuyến mãi/voucher, bảo hành, đổi trả, báo cáo; màn hình khách liên quan |
 
-Không sửa `MainForm.java` nếu không phải M1. M2–M5 không tạo JFrame mới cho mỗi trang; chỉ thiết kế JPanel/JDialog trong package được giao.
+Mục tiêu mới: **49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed**. Chi tiết: `docs/README_MEMBER_GUIDE.md`.
 
-## Chuyển trang và mở dialog
+## Stitch
 
-- Sidebar gọi `MainForm.showPage("products")` hoặc các key tương ứng.
-- Module pages được chứa trong `CardLayout`; Sidebar/Header không bị tạo lại khi chuyển trang.
-- Một JDialog được mở từ JPanel bằng: `new CheckoutDialog(SwingUtilities.getWindowAncestor(this)).setVisible(true);`.
-- Các JPanel đã có helper mở dialog ví dụ như `openCheckoutDialog()` hoặc `openProductForm()`; thêm nút trong Design rồi gắn sự kiện gọi helper đó.
+Cùng một project Stitch, desktop 1440×900. Giữ riêng app shell nhân viên và storefront khách hàng. Stitch chỉ làm mẫu tham chiếu; không đưa HTML/React xuất ra vào source Java. Xem `stitch/STITCH_PROMPTS.md` và `stitch/PROMPT_INDEX_BY_MEMBER.md`.
 
-## Quy tắc NetBeans GUI Builder
+## Quy tắc làm việc
 
-- Mở Java Form từ Projects/Source Packages và chọn tab Design.
-- Không xóa file `.form`.
-- Không sửa thủ công code trong `initComponents()`.
-- Không sửa MainForm bằng GUI Builder; MainForm được quản lý bằng source để giữ ổn định CardLayout và route menu.
-- Khi thêm component vào JPanel/JDialog, NetBeans tự cập nhật cả `.java` và `.form`.
-
-## Kiểm thử biên dịch
-
-Từ terminal tại thư mục có `pom.xml`:
-
-```bash
-mvn clean compile
-mvn exec:java
-```
-
-Kiểm tra DB trong NetBeans bằng Run File `DatabaseConnectionTest.java`.
-
+- Mỗi member chỉ sửa file được giao; không sửa MainForm/CustomerMainForm ngoài M1.
+- Không sửa `pom.xml` hoặc schema gốc nếu chưa thống nhất.
+- Commit cả .java và .form.
+- Tạo branch riêng và PR vào develop.
+- M4 là owner duy nhất của UPDATE inventory; M5 là owner duy nhất của voucher validation; M3 gọi API của hai module đó.
+- Chạy `mvn --batch-mode clean verify` trước PR.

@@ -1,66 +1,26 @@
-# Form Directory Map
+# Form Directory Map – 49 mục tiêu
 
-Các Form thực tế nằm trong `src/main/java/com/pcstore/ui`. Tất cả đường dẫn dưới đây tương đối từ `src/main/java/com/pcstore/`.
+Đường dẫn tương đối từ `src/main/java/com/pcstore/`.
 
-## Main shell và M1
+## M1 – 9 (2 source-managed)
 
-| Tên | Package/path | Kiểu | Design Builder |
-|---|---|---|---|
-| MainForm | `ui/main/MainForm.java` | JFrame | Không – source-managed, M1 sở hữu |
-| LoginForm | `ui/auth/LoginForm.java` | JFrame | Có – `.form` đi kèm |
-| DashboardPanel | `ui/dashboard/DashboardPanel.java` | JPanel | Có |
-| EmployeeManagementPanel | `ui/employee/EmployeeManagementPanel.java` | JPanel | Có |
-| EmployeeFormDialog | `ui/employee/dialog/EmployeeFormDialog.java` | JDialog | Có |
-| AccountInfoDialog | `ui/dialog/AccountInfoDialog.java` | JDialog | Có |
-| ChangePasswordDialog | `ui/dialog/ChangePasswordDialog.java` | JDialog | Có |
-| StoreInfoDialog | `ui/dialog/StoreInfoDialog.java` | JDialog | Có |
+- JFrame source-managed: `ui/main/MainForm.java`, `ui/main/CustomerMainForm.java`.
+- GUI Builder: `ui/auth/LoginForm.java`; `ui/dashboard/DashboardPanel.java`; `ui/employee/EmployeeManagementPanel.java`; `ui/employee/dialog/EmployeeFormDialog.java`; `ui/dialog/AccountInfoDialog.java`; `ui/dialog/ChangePasswordDialog.java`; `ui/dialog/StoreInfoDialog.java`.
 
-## M2
+## M2 – 11
 
-| Tên | Package/path | Kiểu |
-|---|---|---|
-| ProductManagementPanel | `ui/product/ProductManagementPanel.java` | JPanel |
-| CatalogManagementPanel | `ui/product/CatalogManagementPanel.java` | JPanel |
-| ProductFormDialog | `ui/product/dialog/ProductFormDialog.java` | JDialog |
-| ProductDetailDialog | `ui/product/dialog/ProductDetailDialog.java` | JDialog |
-| PCBuilderPanel | `ui/pcbuilder/PCBuilderPanel.java` | JPanel |
-| ComponentPickerDialog | `ui/pcbuilder/dialog/ComponentPickerDialog.java` | JDialog |
-| PCBuildSaveDialog | `ui/pcbuilder/dialog/PCBuildSaveDialog.java` | JDialog |
+`ui/product/ProductManagementPanel.java`, `ui/product/CatalogManagementPanel.java`, `ui/product/dialog/ProductFormDialog.java`, `ui/product/dialog/ProductDetailDialog.java`, `ui/pcbuilder/PCBuilderPanel.java`, `ui/pcbuilder/dialog/ComponentPickerDialog.java`, `ui/pcbuilder/dialog/PCBuildSaveDialog.java`, `ui/storefront/StoreHomePanel.java`, `ui/storefront/StoreCatalogPanel.java`, `ui/storefront/StoreProductDetailDialog.java`, `ui/storefront/CustomerPCBuilderPanel.java`.
 
-## M3
+## M3 – 13
 
-| Tên | Package/path | Kiểu |
-|---|---|---|
-| CustomerManagementPanel | `ui/customer/CustomerManagementPanel.java` | JPanel |
-| CustomerFormDialog | `ui/customer/dialog/CustomerFormDialog.java` | JDialog |
-| CustomerHistoryDialog | `ui/customer/dialog/CustomerHistoryDialog.java` | JDialog |
-| SalesPanel | `ui/sales/SalesPanel.java` | JPanel |
-| CheckoutDialog | `ui/sales/dialog/CheckoutDialog.java` | JDialog |
-| InvoiceDialog | `ui/sales/dialog/InvoiceDialog.java` | JDialog |
-| OrderManagementPanel | `ui/sales/OrderManagementPanel.java` | JPanel |
-| OrderDetailDialog | `ui/sales/dialog/OrderDetailDialog.java` | JDialog |
+`ui/customer/CustomerManagementPanel.java`, `ui/customer/dialog/CustomerFormDialog.java`, `ui/customer/dialog/CustomerHistoryDialog.java`, `ui/sales/SalesPanel.java`, `ui/sales/dialog/CheckoutDialog.java`, `ui/sales/dialog/InvoiceDialog.java`, `ui/sales/OrderManagementPanel.java`, `ui/sales/dialog/OrderDetailDialog.java`, `ui/storefront/CustomerCartPanel.java`, `ui/storefront/CustomerCheckoutDialog.java`, `ui/storefront/CustomerOrderHistoryPanel.java`, `ui/storefront/CustomerOrderDetailDialog.java`, `ui/storefront/CustomerProfilePanel.java`.
 
-## M4
+## M4 – 6
 
-| Tên | Package/path | Kiểu |
-|---|---|---|
-| InventoryPanel | `ui/inventory/InventoryPanel.java` | JPanel |
-| StockHistoryPanel | `ui/inventory/StockHistoryPanel.java` | JPanel |
-| StockAdjustmentDialog | `ui/inventory/dialog/StockAdjustmentDialog.java` | JDialog |
-| SupplierImportPanel | `ui/supplier/SupplierImportPanel.java` | JPanel |
-| SupplierFormDialog | `ui/supplier/dialog/SupplierFormDialog.java` | JDialog |
-| ImportReceiptDialog | `ui/supplier/dialog/ImportReceiptDialog.java` | JDialog |
+`ui/inventory/InventoryPanel.java`, `ui/inventory/StockHistoryPanel.java`, `ui/inventory/dialog/StockAdjustmentDialog.java`, `ui/supplier/SupplierImportPanel.java`, `ui/supplier/dialog/SupplierFormDialog.java`, `ui/supplier/dialog/ImportReceiptDialog.java`.
 
-## M5
+## M5 – 10
 
-| Tên | Package/path | Kiểu |
-|---|---|---|
-| PromotionManagementPanel | `ui/promotion/PromotionManagementPanel.java` | JPanel |
-| PromotionFormDialog | `ui/promotion/dialog/PromotionFormDialog.java` | JDialog |
-| WarrantyReturnPanel | `ui/aftersales/WarrantyReturnPanel.java` | JPanel |
-| WarrantyDetailDialog | `ui/aftersales/dialog/WarrantyDetailDialog.java` | JDialog |
-| ReturnRequestDialog | `ui/aftersales/dialog/ReturnRequestDialog.java` | JDialog |
-| ReturnDetailDialog | `ui/aftersales/dialog/ReturnDetailDialog.java` | JDialog |
-| ReportsPanel | `ui/report/ReportsPanel.java` | JPanel |
+`ui/promotion/PromotionManagementPanel.java`, `ui/promotion/dialog/PromotionFormDialog.java`, `ui/aftersales/WarrantyReturnPanel.java`, `ui/aftersales/dialog/WarrantyDetailDialog.java`, `ui/aftersales/dialog/ReturnRequestDialog.java`, `ui/aftersales/dialog/ReturnDetailDialog.java`, `ui/report/ReportsPanel.java`, `ui/storefront/CustomerPromotionPanel.java`, `ui/storefront/CustomerWarrantyPanel.java`, `ui/storefront/CustomerReturnRequestDialog.java`.
 
-Tổng số Form GUI Builder: 1 LoginForm + 14 JPanel + 20 JDialog = 35. Cộng MainForm source-managed là 36 Form mục tiêu theo bảng phân công. MainForm không mở Design Builder để bảo toàn CardLayout và điều hướng. StoreInfoDialog thuộc M1, phục vụ F45.
+Tổng: 47 GUI Builder Forms + 2 JFrame source-managed = **49**. Các folder Form-* ở root chỉ chứa hướng dẫn/ảnh, không đặt Java source trùng.
