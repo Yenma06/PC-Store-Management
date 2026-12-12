@@ -4,12 +4,26 @@
 
 1. Dự án dùng Java 17, Swing, NetBeans GUI Builder và SQL Server; không chuyển sang web.
 2. Một Form có đúng một owner. Không sửa file .java/.form do thành viên khác sở hữu.
-3. M1 duy nhất sửa LoginForm, AppSession, Main.java, MainForm và CustomerMainForm.
+3. M1 duy nhất sửa LoginForm, AppSession, Main.java, MainForm, CustomerMainForm, StoreHomePanel và CustomerProfilePanel.
 4. MainForm dành cho nhân viên; CustomerMainForm dành cho khách hàng. Không thay sidebar MainForm theo role.
 5. Chỉ M1 đăng ký route trong hai shell. M2–M5 tạo JPanel/JDialog theo danh sách được giao.
 6. GUI Builder Forms phải commit cả cặp .java + .form. Hai shell JFrame source-managed do M1 viết bằng source.
 7. Không đặt Java source thứ hai vào các thư mục Form-* tại root.
-8. Chạy Database/02_customer_storefront_migration.sql sau schema và seed để bật customer login/online order.
+8. Chạy schema gốc, seed, rồi migration 02; chạy 03_verify_seed sau migration trước khi kết nối app.
+
+## Trạng thái nền dùng chung đã được chuẩn bị
+
+Các mục sau đã được xử lý trong nhánh fix/pre-handoff-integration và là hợp đồng chung để thành viên dùng, không tự viết lại:
+
+- M1 shell logout: clear session và quay về LoginForm.
+- M1 StoreHomePanel gọi `ProductService.featuredProducts(4)` của M2; không gọi ProductDAO trực tiếp và không tải toàn bộ catalog về trang chủ.
+- M2 ProductService có read API lấy sản phẩm nổi bật; tồn tại chi nhánh phải lấy qua InventoryService M4.
+- M4 InventoryService có `availableQuantity(storeId, productId)` để đọc tồn và `decrementForSale(connection, storeId, productId, quantity)` để khóa/kiểm tra/trừ tồn trong transaction.
+- M3 SalesService gọi M4 bằng cùng JDBC Connection; không được viết SQL UPDATE inventory.
+- OrderDraft hỗ trợ STORE/CUSTOMER, employeeId nullable đúng cho đơn khách và yêu cầu storeId/thông tin người nhận.
+- SalesOrderDAO dùng LEFT JOIN employees nên không bỏ đơn online.
+- PCBuildDAO có `findByCustomer(customerId)`.
+- CustomerProfilePanel có owner thống nhất là M1.
 
 ## Tổng quan phân công
 
@@ -44,11 +58,7 @@
 
 **Chức năng:** F01–F08, F45, C01, C02, C10.
 
-**Ranh giới:** M1 sở hữu xác thực và hồ sơ của chính khách đang đăng nhập (CustomerAccountService/CustomerProfileDAO), không sở hữu chức năng quản lý danh sách khách của nhân viên. M1 sở hữu bố cục trang chủ, nhưng gọi API đọc sản phẩm/danh mục của M2 và chương trình khuyến mãi của M5. M1 không sửa ProductDAO/PromotionDAO của họ.
-
-**CustomerMainForm routes:** home (StoreHomePanel – M1), catalog (StoreCatalogPanel – M2), pcbuilder (CustomerPCBuilderPanel – M2), promotions (CustomerPromotionPanel – M5), cart (CustomerCartPanel – M3), orders (CustomerOrderHistoryPanel – M3), warranty (CustomerWarrantyPanel – M5), profile (CustomerProfilePanel – M1).
-
-Đăng ký công khai chỉ tạo CUSTOMER. Không có public signup nhân viên; tài khoản nhân viên do quản trị viên tạo.
+**Ranh giới:** M1 sở hữu xác thực và hồ sơ của chính khách đang đăng nhập (CustomerAccountService/CustomerProfileDAO), không sở hữu chức năng quản lý danh sách khách của nhân viên. M1 sở hữu bố cục trang chủ, dùng `ProductService.featuredProducts(4)` của M2 để đọc sản phẩm. M1 không sửa ProductDAO/PromotionDAO.
 
 ---
 
@@ -71,7 +81,7 @@
 
 **Chức năng:** F09–F18, C03–C05.
 
-**Ranh giới:** M2 sở hữu ProductDAO, category/brand queries, giá và thông số sản phẩm. M2 không UPDATE inventory; khi cần hiển thị tồn, gọi query contract read-only do M4 cung cấp. M2 không sửa StoreHomePanel (M1), CustomerProfilePanel (M1), CustomerMainForm (M1) hoặc SalesService (M3).
+**Ranh giới:** M2 sở hữu ProductDAO/ProductService, category/brand queries, giá và thông số sản phẩm. M2 không UPDATE inventory. Khi cần tồn tại chi nhánh, gọi `InventoryService.availableQuantity(storeId, productId)` của M4. Khi cần sản phẩm trang chủ, M1 gọi `ProductService.featuredProducts(limit)`; M2 không sửa StoreHomePanel, CustomerProfilePanel, CustomerMainForm hoặc SalesService.
 
 ---
 
@@ -96,7 +106,7 @@
 
 **Chức năng:** F19–F27, C06–C09.
 
-**Ranh giới:** M3 sở hữu CustomerDAO (quản trị khách), SalesOrderDAO và SalesService/transaction tạo đơn. M3 không sửa CustomerProfilePanel/CustomerProfileDAO của M1. M3 gọi InventoryService của M4 và PromotionService của M5; không tự viết SQL cập nhật tồn hoặc logic voucher.
+**Ranh giới:** M3 sở hữu CustomerDAO cho quản lý khách nội bộ, SalesOrderDAO và SalesService/transaction tạo đơn. M3 không sửa CustomerProfilePanel/CustomerProfileDAO của M1. M3 gọi M4 `InventoryService.decrementForSale(connection, storeId, productId, quantity)` trên cùng connection transaction; không tự viết SQL inventory. M3 gọi PromotionService M5 để kiểm tra voucher. Đơn CUSTOMER dùng OrderDraft employeeId=null, customerId từ AppSession và recipient fields hợp lệ.
 
 ---
 
@@ -115,7 +125,7 @@
 
 **Chức năng:** F29–F36, F43, C14 (data/query contract).
 
-**Ranh giới:** M4 sở hữu InventoryDAO/InventoryService, SupplierDAO, PurchaseReceiptDAO và tất cả truy vấn/cập nhật inventory. M2 và M3 chỉ gọi public methods được M4 công bố; không UPDATE inventory trực tiếp.
+**Ranh giới:** M4 sở hữu InventoryDAO/InventoryService, SupplierDAO, PurchaseReceiptDAO và tất cả truy vấn/cập nhật inventory. M2/M3 chỉ gọi public methods: listByStore, lowStock, availableQuantity, lockAndReadQuantity và decrementForSale. M4 phải giữ các method này ổn định; mọi stock update từ bán hàng phải thực hiện trên connection transaction do M3 chuyển vào.
 
 ---
 
@@ -156,10 +166,10 @@
 ## Bàn giao và tránh xung đột
 
 - M1 duy nhất sửa LoginForm, Main.java, AppSession, MainForm, CustomerMainForm, StoreHomePanel và CustomerProfilePanel.
-- M2 không sửa StoreHomePanel/CustomerProfilePanel hoặc các form của M1/M3/M4/M5.
+- M2 không sửa các Form của M1/M3/M4/M5.
 - M3 không sửa CustomerProfilePanel/CustomerProfileDAO; CustomerProfilePanel do M1 sở hữu.
 - M4 là người duy nhất cập nhật inventory.
 - M5 là người duy nhất triển khai kiểm tra voucher.
-- Trước khi làm, pull develop và làm trên branch riêng.
+- Trước khi làm, pull develop và làm trên branch riêng theo GitHub_TEAM_WORKFLOW.md.
 - PR vào develop; ghi rõ file ownership, API được gọi và migration cần chạy.
 - Chạy `mvn --batch-mode clean verify`; mở Design các form thay đổi trên NetBeans trước khi merge.
