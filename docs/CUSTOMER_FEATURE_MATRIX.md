@@ -5,7 +5,7 @@
 | ID | Chức năng | Owner | Form |
 |---|---|---|---|
 | C01 | Chọn tài khoản, đăng nhập/đăng ký khách hàng | M1 | LoginForm |
-| C02 | Trang chủ, nhóm danh mục, sản phẩm nổi bật | M2 | StoreHomePanel |
+| C02 | Trang chủ, nhóm danh mục, sản phẩm nổi bật | M1 (giao diện), M2/M5 (dữ liệu đọc) | StoreHomePanel |
 | C03 | Catalog, tìm kiếm và lọc | M2 | StoreCatalogPanel |
 | C04 | Chi tiết sản phẩm | M2 | StoreProductDetailDialog |
 | C05 | Xây dựng và lưu cấu hình PC | M2 | CustomerPCBuilderPanel |
@@ -13,7 +13,7 @@
 | C07 | Checkout và đặt đơn online | M3 | CustomerCheckoutDialog |
 | C08 | Lịch sử đơn | M3 | CustomerOrderHistoryPanel |
 | C09 | Chi tiết đơn | M3 | CustomerOrderDetailDialog |
-| C10 | Hồ sơ khách hàng | M3 | CustomerProfilePanel |
+| C10 | Hồ sơ khách hàng | M1 | CustomerProfilePanel |
 | C11 | Xem ưu đãi và chương trình khuyến mãi | M5 | CustomerPromotionPanel |
 | C12 | Tra cứu thẻ bảo hành | M5 | CustomerWarrantyPanel |
 | C13 | Gửi yêu cầu đổi trả | M5 | CustomerReturnRequestDialog |
