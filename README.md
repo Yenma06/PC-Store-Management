@@ -2,19 +2,19 @@
 
 ## Định hướng sản phẩm
 
-PC STORE là ứng dụng desktop Java Swing mô phỏng một cửa hàng máy tính trực tuyến với hai khu vực:
+PC STORE là ứng dụng desktop Java Swing mô phỏng một cửa hàng máy tính với hai khu vực:
 
 - **Khách hàng:** đăng ký/đăng nhập, xem sản phẩm, tìm kiếm/lọc, Build PC, giỏ hàng, đặt mua, xem đơn, hồ sơ, tra cứu bảo hành và gửi yêu cầu đổi trả.
 - **Nhân viên:** quản lý sản phẩm/khách hàng, bán hàng POS, quản lý đơn, kho, nhà cung cấp, nhập hàng, khuyến mãi, hậu mãi và báo cáo.
 
-Đây là ứng dụng desktop Swing, không phải website chạy trong trình duyệt. Giao diện khách hàng có trải nghiệm cửa hàng thương mại điện tử theo cảm hứng chung từ HACOM nhưng dùng thương hiệu PC STORE riêng.
+Đây là ứng dụng desktop Swing, không phải website chạy trong trình duyệt.
 
 ## Kiến trúc giao diện
 
 Một cửa sổ xác thực chung điều hướng đến hai JFrame độc lập:
 
 1. `LoginForm` – chọn loại tài khoản Nhân viên/Khách hàng; đăng nhập; đăng ký chỉ dành cho khách.
-2. `MainForm` – giao diện quản lý nhân viên hiện tại, giữ sidebar và header.
+2. `MainForm` – giao diện quản lý nhân viên, giữ sidebar và header.
 3. `CustomerMainForm` – giao diện cửa hàng khách hàng, có tìm kiếm, điều hướng danh mục, tài khoản, giỏ hàng và workspace.
 
 **Không gộp hai giao diện vào một MainForm.** M1 sở hữu hai JFrame shell và route registration. M2–M5 chỉ tạo JPanel/JDialog của module mình.
@@ -27,17 +27,18 @@ Java 17 · Apache NetBeans Swing GUI Builder · Maven · Microsoft SQL Server 20
 
 1. NetBeans → File → Open Project → chọn thư mục có `pom.xml`.
 2. Resolve/Reload Maven dependencies nếu được hỏi.
-3. Chạy `com.pcstore.Main` để mở `LoginForm`. Sau xác thực, chuyển đến MainForm hoặc CustomerMainForm.
+3. Chạy `com.pcstore.Main` để mở LoginForm. Sau xác thực, chuyển đến MainForm hoặc CustomerMainForm.
 
 ## Database
 
-Schema gốc có 17 bảng. Để hỗ trợ tài khoản khách và đơn online, chạy theo thứ tự:
+Chạy theo thứ tự:
 
-1. `Database/pc_store_management_sqlserver.sql`
-2. `Database/pc_store_management_hacom_seed_sqlserver.sql`
-3. `Database/02_customer_storefront_migration.sql`
+1. `Database/pc_store_management_sqlserver.sql` – schema gốc (17 bảng).
+2. `Database/pc_store_management_hacom_seed_sqlserver.sql` – dữ liệu mẫu.
+3. `Database/02_customer_storefront_migration.sql` – credential khách và đơn online (sau migration có 18 bảng).
+4. `Database/03_verify_seed.sql` – kiểm tra schema/seed/migration.
 
-**Cảnh báo:** schema gốc DROP database cùng tên trước khi tạo lại. Chỉ chạy trên DB mới hoặc sau khi backup. Migration số 02 là additive, không DROP database; nó thêm `customer_accounts` và trường phục vụ đơn online/cấu hình PC của khách.
+**Cảnh báo:** schema gốc DROP database cùng tên trước khi tạo lại. Chỉ chạy trên DB mới hoặc sau khi backup. Migration số 02 không DROP database nhưng vẫn phải kiểm tra trên SQL Server test trước khi dùng dữ liệu thật.
 
 Xem `docs/SQL_DATABASE_AUDIT.md` và `docs/CUSTOMER_STOREFRONT_ARCHITECTURE.md`.
 
@@ -57,7 +58,18 @@ GUI Builder Form có cặp `.java` + `.form`. MainForm và CustomerMainForm là 
 | M4 – Hải | Kho, nhà cung cấp, nhập hàng và toàn bộ xử lý tồn kho (6 mục) |
 | M5 – Phước | Khuyến mãi/voucher, bảo hành, đổi trả, báo cáo; màn hình khách liên quan (10 mục) |
 
-Mục tiêu mới: **49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed**. Phân bổ: M1 11, M2 10, M3 12, M4 6, M5 10. Chi tiết: `docs/README_MEMBER_GUIDE.md`.
+Mục tiêu: **49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed**. Chi tiết ở `docs/README_MEMBER_GUIDE.md`.
+
+## Hợp đồng tích hợp nền
+
+Nhánh sửa tiền bàn giao chuẩn hóa sẵn:
+- M1 gọi M2 qua `ProductService.featuredProducts(limit)`.
+- M2/M3 đọc tồn theo chi nhánh qua `InventoryService.availableQuantity(storeId, productId)`.
+- M3 ghi đơn qua SalesService; gọi M4 `decrementForSale(connection, storeId, productId, quantity)` trong cùng transaction.
+- POS có employeeId; đơn CUSTOMER có employeeId=null, customerId và recipient fields bắt buộc.
+- SalesOrderDAO không loại đơn online do employee null.
+
+Đọc `docs/INTEGRATION_CONTRACT.md` trước khi code.
 
 ## Stitch
 
@@ -68,6 +80,6 @@ Cùng một project Stitch, desktop 1440×900. Giữ riêng app shell nhân viê
 - Mỗi member chỉ sửa file được giao; không sửa MainForm/CustomerMainForm ngoài M1.
 - Không sửa `pom.xml` hoặc schema gốc nếu chưa thống nhất.
 - Commit cả .java và .form.
-- Tạo branch riêng và PR vào develop.
-- M4 là owner duy nhất của UPDATE inventory; M5 là owner duy nhất của voucher validation; M3 gọi API của hai module đó.
+- Tạo branch riêng từ develop và PR vào develop; không push thẳng main/develop.
+- M4 là owner duy nhất của inventory writes; M5 là owner duy nhất của voucher validation; M3 gọi API của hai module đó.
 - Chạy `mvn --batch-mode clean verify` trước PR.
