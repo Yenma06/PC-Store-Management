@@ -299,16 +299,20 @@ Use the existing PC STORE MANAGEMENT visual design system exactly. This is a mod
 
 ---
 
-# C. Bản đồ prompt theo thành viên
+# C. Bản đồ prompt theo thành viên – cập nhật 49 mục tiêu
 
-| Thành viên | Prompt cần dùng | Kết quả chính |
-|---|---|---|
-| M1 | 1, 12, 14, 15, 16 | MainForm, Login, nhân viên, tài khoản, đổi mật khẩu |
-| M2 | 2, 3, 4, 17, 18, 19, 20, 21 | Sản phẩm, danh mục, thương hiệu, Build PC, chọn linh kiện, lưu cấu hình |
-| M3 | 2, 5, 6, 22, 23, 24, 25, 26 | Khách hàng, bán hàng, lịch sử mua, checkout, hóa đơn, đơn hàng |
-| M4 | 2, 7, 8, 27, 28, 29, 30 | Kho, nhà cung cấp, nhập hàng, điều chỉnh tồn, lịch sử nhập/xuất |
-| M5 | 2, 9, 10, 11, 31, 32, 33, 34 | Khuyến mãi, voucher, bảo hành, đổi trả, báo cáo |
-| Tất cả | 13, 35 | Chỉnh sửa trang/dialog và giữ design system đồng nhất |
+Bảng dưới đây là bản phân bổ mới; các bảng cũ 36 Form ở phần cuối tài liệu đã được loại bỏ. Nguồn chuẩn về vị trí, ownership và số lượng là `stitch/PROMPT_INDEX_BY_MEMBER.md`.
+
+| Thành viên | Số mục tiêu | Prompt chính | Nội dung |
+|---|---:|---|---|
+| M1 – L | 11 | 1, 12, 14–16, 36, 44, 48 | Xác thực, hai shell, Dashboard/nhân viên, trang chủ và hồ sơ khách |
+| M2 – Hoàn | 10 | 2–4, 17–21, 37–39 | Sản phẩm, catalog, Build PC phía nhân viên và khách |
+| M3 – Trang | 12 | 2, 5–6, 22–26, 40–43 | Khách hàng nội bộ, POS, checkout, giỏ hàng và đơn hàng khách |
+| M4 – Hải | 6 | 2, 7–8, 27–30 | Kho, nhà cung cấp, nhập hàng và tồn kho |
+| M5 – Phước | 10 | 2, 9–11, 31–34, 45–47 | Khuyến mãi, voucher, bảo hành, đổi trả và báo cáo |
+| Tất cả | — | 13, 35 | Giữ design system và chuẩn hóa dialog |
+
+M1 sở hữu Prompt 36 (StoreHomePanel), Prompt 44 (CustomerProfilePanel) và Prompt 48 (CustomerMainForm shell). M2/M3/M4/M5 không được đổi owner các Form này.
 
 # D. Cách tạo trang tiếp theo trong Stitch
 
@@ -334,157 +338,18 @@ Use the existing PC STORE MANAGEMENT visual design system exactly. This is a mod
 
 ---
 
-# B. Sắp xếp lại Stitch theo bảng phân công JAVA chính thức
+# B. Bố cục Stitch chính thức – 2 cột × 5 hàng, 49 mục tiêu
 
-Phần này **được ưu tiên hơn mọi cách phân công cũ** nếu có nội dung khác nhau. Nguồn chuẩn là `Bảng phân công JAVA.docx`.
+Các bảng phân công 36 Form/8–7–8–6–7 ở phiên bản cũ không còn hiệu lực. Sử dụng duy nhất file `stitch/PROMPT_INDEX_BY_MEMBER.md` để tổ chức canvas và kiểm soát ownership.
 
-## Cơ cấu 5 thành viên – 36 Form
-
-| Thành viên | Form | Chức năng |
-|---|---:|---|
-| L – M1 Hệ thống | 8 | F01–F08, F45 |
-| Hoàn – M2 Sản phẩm & Build PC | 7 | F09–F18 |
-| Trang – M3 Khách hàng & Bán hàng | 8 | F19–F27 |
-| Hải – M4 Kho & Nhà cung cấp | 6 | F29–F36, F43 |
-| Phước – M5 Khuyến mãi & Hậu mãi | 7 | F28, F37–F42, F44, F46–F47 |
-| **Tổng** | **36** | **47 chức năng** |
-
-MainForm là một JFrame source-managed thuộc M1; không tạo Form Builder cho MainForm. Các Form còn lại gồm 1 LoginForm, 14 JPanel và 20 JDialog, có cặp `.java` + `.form`.
-
-## Master Prompt – Tổ chức lại canvas theo 5 thành viên
-
-Dán prompt dưới đây vào **project Stitch hiện tại**. Yêu cầu Stitch ưu tiên nhóm/sắp xếp các màn hình đã có, không tạo bản sao màn hình.
-
-```text
-You are organizing the existing PC STORE MANAGEMENT Stitch project for a five-member Java Swing team.
-
-Use the official assignment below as the single source of truth. Organize the existing canvas into exactly five clearly separated member areas. Do not invent owners, forms, screens or features. Do not change the approved MainForm design system.
-
-Create these five labeled canvas areas:
-
-01_M1_SYSTEM — Owner: L
-Forms (8):
-- MainForm (JFrame, source-managed reference only; not a NetBeans GUI Builder form)
-- LoginForm (JFrame)
-- DashboardPanel (JPanel)
-- EmployeeManagementPanel (JPanel)
-- EmployeeFormDialog (JDialog)
-- AccountInfoDialog (JDialog)
-- ChangePasswordDialog (JDialog)
-- StoreInfoDialog (JDialog)
-
-Functions: F01-F08 and F45.
-M1 alone owns the app shell, fixed sidebar, fixed header, global navigation, UI theme and navigation icons.
-
-02_M2_PRODUCT_PC_BUILDER — Owner: Hoan
-Forms (7):
-- ProductManagementPanel (JPanel)
-- CatalogManagementPanel (JPanel; tabs Danh mục and Thương hiệu)
-- ProductFormDialog (JDialog)
-- ProductDetailDialog (JDialog)
-- PCBuilderPanel (JPanel)
-- ComponentPickerDialog (JDialog)
-- PCBuildSaveDialog (JDialog)
-
-Functions: F09-F18.
-
-03_M3_CUSTOMER_SALES — Owner: Trang
-Forms (8):
-- CustomerManagementPanel (JPanel)
-- CustomerFormDialog (JDialog)
-- CustomerHistoryDialog (JDialog)
-- SalesPanel (JPanel)
-- CheckoutDialog (JDialog)
-- InvoiceDialog (JDialog)
-- OrderManagementPanel (JPanel)
-- OrderDetailDialog (JDialog)
-
-Functions: F19-F27. M3 owns checkout and applying a voucher during checkout. M3 must not own or redesign the promotion administration forms.
-
-04_M4_INVENTORY_SUPPLIER — Owner: Hai
-Forms (6):
-- InventoryPanel (JPanel)
-- StockHistoryPanel (JPanel)
-- StockAdjustmentDialog (JDialog)
-- SupplierImportPanel (JPanel; tabs Nhà cung cấp and Phiếu nhập)
-- SupplierFormDialog (JDialog)
-- ImportReceiptDialog (JDialog)
-
-Functions: F29-F36 and F43. F43 inventory and best-selling report data belongs to M4. Present it as a tab/section in InventoryPanel or StockHistoryPanel; do not add a seventh Form.
-
-05_M5_PROMOTION_AFTERSALES_REPORTS — Owner: Phuoc
-Forms (7):
-- PromotionManagementPanel (JPanel)
-- PromotionFormDialog (JDialog)
-- WarrantyReturnPanel (JPanel; tabs Bảo hành and Đổi trả)
-- WarrantyDetailDialog (JDialog)
-- ReturnRequestDialog (JDialog)
-- ReturnDetailDialog (JDialog)
-- ReportsPanel (JPanel)
-
-Functions: F28, F37-F42, F44, F46-F47. M5 owns promotion display/administration, warranty, returns, customer feedback, revenue reporting and CSV export. M5 supplies voucher validation logic to M3 but does not redesign or own CheckoutDialog.
-
-CANVAS ORGANIZATION:
-- Group the existing designs into these five owner areas.
-- Prefix screen titles with member and Java class, for example M3_CheckoutDialog.
-- Show the Java class name, Swing type and F-code beside each screen.
-- If a screen already exists, group it instead of creating a duplicate.
-- Create a missing reference design only for StoreInfoDialog.
-- Create a small overview board linking the five member areas.
-- Do not generate all detailed screens again.
-
-SHARED DESIGN SYSTEM:
-- Preserve the approved MainForm visual identity: dark navy sidebar, white header, blue accent, light workspace, same typography and spacing.
-- Every JPanel design represents only the central workspace. Do not redraw the sidebar/header inside a JPanel.
-- Every JDialog is a modal child window and must not contain the parent sidebar/header.
-- Use Vietnamese interface labels and desktop 1440x900 references.
-- Use Swing-friendly controls: JPanel, JLabel, JButton, JTextField, JComboBox, JTable, JScrollPane, JTabbedPane and JDialog.
-- Do not create mobile layouts or web React pages.
-
-DATABASE BOUNDARY:
-- Follow the existing official SQL Server schema. Do not invent unsupported stored fields or tables.
-- Do not show a separate payment table, invoice table, voucher table, stock movement ledger, return item table or support ticket table as if they exist.
-- Do not invent VAT/e-invoice data or real bank gateway confirmation.
-- Preserve the functional owner assignments above even where modules interact.
-
-The final canvas must show exactly five owner areas and these form counts: 8, 7, 8, 6, 7 (36 total including source-managed MainForm).
-```
-
-## Prompt bổ sung – StoreInfoDialog (M1/F45)
-
-```text
-Create one modal JDialog reference screen named M1_StoreInfoDialog for PC STORE MANAGEMENT.
-
-Purpose: display store information and customer-facing store policies, owned by M1 and mapped to F45.
-
-Use the existing PC STORE navy/blue visual design system. This is a modal child dialog, not a new application page. Do not draw the parent sidebar or header. Use a clean 820x560 desktop dialog.
-
-Sections:
-- Store name and store logo area
-- Store address, phone and email
-- Business hours
-- Customer support contact
-- Policy tabs or sections: Đổi trả, Bảo hành, Thanh toán, Giao hàng
-- Buttons: Chỉnh sửa, Lưu thay đổi, Đóng
-
-Use Vietnamese labels. Do not invent legal terms, tax numbers or real contact details; use clearly marked sample placeholders. The design must be recreatable with Java Swing JDialog, JPanel, JLabel, JTextField, JTextArea, JTabbedPane and JButton.
-
-Java class: com.pcstore.ui.dialog.StoreInfoDialog.
-Owner: M1.
-Feature: F45.
-```
-
-## Quy tắc thực hiện cho thành viên
-
-1. Chỉ thiết kế màn hình thuộc khu vực được giao.
-2. Không tạo lại MainForm, Sidebar, Header hoặc icon toàn cục nếu không phải M1.
-3. JPanel chỉ thiết kế phần nội dung trung tâm.
-4. JDialog không chứa Sidebar/Header.
-5. Tạo một màn hình mỗi lần; duyệt màn hình đó trước khi tiếp tục.
-6. Lưu ảnh tại `Resources/Stitch/M1` đến `Resources/Stitch/M5`, dùng đúng tên class Java.
-7. Sau khi duyệt thiết kế, dựng lại bằng NetBeans GUI Builder; commit cả `.java` và `.form`.
-
-
+Bố cục bắt buộc:
+- Cột trái: KHÁCH HÀNG – CUSTOMER STOREFRONT.
+- Cột phải: NHÂN VIÊN – STAFF MANAGEMENT.
+- Năm hàng từ trên xuống: M1 – L, M2 – Hoàn, M3 – Trang, M4 – Hải, M5 – Phước.
+- Số mục tiêu: M1 11, M2 10, M3 12, M4 6, M5 10; tổng 49 (47 GUI Builder + 2 JFrame source-managed).
+- M4 không có Form khách riêng; ghi chú ở cột trái là integration card, không tính thành Form.
+- MainForm và CustomerMainForm là source-managed JFrame, không thiết kế như NetBeans GUI Builder Form.
+- Dùng prompt trong Prompt Index để yêu cầu Stitch nhóm các màn hình hiện có; không tạo bản sao.
 
 # C. CUSTOMER STOREFRONT PROMPTS – 36–47
 
@@ -493,7 +358,22 @@ Use the separate CustomerMainForm look and feel: ecommerce desktop header with P
 ## Prompt 36 – Trang chủ cửa hàng (M1 / StoreHomePanel)
 
 ```text
-Create StoreHomePanel for a customer-facing desktop computer store. Workspace only; do not draw the parent header or navigation. Add a promotional hero area, quick category tiles (Laptop, PC Gaming, PC Văn phòng, CPU, VGA, RAM, SSD, Màn hình, Gear), featured products, best sellers and current promotion highlights. Product cards show image placeholder, product name, sale price, warranty and stock availability. Actions Xem sản phẩm, Xem tất cả, Xây dựng PC. Use products/categories/inventory/promotions data only. Do not invent review ratings, wishlist counts or promotion-to-SKU relationships. Swing-friendly JPanel/JScrollPane components; Vietnamese labels.
+Create a polished CUSTOMER STOREFRONT HOME PAGE for PC STORE. This screen is StoreHomePanel, the first page rendered inside the existing CustomerMainForm workspace. Design the workspace content only: DO NOT draw the CustomerMainForm top header, logo bar, search bar or horizontal navigation again. DO NOT show a blank CardLayout placeholder, component-name chips, developer annotations or the text "Vùng nội dung trung tâm".
+
+Desktop Java Swing target, 1440x760 workspace, scrollable vertically. Use a clean premium computer-retail style: white/light gray background, deep navy and vivid blue accents, rounded white cards, subtle borders, consistent spacing, readable Vietnamese typography.
+
+Layout from top to bottom:
+1. Wide hero banner with navy-to-blue gradient. Left: small PC STORE eyebrow, large headline "Nâng cấp góc máy. Bứt phá trải nghiệm.", short supporting copy about choosing components and building a PC, primary button "Khám phá sản phẩm", secondary button "Tự xây dựng PC". Right: two compact visual cards for "Chọn linh kiện" and "Cân đối cấu hình"; use a tasteful PC hardware illustration or product collage, not an empty box.
+2. Four compact benefit cards: "Lựa chọn đa dạng", "Hỗ trợ chọn cấu hình", "Theo dõi đơn hàng", "Thông tin bảo hành". Use simple line icons and one-line explanations.
+3. "Mua sắm theo danh mục" section with six equal clickable tiles: Laptop, PC Gaming, Bộ xử lý, Card đồ họa, Bộ nhớ, Gaming Gear. Use recognizable hardware imagery/icons.
+4. "Gợi ý sản phẩm" section with four product cards in one row. Each card has a real-looking product image area, category, product name, brand, sale-price area and a button "Xem trong cửa hàng". Treat product content as database-driven; use neutral placeholders only, do not invent ratings, review counts, fake discount percentages or stock values. Add "Xem tất cả sản phẩm" at the section header.
+5. Full-width pale-blue PC Builder callout: "Tự tay xây dựng bộ PC của riêng bạn", short copy, button "Bắt đầu Build PC".
+6. Full-width navy promotion callout: "Khuyến mãi & ưu đãi", concise copy and button "Xem khuyến mãi". Do not show a fabricated coupon code or discount.
+7. Minimal footer label "PC STORE • Linh kiện và máy tính".
+
+Buttons must look clickable and align with these routes: product/category actions -> catalog; Build PC -> PC Builder; promotion -> customer promotions. All labels Vietnamese with correct accents. Show a complete, content-rich homepage immediately; the hero and sections must occupy the workspace rather than leaving a large empty central canvas.
+
+Implementation guidance: compose with JPanel, JScrollPane, BorderLayout, BoxLayout/GridLayout and reusable product/category cards. Do not add a new JFrame or duplicate parent navigation. Do not invent data absent from the database (reviews, wishlist, discounts, stock counts).
 ```
 
 ## Prompt 37 – Catalog khách (M2 / StoreCatalogPanel)
@@ -560,6 +440,18 @@ Create CustomerWarrantyPanel. Search warranty code or serial; show warranty code
 
 ```text
 Create CustomerReturnRequestDialog, modal, no parent shell. Select one eligible order owned by current customer, enter required reason and optional note. Show order summary. Save order-level request to return_requests with customer_id from session. State clearly that item-level return selection is unavailable in current schema. Do not allow submitting another customer's order.
+```
+
+## Prompt 48 – Khung cửa hàng khách (M1 / CustomerMainForm)
+
+```text
+EDIT THE EXISTING screen named M1_CustomerMainForm (JFrame). Preserve the approved PC STORE dark-blue brand header, search bar, account/cart actions and horizontal customer navigation. Do not redesign or remove these parent-shell elements.
+
+The current center is incorrectly shown as a mostly empty white CardLayout area containing developer text "Vùng nội dung trung tâm (CardLayout)" and small chips named StoreHomePanel, StoreCatalogPanel, CustomerPCBuilderPanel, CustomerCartPanel, CustomerPromotionPanel and CustomerWarrantyPanel. REMOVE that placeholder heading, explanatory text and all component-name chips. They are developer annotations, not customer UI.
+
+Show the actual StoreHomePanel as the default content inside the center workspace. Fill the entire available center area with the home page described in Prompt 36: large blue hero, quick benefits, category tiles, product recommendation cards, PC Builder callout, promotion callout and footer. It must look like a real computer e-commerce storefront, not a wireframe or empty container. Use vertical scrolling if needed.
+
+Keep the other pages (catalog, PC Builder, cart, promotions, warranty, orders and profile) as routes of the same CustomerMainForm CardLayout; do not display their class names on the home screen. Do not create another JFrame or duplicate the header/navigation. The screenshot should show the initial signed-in customer experience with Trang chủ selected and substantive home content visible immediately.
 ```
 
 ## Customer storefront design rules
