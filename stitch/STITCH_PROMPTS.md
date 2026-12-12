@@ -577,6 +577,18 @@ Create CustomerWarrantyPanel. Search warranty code or serial; show warranty code
 Create CustomerReturnRequestDialog, modal, no parent shell. Select one eligible order owned by current customer, enter required reason and optional note. Show order summary. Save order-level request to return_requests with customer_id from session. State clearly that item-level return selection is unavailable in current schema. Do not allow submitting another customer's order.
 ```
 
+## Prompt 48 – Khung cửa hàng khách (M1 / CustomerMainForm)
+
+```text
+EDIT THE EXISTING screen named M1_CustomerMainForm (JFrame). Preserve the approved PC STORE dark-blue brand header, search bar, account/cart actions and horizontal customer navigation. Do not redesign or remove these parent-shell elements.
+
+The current center is incorrectly shown as a mostly empty white CardLayout area containing developer text "Vùng nội dung trung tâm (CardLayout)" and small chips named StoreHomePanel, StoreCatalogPanel, CustomerPCBuilderPanel, CustomerCartPanel, CustomerPromotionPanel and CustomerWarrantyPanel. REMOVE that placeholder heading, explanatory text and all component-name chips. They are developer annotations, not customer UI.
+
+Show the actual StoreHomePanel as the default content inside the center workspace. Fill the entire available center area with the home page described in Prompt 36: large blue hero, quick benefits, category tiles, product recommendation cards, PC Builder callout, promotion callout and footer. It must look like a real computer e-commerce storefront, not a wireframe or empty container. Use vertical scrolling if needed.
+
+Keep the other pages (catalog, PC Builder, cart, promotions, warranty, orders and profile) as routes of the same CustomerMainForm CardLayout; do not display their class names on the home screen. Do not create another JFrame or duplicate the header/navigation. The screenshot should show the initial signed-in customer experience with Trang chủ selected and substantive home content visible immediately.
+```
+
 ## Customer storefront design rules
 
 - One shared customer shell (CustomerMainForm), not duplicated in individual JPanel.
