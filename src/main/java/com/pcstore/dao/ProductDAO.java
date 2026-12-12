@@ -22,6 +22,24 @@ public class ProductDAO {
         return JdbcExecutor.query(sql, q, q, q, category, category, brand, brand);
     }
 
+    /** Reads the current selling price inside the caller's order transaction. */
+    public java.math.BigDecimal findSellingPrice(java.sql.Connection connection, long productId)
+            throws SQLException {
+        List<Map<String, Object>> rows = JdbcExecutor.query(
+                connection,
+                "SELECT sale_price,status FROM dbo.products WHERE product_id=?",
+                productId);
+        if (rows.isEmpty()) throw new SQLException("Sản phẩm không còn tồn tại (product_id=" + productId + ").");
+        Map<String, Object> row = rows.get(0);
+        if (!"SELLING".equalsIgnoreCase(String.valueOf(row.get("status")))) {
+            throw new SQLException("Sản phẩm hiện không được phép bán (product_id=" + productId + ").");
+        }
+        Object value = row.get("sale_price");
+        if (value instanceof java.math.BigDecimal price) return price;
+        if (value instanceof Number number) return java.math.BigDecimal.valueOf(number.doubleValue());
+        throw new SQLException("Không đọc được giá bán hiện tại của sản phẩm " + productId + ".");
+    }
+
     /**
      * Small, bounded read model for the public storefront homepage.
      * total_stock is explicitly the sum across stores; the customer has not selected
