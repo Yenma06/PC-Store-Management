@@ -1,49 +1,81 @@
-# Integration Contract – tránh xung đột giữa module
+# Integration Contract – hợp đồng nền dùng chung cho M1–M5
 
-## Shells và xác thực
+Tài liệu này là nguồn chuẩn về ranh giới module. Các API nền bên dưới đã được chuẩn hóa trong nhánh `fix/pre-handoff-integration`; thành viên không cần tự viết lại các phần này.
 
-M1 duy nhất sửa LoginForm, AppSession, Main.java, MainForm và CustomerMainForm. MainForm là nhân viên; CustomerMainForm là storefront. M1 đăng ký route; các member khác không tự thêm page vào shell.
+## 1. Shell và quyền sở hữu
 
-Routes customer: home (M1), catalog (M2), pcbuilder (M2), promotions (M5), cart (M3), orders (M3), warranty (M5), profile (M1).
+- M1 duy nhất sửa `LoginForm`, `AppSession`, `Main.java`, `MainForm`, `CustomerMainForm`, `StoreHomePanel`, `CustomerProfilePanel`.
+- `MainForm` là cửa sổ nhân viên; `CustomerMainForm` là cửa hàng khách hàng.
+- M1 đăng ký tất cả route. M2–M5 chỉ làm nội dung JPanel/JDialog của mình, không sửa shell.
+- Đăng xuất ở cả hai shell đưa người dùng trở về LoginForm.
 
-## Stable ownership contracts
+Customer routes: home (M1), catalog (M2), pcbuilder (M2), promotions (M5), cart (M3), orders (M3), warranty (M5), profile (M1).
 
-### M1 – Auth, storefront home/profile, shells
-- Owns customer authentication, registration, CustomerAccountService and CustomerProfileDAO.
-- Owns StoreHomePanel composition and CustomerProfilePanel.
-- StoreHomePanel reads product/category data through read-only API from M2 and promotion summary through read-only service from M5.
-- Does not edit ProductDAO or PromotionDAO.
+## 2. API dùng chung đã chuẩn hóa
 
-### M2 – Product
-- Owns ProductDAO, category/brand query and product specification services.
-- Owns StoreCatalogPanel, StoreProductDetailDialog and CustomerPCBuilderPanel.
-- Does not UPDATE inventory. Calls M4 availability query.
+### M2 – Product read API
 
-### M3 – Sales
-- Owns CustomerDAO for staff customer management, SalesOrderDAO and SalesService.
-- Owns POS and customer cart/checkout/order UI.
-- Does not own CustomerProfilePanel or CustomerProfileDAO.
-- Calls InventoryService M4 and PromotionService M5; no direct SQL inventory mutation or duplicate promotion rules.
+M2 sở hữu `ProductDAO` và `ProductService`.
 
-### M4 – Inventory
-- Owns InventoryDAO, InventoryService, supplier/purchase DAO and all inventory mutations.
-- Publishes API for availability, verify quantity, decrement stock inside sales transaction, and receive stock.
-- Only M4 writes SQL UPDATE/INSERT affecting inventory.
+- M1 lấy danh sách ngắn cho trang chủ bằng `new ProductService().featuredProducts(4)`.
+- Không gọi `ProductDAO` trực tiếp từ UI của M1.
+- `featuredProducts(limit)` chỉ trả tối đa 12 sản phẩm đang SELLING; `total_stock` trong danh sách này là tổng tồn toàn hệ thống vì khách chưa chọn cửa hàng.
+- Catalog/chi tiết sản phẩm muốn hiển thị tồn tại một cửa hàng cụ thể phải gọi M4 `InventoryService.availableQuantity(storeId, productId)`; không dùng tổng tồn toàn hệ thống để kết luận còn hàng ở một cửa hàng.
 
-### M5 – Promotion / after-sales
-- Owns PromotionDAO/PromotionService, after-sales DAO/service and reports.
-- Publishes voucher validation returning promotion id, discount and failure reason.
-- M3 calls this API; it does not edit M5 forms/services.
+### M4 – Inventory API
 
-## Transaction rules
+M4 duy nhất sở hữu `InventoryDAO`, `InventoryService`, và mọi câu SQL ghi vào `dbo.inventory`.
 
-M3 creates POS/online orders with one JDBC Connection/transaction, re-reads product prices, validates voucher via M5, validates and decrements stock via M4 in the agreed transaction boundary, inserts sales_orders and sales_order_items, then commit/rollback.
+Public methods:
+- `listByStore(long storeId)`
+- `lowStock(long storeId)`
+- `availableQuantity(long storeId, long productId)`
+- `lockAndReadQuantity(Connection connection, long storeId, long productId)`
+- `decrementForSale(Connection connection, long storeId, long productId, int quantity)`
 
-Online order: order_channel=CUSTOMER, customer_id from AppSession, employee_id=NULL, store_id and recipient fields required.
-POS order: order_channel=STORE, employee_id required.
+M3 gọi `decrementForSale` bằng đúng JDBC Connection thuộc transaction đang tạo đơn. Không viết SQL UPDATE inventory trong SalesService/UI. M2 chỉ gọi API đọc tồn.
 
-## No cross-editing
+### M5 – Promotion API
 
-- Do not modify another owner's .java/.form/DAO/Service to make a screen compile.
-- Publish public method signatures/DTO in PR; consumers use the published API.
-- M1 alone registers screen instances in both shells.
+M5 sở hữu `PromotionDAO`/`PromotionService` và quy tắc áp voucher. M3 là bên gọi khi checkout; M3 không tự viết SQL hoặc tính lại quy tắc voucher. API validation chi tiết phải được M5 công bố trước khi M3 nối checkout.
+
+## 3. Hợp đồng đơn hàng
+
+`OrderDraft` là DTO dùng chung cho POS và đơn online. Canonical constructor nhận:
+
+- `orderChannel`: STORE hoặc CUSTOMER.
+- `customerId`, `employeeId`, `storeId`, `orderCode`.
+- `recipientName`, `recipientPhone`, `shippingAddress`, `customerNote`.
+- Các trường tiền, phương thức/trạng thái thanh toán, `promotionId`, `items`.
+
+Ràng buộc được kiểm tra ngay khi tạo DTO:
+- STORE: `employeeId` bắt buộc.
+- CUSTOMER: `customerId` bắt buộc, `employeeId == null), tên người nhận, điện thoại và địa chỉ bắt buộc.
+- Cả hai loại đơn đều cần `storeId > 0).
+- Constructor POS cũ vẫn được giữ để tránh phá vỡ lời gọi hiện có; đơn online dùng canonical constructor.
+
+M3 sở hữu SalesService và transaction. SalesService insert `order_channel`, thông tin người nhận và các trường order trong migration 02. Thao tác kiểm tra/khóa/trừ kho gọi M4 InventoryService trên cùng connection.
+
+`SalesOrderDAO.findRecent(storeId)` dùng LEFT JOIN employees để đơn online không bị loại khỏi danh sách khi employee_id là NULL.
+
+## 4. PC build và customer profile
+
+- M2 sở hữu PCBuildDAO; API `findByCustomer(customerId)` được chuẩn bị để truy vấn cấu hình thuộc khách đăng nhập.
+- M1 sở hữu CustomerProfilePanel và credentials/account service.
+- M3 sở hữu CustomerDAO cho quản lý khách tại quầy; không sửa CustomerProfilePanel/CustomerProfileDAO của M1.
+
+## 5. Giao dịch và bảo mật
+
+- Đơn online dùng `order_channel=CUSTOMER`, `customer_id` lấy từ AppSession, `employee_id=NULL), `store_id) được chọn tại checkout và dữ liệu người nhận bắt buộc.
+- POS dùng `order_channel=STORE`, employee_id lấy từ session nhân viên.
+- M3 và M4 dùng cùng một connection trong giao dịch bán hàng; lỗi thiếu tồn phải rollback cả order và order items.
+- Mọi truy vấn profile/order/warranty/return khách phải lọc theo customer_id trong session; không nhận customer_id tùy ý từ UI.
+- Không hiển thị/log password_hash.
+- Schema không có bảng invoice, payment history, stock_transactions, return_items, support_tickets, reviews, wishlist hoặc chat.
+
+## 6. Quy tắc sửa code
+
+- Không sửa file của owner khác để né lỗi tích hợp; yêu cầu owner công bố/chỉnh API qua PR.
+- Không đổi chữ ký các API nêu trên nếu chưa thống nhất toàn nhóm.
+- Mọi GUI Builder Form phải commit cặp .java + .form.
+- PR vào develop; M1 review hợp đồng liên module.
