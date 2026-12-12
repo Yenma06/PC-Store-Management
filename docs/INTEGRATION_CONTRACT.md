@@ -1,21 +1,49 @@
 # Integration Contract – tránh xung đột giữa module
 
-## Shells
+## Shells và xác thực
 
-M1 duy nhất sửa LoginForm, AppSession, MainForm, CustomerMainForm, Main.java. MainForm là nhân viên; CustomerMainForm là cửa hàng khách. Route khách ổn định: home, catalog, pcbuilder, promotions, cart, orders, warranty, profile. M1 đăng ký page; module owner không sửa shell.
+M1 duy nhất sửa LoginForm, AppSession, Main.java, MainForm và CustomerMainForm. MainForm là nhân viên; CustomerMainForm là storefront. M1 đăng ký route; các member khác không tự thêm page vào shell.
 
-## API/DAO boundaries
+Routes customer: home (M1), catalog (M2), pcbuilder (M2), promotions (M5), cart (M3), orders (M3), warranty (M5), profile (M1).
 
-- **M2 Product:** sở hữu ProductDAO, product models và trang product/storefront. Không UPDATE inventory.
-- **M4 Inventory:** sở hữu InventoryDAO/InventoryService. Công bố API query availability, verify quantity, decrement stock trong transaction, receive stock. Chỉ M4 viết inventory SQL.
-- **M5 Promotion:** sở hữu PromotionDAO/PromotionService và aftersales. Công bố API kiểm tra voucher trả promotion id, discount và lý do lỗi. Chỉ M5 sửa logic khuyến mãi.
-- **M3 Sales:** sở hữu SalesService và order DAO. Tạo POS + online order; gọi ProductDAO M2, InventoryService M4 và PromotionService M5.
-- **M1 Auth:** sở hữu customer_accounts/customer registration/login. Public signup chỉ CUSTOMER.
+## Stable ownership contracts
 
-Mỗi owner phải ghi signature DTO/public service trong PR đầu tiên của module. Không tự đổi chữ ký do thành viên khác sở hữu.
+### M1 – Auth, storefront home/profile, shells
+- Owns customer authentication, registration, CustomerAccountService and CustomerProfileDAO.
+- Owns StoreHomePanel composition and CustomerProfilePanel.
+- StoreHomePanel reads product/category data through read-only API from M2 and promotion summary through read-only service from M5.
+- Does not edit ProductDAO or PromotionDAO.
+
+### M2 – Product
+- Owns ProductDAO, category/brand query and product specification services.
+- Owns StoreCatalogPanel, StoreProductDetailDialog and CustomerPCBuilderPanel.
+- Does not UPDATE inventory. Calls M4 availability query.
+
+### M3 – Sales
+- Owns CustomerDAO for staff customer management, SalesOrderDAO and SalesService.
+- Owns POS and customer cart/checkout/order UI.
+- Does not own CustomerProfilePanel or CustomerProfileDAO.
+- Calls InventoryService M4 and PromotionService M5; no direct SQL inventory mutation or duplicate promotion rules.
+
+### M4 – Inventory
+- Owns InventoryDAO, InventoryService, supplier/purchase DAO and all inventory mutations.
+- Publishes API for availability, verify quantity, decrement stock inside sales transaction, and receive stock.
+- Only M4 writes SQL UPDATE/INSERT affecting inventory.
+
+### M5 – Promotion / after-sales
+- Owns PromotionDAO/PromotionService, after-sales DAO/service and reports.
+- Publishes voucher validation returning promotion id, discount and failure reason.
+- M3 calls this API; it does not edit M5 forms/services.
 
 ## Transaction rules
 
-M3 tạo đơn bằng một Connection và một transaction: re-read price, check promotion, check inventory, insert order/items, decrement inventory qua API transactional M4, commit/rollback. M4 tự quản lý transaction phiếu nhập. Không dùng nhiều connection riêng lẻ trong một transaction.
+M3 creates POS/online orders with one JDBC Connection/transaction, re-reads product prices, validates voucher via M5, validates and decrements stock via M4 in the agreed transaction boundary, inserts sales_orders and sales_order_items, then commit/rollback.
 
-Online order: order_channel=CUSTOMER, customer_id từ session, employee_id=NULL, store_id đã chọn, recipient_name/phone/address required. POS: order_channel=STORE, employee_id required.
+Online order: order_channel=CUSTOMER, customer_id from AppSession, employee_id=NULL, store_id and recipient fields required.
+POS order: order_channel=STORE, employee_id required.
+
+## No cross-editing
+
+- Do not modify another owner's .java/.form/DAO/Service to make a screen compile.
+- Publish public method signatures/DTO in PR; consumers use the published API.
+- M1 alone registers screen instances in both shells.
