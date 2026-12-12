@@ -1,6 +1,7 @@
 package com.pcstore.service;
 
 import com.pcstore.dao.JdbcExecutor;
+import com.pcstore.config.AppSession;
 import com.pcstore.model.CartItem;
 import com.pcstore.model.OrderDraft;
 import java.math.BigDecimal;
@@ -26,7 +27,23 @@ public class SalesService {
     public long createPaidOrder(OrderDraft draft) throws SQLException {
         if (draft == null) throw new IllegalArgumentException("Đơn hàng không được null.");
         if (draft.items().isEmpty()) throw new IllegalArgumentException("Đơn hàng chưa có sản phẩm.");
+        validateSessionOwner(draft);
         return JdbcExecutor.inTransaction(connection -> createOrderInTransaction(connection, draft));
+    }
+
+    private void validateSessionOwner(OrderDraft draft) {
+        if (!AppSession.isAuthenticated()) {
+            throw new SecurityException("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+        }
+        if ("CUSTOMER".equals(draft.orderChannel())) {
+            if (!AppSession.isCustomer() || AppSession.getCustomerId() != draft.customerId()) {
+                throw new SecurityException("Đơn online phải thuộc tài khoản khách hàng đang đăng nhập.");
+            }
+        } else {
+            if (!AppSession.isEmployee() || AppSession.getEmployeeId() != draft.employeeId()) {
+                throw new SecurityException("Đơn tại quầy phải thuộc nhân viên đang đăng nhập.");
+            }
+        }
     }
 
     private long createOrderInTransaction(Connection connection, OrderDraft draft) throws SQLException {
