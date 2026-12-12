@@ -1,14 +1,11 @@
 package com.pcstore.model;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
- * Immutable input shared by POS and customer checkout.
- * For STORE orders employeeId is required. For CUSTOMER orders employeeId is null
- * and recipient details are required. Online orders require migration 02.
+ * Immutable checkout request shared by POS and customer storefront.
+ * Prices, subtotal, discount and total are recalculated from database services by M3.
  */
 public record OrderDraft(
         String orderChannel,
@@ -20,13 +17,10 @@ public record OrderDraft(
         String recipientPhone,
         String shippingAddress,
         String customerNote,
-        BigDecimal subtotal,
-        BigDecimal discountAmount,
-        BigDecimal totalAmount,
+        String promotionCode,
         String paymentMethod,
         String paymentStatus,
         String orderStatus,
-        Long promotionId,
         List<CartItem> items) {
 
     public OrderDraft {
@@ -38,12 +32,15 @@ public record OrderDraft(
         if (orderCode == null || orderCode.isBlank()) {
             throw new IllegalArgumentException("Mã đơn hàng không được để trống.");
         }
-        Objects.requireNonNull(subtotal, "subtotal không được null.");
-        Objects.requireNonNull(discountAmount, "discountAmount không được null.");
-        Objects.requireNonNull(totalAmount, "totalAmount không được null.");
-        Objects.requireNonNull(paymentMethod, "paymentMethod không được null.");
-        Objects.requireNonNull(paymentStatus, "paymentStatus không được null.");
-        Objects.requireNonNull(orderStatus, "orderStatus không được null.");
+        if (paymentMethod == null || paymentMethod.isBlank()) {
+            throw new IllegalArgumentException("Phương thức thanh toán không được để trống.");
+        }
+        if (paymentStatus == null || paymentStatus.isBlank()) {
+            throw new IllegalArgumentException("Trạng thái thanh toán không được để trống.");
+        }
+        if (orderStatus == null || orderStatus.isBlank()) {
+            throw new IllegalArgumentException("Trạng thái đơn hàng không được để trống.");
+        }
         items = items == null ? List.of() : List.copyOf(items);
 
         if ("STORE".equals(orderChannel)) {
@@ -64,17 +61,19 @@ public record OrderDraft(
     }
 
     /**
-     * Backward-compatible constructor for existing POS code.
-     * It creates a STORE order; customer checkout must use the full constructor.
+     * Backward-compatible constructor for existing POS call sites.
+     * Legacy money arguments are intentionally ignored; SalesService recomputes totals.
      */
+    @Deprecated
     public OrderDraft(Long customerId, long employeeId, long storeId, String orderCode,
-                      BigDecimal subtotal, BigDecimal discountAmount, BigDecimal totalAmount,
+                      java.math.BigDecimal ignoredSubtotal,
+                      java.math.BigDecimal ignoredDiscountAmount,
+                      java.math.BigDecimal ignoredTotalAmount,
                       String paymentMethod, String paymentStatus, String orderStatus,
-                      Long promotionId, List<CartItem> items) {
+                      Long ignoredPromotionId, List<CartItem> items) {
         this("STORE", customerId, employeeId, storeId, orderCode,
-                null, null, null, null,
-                subtotal, discountAmount, totalAmount,
-                paymentMethod, paymentStatus, orderStatus, promotionId, items);
+                null, null, null, null, null,
+                paymentMethod, paymentStatus, orderStatus, items);
     }
 
     private static void requireText(String value, String label) {
