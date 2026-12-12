@@ -63,9 +63,9 @@ Mục tiêu: **49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source
 ## Hợp đồng tích hợp nền
 
 Nhánh sửa tiền bàn giao chuẩn hóa sẵn:
-- M1 gọi M2 qua `ProductService.featuredProducts(limit)`.
+- M1 gọi M2 qua `ProductService.featuredProducts(limit)`; M3 đọc lại giá qua `ProductService.sellingPriceForOrder(connection, productId)`.
 - M2/M3 đọc tồn theo chi nhánh qua `InventoryService.availableQuantity(storeId, productId)`.
-- M3 ghi đơn qua SalesService; gọi M4 `decrementForSale(connection, storeId, productId, quantity)` trong cùng transaction.
+- M3 ghi đơn qua SalesService; gọi M5 `PromotionService.validateForCheckout(connection, promotionCode, subtotal)` và M4 `decrementForSale(connection, storeId, productId, quantity)` trong cùng transaction. Server tự tính lại tiền, không tin tổng do giao diện gửi lên.
 - POS có employeeId; đơn CUSTOMER có employeeId=null, customerId và recipient fields bắt buộc.
 - SalesOrderDAO không loại đơn online do employee null.
 
