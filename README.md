@@ -52,12 +52,12 @@ GUI Builder Form có cặp `.java` + `.form`. MainForm và CustomerMainForm là 
 | Thành viên | Phạm vi |
 |---|---|
 | M1 – L | Login/đăng ký, session, hai shell, trang chủ và hồ sơ khách, Dashboard, nhân viên (11 mục) |
-| M2 – Hoàn | Sản phẩm, danh mục, Build PC; trang chủ/catalog/chi tiết phía khách |
-| M3 – Trang | Khách hàng, POS, đơn hàng; giỏ hàng/checkout/lịch sử/hồ sơ phía khách |
+| M2 – Hoàn | Sản phẩm, danh mục, Build PC; catalog/chi tiết phía khách (10 mục) |
+| M3 – Trang | Khách hàng nội bộ, POS, đơn hàng; giỏ hàng/checkout/lịch sử đơn khách (12 mục) |
 | M4 – Hải | Kho, nhà cung cấp, nhập hàng và toàn bộ xử lý tồn kho (6 mục) |
 | M5 – Phước | Khuyến mãi/voucher, bảo hành, đổi trả, báo cáo; màn hình khách liên quan (10 mục) |
 
-Mục tiêu mới: **49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed**. Chi tiết: `docs/README_MEMBER_GUIDE.md`.
+Mục tiêu mới: **49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed**. Phân bổ: M1 11, M2 10, M3 12, M4 6, M5 10. Chi tiết: `docs/README_MEMBER_GUIDE.md`.
 
 ## Stitch
 
