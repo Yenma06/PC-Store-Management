@@ -24,6 +24,11 @@ public class InventoryService {
         return inventoryDAO.findLowStock(storeId);
     }
 
+    /** Read-only availability for one product at the selected store. */
+    public int availableQuantity(long storeId, long productId) throws SQLException {
+        return inventoryDAO.findQuantity(storeId, productId);
+    }
+
     /**
      * Returns the current quantity while locking the row for the caller's transaction.
      * The caller must commit or roll back the connection.
