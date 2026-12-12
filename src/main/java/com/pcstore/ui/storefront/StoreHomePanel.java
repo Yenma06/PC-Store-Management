@@ -37,8 +37,8 @@ import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 
 /**
- * Trang chu mua sam danh cho khach hang.
- * M1 so huu bo cuc trang chu; du lieu san pham doc qua ProductDAO cua M2.
+ * Trang chủ mua sắm dành cho khách hàng.
+ * M1 sở hữu bố cục trang chủ; dữ liệu sản phẩm đọc qua ProductDAO của M2.
  */
 public class StoreHomePanel extends JPanel {
     private static final Color NAVY = new Color(13, 35, 76);
@@ -48,7 +48,7 @@ public class StoreHomePanel extends JPanel {
     private static final Color WORKSPACE = new Color(246, 248, 252);
     private static final Font FONT = new Font("Segoe UI", Font.PLAIN, 13);
     private final JPanel productGrid = new JPanel(new GridLayout(1, 4, 16, 0));
-    private final JLabel productStatus = new JLabel("Dang tai san pham...");
+    private final JLabel productStatus = new JLabel("Đang tải sản phẩm...");
     
     public StoreHomePanel() {
         initComponents();
@@ -105,17 +105,17 @@ public class StoreHomePanel extends JPanel {
         copy.setOpaque(false);
         copy.setLayout(new BoxLayout(copy, BoxLayout.Y_AXIS));
 
-        JLabel eyebrow = new JLabel("PC STORE  /  GOC CONG NGHE CUA BAN");
+        JLabel eyebrow = new JLabel("PC STORE  /  GÓC CÔNG NGHỆ CỦA BẠN");
         eyebrow.setForeground(new Color(178, 211, 255));
         eyebrow.setFont(new Font("Segoe UI", Font.BOLD, 11));
         eyebrow.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel title = new JLabel("<html>Nang cap goc may.<br/>But pha trai nghiem.</html>");
+        JLabel title = new JLabel("<html>Nâng cấp góc máy.<br/>Bứt phá trải nghiệm.</html>");
         title.setForeground(Color.WHITE);
         title.setFont(new Font("Segoe UI", Font.BOLD, 31));
         title.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel description = new JLabel("<html>Chon linh kien, tim san pham phu hop va xay dung<br/>cau hinh PC theo nhu cau cua ban.</html>");
+        JLabel description = new JLabel("<html>Chọn linh kiện, tìm sản phẩm phù hợp và xây dựng<br/>cấu hình PC theo nhu cầu của bạn.</html>");
         description.setForeground(new Color(220, 231, 247));
         description.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         description.setAlignmentX(LEFT_ALIGNMENT);
@@ -123,9 +123,9 @@ public class StoreHomePanel extends JPanel {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         actions.setOpaque(false);
         actions.setAlignmentX(LEFT_ALIGNMENT);
-        JButton browse = primaryButton("Kham pha san pham");
+        JButton browse = primaryButton("Khám phá sản phẩm");
         browse.addActionListener(e -> openPage("catalog"));
-        JButton build = lightButton("Tu xay dung PC");
+        JButton build = lightButton("Tự xây dựng PC");
         build.addActionListener(e -> openPage("pcbuilder"));
         actions.add(browse);
         actions.add(build);
@@ -148,8 +148,8 @@ public class StoreHomePanel extends JPanel {
 
         JPanel showcase = new JPanel(new GridLayout(1, 2, 10, 0));
         showcase.setOpaque(false);
-        showcase.add(makeHeroTile("01", "Chon linh kien", "CPU  •  VGA  •  RAM"));
-        showcase.add(makeHeroTile("02", "Can doi cau hinh", "Hieu nang  •  Ngan sach"));
+        showcase.add(makeHeroTile("01", "Chọn linh kiện", "CPU  •  VGA  •  RAM"));
+        showcase.add(makeHeroTile("02", "Cân đối cấu hình", "Hiệu năng  •  Ngân sách"));
         visual.add(visualTitle, BorderLayout.NORTH);
         visual.add(showcase, BorderLayout.CENTER);
 
@@ -188,10 +188,10 @@ public class StoreHomePanel extends JPanel {
         JPanel row = new JPanel(new GridLayout(1, 4, 14, 0));
         row.setOpaque(false);
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 76));
-        row.add(benefit("01", "Lua chon da dang", "Laptop, PC va linh kien"));
-        row.add(benefit("02", "Ho tro chon cau hinh", "Tham khao theo nhu cau"));
-        row.add(benefit("03", "Theo doi don hang", "Quan ly don trong tai khoan"));
-        row.add(benefit("04", "Thong tin bao hanh", "Tra cuu ngay tren ung dung"));
+        row.add(benefit("01", "Lựa chọn đa dạng", "Laptop, PC và linh kiện"));
+        row.add(benefit("02", "Hỗ trợ chọn cấu hình", "Tham khảo theo nhu cầu"));
+        row.add(benefit("03", "Theo dõi đơn hàng", "Quản lý đơn trong tài khoản"));
+        row.add(benefit("04", "Thông tin bảo hành", "Tra cứu ngay trên ứng dụng"));
         return row;
     }
 
@@ -225,17 +225,17 @@ public class StoreHomePanel extends JPanel {
         JPanel section = new JPanel();
         section.setOpaque(false);
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
-        section.add(sectionHeader("Mua sam theo danh muc", "Tim nhanh nhom san pham ban dang quan tam", "Xem tat ca", "catalog"));
+        section.add(sectionHeader("Mua sắm theo danh mục", "Tìm nhanh nhóm sản phẩm bạn đang quan tâm", "Xem tat ca", "catalog"));
         section.add(Box.createVerticalStrut(14));
 
         JPanel categories = new JPanel(new GridLayout(1, 6, 12, 0));
         categories.setOpaque(false);
-        categories.add(categoryCard("LT", "Laptop", "Hoc tap, lam viec"));
-        categories.add(categoryCard("PC", "PC Gaming", "May tinh lap rap"));
-        categories.add(categoryCard("CPU", "Bo xu ly", "Intel va AMD"));
-        categories.add(categoryCard("GPU", "Card do hoa", "VGA va gaming"));
-        categories.add(categoryCard("RAM", "Bo nho", "RAM va luu tru"));
-        categories.add(categoryCard("GEAR", "Gaming Gear", "Man hinh, ban phim"));
+        categories.add(categoryCard("LT", "Laptop", "Học tập, làm việc"));
+        categories.add(categoryCard("PC", "PC Gaming", "Máy tính lắp ráp"));
+        categories.add(categoryCard("CPU", "Bộ xử lý", "Intel và AMD"));
+        categories.add(categoryCard("GPU", "Card đồ họa", "VGA và gaming"));
+        categories.add(categoryCard("RAM", "Bộ nhớ", "RAM và lưu trữ"));
+        categories.add(categoryCard("GEAR", "Gaming Gear", "Màn hình, bàn phím"));
         section.add(categories);
         return section;
     }
@@ -276,7 +276,7 @@ public class StoreHomePanel extends JPanel {
         JPanel section = new JPanel();
         section.setOpaque(false);
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
-        section.add(sectionHeader("Goi y san pham", "Du lieu duoc doc truc tiep tu danh muc san pham trong CSDL", "Xem tat ca san pham", "catalog"));
+        section.add(sectionHeader("Gợi ý sản phẩm", "Dữ liệu được đọc trực tiếp từ danh mục sản phẩm trong CSDL", "Xem tất cả sản phẩm", "catalog"));
         section.add(Box.createVerticalStrut(14));
         productGrid.setOpaque(false);
         productStatus.setForeground(MUTED);
@@ -296,17 +296,17 @@ public class StoreHomePanel extends JPanel {
         JPanel text = new JPanel();
         text.setOpaque(false);
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-        JLabel title = new JLabel("Tu tay xay dung bo PC cua rieng ban");
+        JLabel title = new JLabel("Tự tay xây dựng bộ PC của riêng bạn");
         title.setFont(new Font("Segoe UI", Font.BOLD, 20));
         title.setForeground(NAVY);
-        JLabel desc = new JLabel("Lua chon linh kien theo nhu cau hoc tap, lam viec, gaming hoac do hoa.");
+        JLabel desc = new JLabel("Lựa chọn linh kiện theo nhu cầu học tập, làm việc, gaming hoặc đồ họa.");
         desc.setFont(FONT);
         desc.setForeground(MUTED);
         text.add(title);
         text.add(Box.createVerticalStrut(8));
         text.add(desc);
 
-        JButton action = primaryButton("Bat dau Build PC");
+        JButton action = primaryButton("Bắt đầu Build PC");
         action.addActionListener(e -> openPage("pcbuilder"));
         banner.add(text, BorderLayout.CENTER);
         banner.add(action, BorderLayout.EAST);
@@ -322,17 +322,17 @@ public class StoreHomePanel extends JPanel {
         JPanel text = new JPanel();
         text.setOpaque(false);
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-        JLabel title = new JLabel("KHUYEN MAI & UU DAI");
+        JLabel title = new JLabel("KHUYẾN MÃI & ƯU ĐÃI");
         title.setForeground(Color.WHITE);
         title.setFont(new Font("Segoe UI", Font.BOLD, 17));
-        JLabel desc = new JLabel("Kiem tra cac chuong trinh uu dai dang duoc ap dung cho khach hang.");
+        JLabel desc = new JLabel("Kiểm tra các chương trình ưu đãi đang được áp dụng cho khách hàng.");
         desc.setForeground(new Color(210, 224, 244));
         desc.setFont(FONT);
         text.add(title);
         text.add(Box.createVerticalStrut(6));
         text.add(desc);
 
-        JButton action = lightButton("Xem khuyen mai");
+        JButton action = lightButton("Xem khuyến mãi");
         action.addActionListener(e -> openPage("promotions"));
         banner.add(text, BorderLayout.CENTER);
         banner.add(action, BorderLayout.EAST);
@@ -343,10 +343,10 @@ public class StoreHomePanel extends JPanel {
         JPanel footer = new JPanel(new BorderLayout());
         footer.setOpaque(false);
         footer.setBorder(new EmptyBorder(6, 2, 0, 2));
-        JLabel brand = new JLabel("PC STORE  •  Linh kien va may tinh");
+        JLabel brand = new JLabel("PC STORE  •  Linh kiện và máy tính");
         brand.setFont(new Font("Segoe UI", Font.BOLD, 13));
         brand.setForeground(NAVY);
-        JLabel note = new JLabel("Chon san pham | Xay dung PC | Quan ly don hang");
+        JLabel note = new JLabel("Chọn sản phẩm | Xây dựng PC | Quản lý đơn hàng");
         note.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         note.setForeground(MUTED);
         footer.add(brand, BorderLayout.WEST);
@@ -421,7 +421,7 @@ public class StoreHomePanel extends JPanel {
     }
 
     private void loadFeaturedProducts() {
-        productStatus.setText("Dang tai san pham tu co so du lieu...");
+        productStatus.setText("Đang tải sản phẩm từ cơ sở dữ liệu...");
         productGrid.removeAll();
         productGrid.setVisible(false);
         productStatus.setVisible(true);
@@ -448,7 +448,7 @@ public class StoreHomePanel extends JPanel {
                     List<Map<String, Object>> products = get();
                     productGrid.removeAll();
                     if (products.isEmpty()) {
-                        productStatus.setText("Chua co san pham dang kinh doanh de hien thi.");
+                        productStatus.setText("Chưa có sản phẩm đang kinh doanh để hiển thị.");
                         productGrid.setVisible(false);
                     } else {
                         productStatus.setVisible(false);
@@ -457,10 +457,10 @@ public class StoreHomePanel extends JPanel {
                     }
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
-                    showProductError("Khong the tai danh sach san pham.");
+                    showProductError("Không thể tải danh sách sản phẩm.");
                 } catch (ExecutionException ex) {
                     String message = ex.getCause() == null ? ex.getMessage() : ex.getCause().getMessage();
-                    showProductError("Chua tai duoc san pham. Hay kiem tra ket noi SQL Server va Properties/db.properties. " + safeMessage(message));
+                    showProductError("Chưa tải được sản phẩm. Hãy kiểm tra kết nối SQL Server và Properties/db.properties. " + safeMessage(message));
                 }
                 productGrid.revalidate();
                 productGrid.repaint();
@@ -496,8 +496,8 @@ public class StoreHomePanel extends JPanel {
         details.setOpaque(false);
         details.setLayout(new BoxLayout(details, BoxLayout.Y_AXIS));
 
-        String name = String.valueOf(product.getOrDefault("product_name", "San pham"));
-        JLabel category = new JLabel(String.valueOf(product.getOrDefault("category_name", "Linh kien")));
+        String name = String.valueOf(product.getOrDefault("product_name", "Sản phẩm"));
+        JLabel category = new JLabel(String.valueOf(product.getOrDefault("category_name", "Linh kiện")));
         category.setForeground(BLUE);
         category.setFont(new Font("Segoe UI", Font.BOLD, 10));
 
@@ -507,7 +507,7 @@ public class StoreHomePanel extends JPanel {
         productName.setPreferredSize(new Dimension(190, 46));
         productName.setMinimumSize(new Dimension(190, 46));
 
-        JLabel brand = new JLabel("Thuong hieu: " + escapeHtml(String.valueOf(product.getOrDefault("brand_name", "—"))));
+        JLabel brand = new JLabel("Thương hiệu: " + escapeHtml(String.valueOf(product.getOrDefault("brand_name", "—"))));
         brand.setForeground(MUTED);
         brand.setFont(new Font("Segoe UI", Font.PLAIN, 10));
 
@@ -523,7 +523,7 @@ public class StoreHomePanel extends JPanel {
         details.add(Box.createVerticalStrut(10));
         details.add(price);
 
-        JButton view = primaryButton("Xem trong cua hang");
+        JButton view = primaryButton("Xem trong cửa hàng");
         view.setAlignmentX(LEFT_ALIGNMENT);
         view.addActionListener(e -> openPage("catalog"));
 
