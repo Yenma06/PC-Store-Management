@@ -493,7 +493,22 @@ Use the separate CustomerMainForm look and feel: ecommerce desktop header with P
 ## Prompt 36 – Trang chủ cửa hàng (M1 / StoreHomePanel)
 
 ```text
-Create StoreHomePanel for a customer-facing desktop computer store. Workspace only; do not draw the parent header or navigation. Add a promotional hero area, quick category tiles (Laptop, PC Gaming, PC Văn phòng, CPU, VGA, RAM, SSD, Màn hình, Gear), featured products, best sellers and current promotion highlights. Product cards show image placeholder, product name, sale price, warranty and stock availability. Actions Xem sản phẩm, Xem tất cả, Xây dựng PC. Use products/categories/inventory/promotions data only. Do not invent review ratings, wishlist counts or promotion-to-SKU relationships. Swing-friendly JPanel/JScrollPane components; Vietnamese labels.
+Create a polished CUSTOMER STOREFRONT HOME PAGE for PC STORE. This screen is StoreHomePanel, the first page rendered inside the existing CustomerMainForm workspace. Design the workspace content only: DO NOT draw the CustomerMainForm top header, logo bar, search bar or horizontal navigation again. DO NOT show a blank CardLayout placeholder, component-name chips, developer annotations or the text "Vùng nội dung trung tâm".
+
+Desktop Java Swing target, 1440x760 workspace, scrollable vertically. Use a clean premium computer-retail style: white/light gray background, deep navy and vivid blue accents, rounded white cards, subtle borders, consistent spacing, readable Vietnamese typography.
+
+Layout from top to bottom:
+1. Wide hero banner with navy-to-blue gradient. Left: small PC STORE eyebrow, large headline "Nâng cấp góc máy. Bứt phá trải nghiệm.", short supporting copy about choosing components and building a PC, primary button "Khám phá sản phẩm", secondary button "Tự xây dựng PC". Right: two compact visual cards for "Chọn linh kiện" and "Cân đối cấu hình"; use a tasteful PC hardware illustration or product collage, not an empty box.
+2. Four compact benefit cards: "Lựa chọn đa dạng", "Hỗ trợ chọn cấu hình", "Theo dõi đơn hàng", "Thông tin bảo hành". Use simple line icons and one-line explanations.
+3. "Mua sắm theo danh mục" section with six equal clickable tiles: Laptop, PC Gaming, Bộ xử lý, Card đồ họa, Bộ nhớ, Gaming Gear. Use recognizable hardware imagery/icons.
+4. "Gợi ý sản phẩm" section with four product cards in one row. Each card has a real-looking product image area, category, product name, brand, sale-price area and a button "Xem trong cửa hàng". Treat product content as database-driven; use neutral placeholders only, do not invent ratings, review counts, fake discount percentages or stock values. Add "Xem tất cả sản phẩm" at the section header.
+5. Full-width pale-blue PC Builder callout: "Tự tay xây dựng bộ PC của riêng bạn", short copy, button "Bắt đầu Build PC".
+6. Full-width navy promotion callout: "Khuyến mãi & ưu đãi", concise copy and button "Xem khuyến mãi". Do not show a fabricated coupon code or discount.
+7. Minimal footer label "PC STORE • Linh kiện và máy tính".
+
+Buttons must look clickable and align with these routes: product/category actions -> catalog; Build PC -> PC Builder; promotion -> customer promotions. All labels Vietnamese with correct accents. Show a complete, content-rich homepage immediately; the hero and sections must occupy the workspace rather than leaving a large empty central canvas.
+
+Implementation guidance: compose with JPanel, JScrollPane, BorderLayout, BoxLayout/GridLayout and reusable product/category cards. Do not add a new JFrame or duplicate parent navigation. Do not invent data absent from the database (reviews, wishlist, discounts, stock counts).
 ```
 
 ## Prompt 37 – Catalog khách (M2 / StoreCatalogPanel)
