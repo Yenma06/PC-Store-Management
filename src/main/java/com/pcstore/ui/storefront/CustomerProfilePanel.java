@@ -3,7 +3,7 @@ package com.pcstore.ui.storefront;
 import java.awt.BorderLayout;
 import javax.swing.JPanel;
 
-/** CustomerProfilePanel – owner M3; design in NetBeans GUI Builder. */
+/** CustomerProfilePanel – owner M1; design in NetBeans GUI Builder. */
 public class CustomerProfilePanel extends JPanel {
     public CustomerProfilePanel() {
         initComponents();
