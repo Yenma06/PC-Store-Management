@@ -153,16 +153,78 @@ Các mục sau đã được xử lý trong nhánh fix/pre-handoff-integration v
 
 ---
 
-## Cách mở Form trong NetBeans
+## Hướng dẫn thao tác NetBeans – bấm vào đâu để thiết kế
 
-1. File → Open Project → chọn thư mục có `pom.xml`.
-2. Projects → Source Packages → `com.pcstore` → `ui` → package được giao.
-3. Double-click file `.java`; chọn tab **Design**.
-4. Palette → kéo thả JPanel, JLabel, JButton, JTextField, JComboBox, JTable, JScrollPane, JTabbedPane.
-5. Properties → Code → Variable Name để đặt tên component.
-6. Ctrl+S; commit cả `.java` và `.form`.
+### A. Mở đúng project
 
-Đường dẫn bảng bên trên là tương đối từ `src/main/java/com/pcstore/` nếu không ghi đầy đủ. Hai shell MainForm/CustomerMainForm là source-managed, không mở Design.
+1. Mở Apache NetBeans.
+2. Chọn **File → Open Project...**.
+3. Chọn thư mục gốc **PC-Store-Management** có file **pom.xml**.
+4. Chọn **Open Project** và chờ NetBeans tải Maven dependencies.
+5. Trong cửa sổ **Projects**, mở **Source Packages**.
+
+Không mở riêng thư mục src như một project. Cần mở project từ pom.xml để NetBeans nhận đúng Maven và thư viện Swing/SQL Server.
+
+### B. Mở Form được giao
+
+Tất cả 47 Form GUI Builder đã có sẵn cặp file **.java + .form**. Không tạo Form khác trùng tên.
+
+Ví dụ M2 mở ProductManagementPanel:
+
+1. Trong Projects, bấm mũi tên cạnh **Source Packages**.
+2. Bấm mũi tên cạnh package **com.pcstore**.
+3. Mở package **ui**.
+4. Mở package **product**.
+5. Nhấn đúp **ProductManagementPanel.java**.
+6. Trên vùng editor, chọn tab **Design** (bên cạnh tab **Source**).
+7. Nếu không thấy Palette, chọn **Window → IDE Tools → Palette**; nếu không thấy Properties, chọn **Window → Properties**.
+8. Kéo component từ **Palette** vào form. Chọn component rồi chỉnh **Variable Name**, text, font, màu, kích thước trong **Properties**.
+9. Nhấn **Ctrl + S** để lưu.
+
+Đối với các thành viên khác, thao tác tương tự nhưng mở package/file được liệt kê trong bảng nhiệm vụ ở phía trên tài liệu này. Đường dẫn tương đối trong bảng tính từ:
+**src/main/java/com/pcstore/**.
+
+### C. Chọn đúng loại form
+
+- **JPanel Form:** dùng cho màn hình nội dung nằm bên trong CardLayout của MainForm hoặc CustomerMainForm. Chỉ thiết kế nội dung workspace; không tạo JFrame mới và không vẽ lại sidebar/header.
+- **JDialog Form:** dùng cho cửa sổ con như Thêm/Sửa/Chi tiết/Thanh toán. Không vẽ sidebar/header của cửa sổ cha.
+- **JFrame source-managed:** MainForm và CustomerMainForm do M1 quản lý bằng Java source. Hai file này không có cặp .form, không mở tab Design.
+
+### D. Lưu đúng file
+
+Với Form GUI Builder, sau khi thiết kế phải lưu/commit cả hai file cùng tên:
+- **TênForm.java**
+- **TênForm.form**
+
+Không xóa hoặc sửa tùy tiện vùng code được NetBeans quản lý có marker GEN-BEGIN / GEN-END. Không đổi package/class name nếu chưa thống nhất với M1 vì shell đang đăng ký route theo class cụ thể.
+
+### E. Ngoại lệ riêng của M1
+
+- **MainForm.java** và **CustomerMainForm.java**: mở tab **Source**, không có Design.
+- **StoreHomePanel.java**: phần nội dung trang chủ hiện được dựng bằng Java code qua các hàm buildHomeContent(), buildHero(), buildCategorySection()... File .form chỉ mô tả JPanel gốc. M1 chỉnh bố cục/nội dung trang chủ ở tab **Source**; không kéo thả ở Design rồi nghĩ rằng banner/sản phẩm sẽ thay đổi.
+- Các Form M1 còn lại có thể mở file .java và chọn **Design** như hướng dẫn B.
+
+### F. Chỉ tạo Form mới khi thực sự thiếu
+
+Hiện repository có đủ 47 cặp GUI Builder. Chỉ tạo Form mới nếu M1 xác nhận một class bị thiếu:
+
+1. Chuột phải package đúng trong **Source Packages → com.pcstore → ui**.
+2. Chọn **New → Other...**.
+3. Mở nhóm **Swing GUI Forms**.
+4. Chọn **JPanel Form** hoặc **JDialog Form**.
+5. Nhập đúng package và tên class theo docs/FORM_DIRECTORY_MAP.md.
+6. Kiểm tra repository chưa có class cùng tên rồi mới nhấn **Finish**.
+
+Không tự tạo thêm JFrame cho module M2–M5. Không tạo file Java trong các thư mục Form-* ở root; các thư mục đó chỉ để lưu README/ảnh tham chiếu.
+
+## Công cụ và tài liệu mỗi người cần mở
+
+- Thiết kế mẫu: stitch/PROMPT_INDEX_BY_MEMBER.md để tìm khu vực M1–M5 và stitch/STITCH_PROMPTS.md để lấy prompt.
+- Ảnh Stitch: Resources/Stitch/M1, M2, M3, M4, M5.
+- Đường dẫn Form: docs/FORM_DIRECTORY_MAP.md.
+- Hợp đồng API: docs/INTEGRATION_CONTRACT.md.
+- Cấu hình SQL Server: Properties/README.md.
+- Quy trình Git: docs/GITHUB_TEAM_WORKFLOW.md.
 
 ## Bàn giao và tránh xung đột
 
