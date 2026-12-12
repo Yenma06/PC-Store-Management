@@ -569,3 +569,15 @@ Create CustomerReturnRequestDialog, modal, no parent shell. Select one eligible 
 - Do not create web/mobile HTML/React.
 - No wishlist/reviews/chat/payment gateway/e-invoice/shipping tracking/return_items unless schema is later expanded.
 - Keep every screen assigned to exactly one member.
+
+
+## Phân công prompt sau khi cân bằng thành viên
+
+- Prompt 36 – StoreHomePanel: **M1** (bố cục trang chủ; dùng read API của M2/M5).
+- Prompt 44 – CustomerProfilePanel: **M1** (hồ sơ tài khoản khách).
+- Các form catalog/chi tiết/Build PC: M2.
+- Các form cart/checkout/order: M3.
+- Tồn kho: M4, không tạo Form khách độc lập.
+- Khuyến mãi/bảo hành/đổi trả phía khách: M5.
+
+Bố cục board Stitch bắt buộc: khách hàng ở cột trái, nhân viên ở cột phải; năm hàng từ trên xuống M1, M2, M3, M4, M5. Dùng prompt trong `PROMPT_INDEX_BY_MEMBER.md`.
