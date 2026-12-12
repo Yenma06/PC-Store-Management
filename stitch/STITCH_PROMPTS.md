@@ -490,7 +490,7 @@ Feature: F45.
 
 Use the separate CustomerMainForm look and feel: ecommerce desktop header with PC STORE brand, prominent search, account/cart actions, horizontal categories. These are JPanel/JDialog contents only. Do not draw the parent header again.
 
-## Prompt 36 – Trang chủ cửa hàng (M2 / StoreHomePanel)
+## Prompt 36 – Trang chủ cửa hàng (M1 / StoreHomePanel)
 
 ```text
 Create StoreHomePanel for a customer-facing desktop computer store. Workspace only; do not draw the parent header or navigation. Add a promotional hero area, quick category tiles (Laptop, PC Gaming, PC Văn phòng, CPU, VGA, RAM, SSD, Màn hình, Gear), featured products, best sellers and current promotion highlights. Product cards show image placeholder, product name, sale price, warranty and stock availability. Actions Xem sản phẩm, Xem tất cả, Xây dựng PC. Use products/categories/inventory/promotions data only. Do not invent review ratings, wishlist counts or promotion-to-SKU relationships. Swing-friendly JPanel/JScrollPane components; Vietnamese labels.
@@ -538,7 +538,7 @@ Create CustomerOrderHistoryPanel. Filters for order code, date and status. Table
 Create CustomerOrderDetailDialog. Display order code/date, status, payment, items, subtotal, discount, total, recipient name/phone/address and note. Optional Yêu cầu đổi trả action for eligible order. Query with order ID and current customer ID. Do not display VAT/e-invoice fields.
 ```
 
-## Prompt 44 – Hồ sơ khách (M3 / CustomerProfilePanel)
+## Prompt 44 – Hồ sơ khách (M1 / CustomerProfilePanel)
 
 ```text
 Create CustomerProfilePanel. Show customer code, display name, username read-only, type, phone, email, address and tax code for business. Allow edits to profile fields; no password hash. Password changes go through separate auth flow owned by M1. Do not include staff role/store controls.
