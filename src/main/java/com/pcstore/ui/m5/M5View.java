@@ -2,28 +2,47 @@ package com.pcstore.ui.m5;
 
 import com.pcstore.ui.theme.UITheme;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoField;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.*;
+import javax.swing.border.AbstractBorder;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 
 /** Common layout and asynchronous actions for the M5 screens. */
 public final class M5View {
+    public static final Color NAVY = new Color(0x00236F);
+    public static final Color ACCENT = new Color(0x0051D5);
+    private static final Color INPUT = new Color(0xF8FAFF);
+    private static final Color TABLE_HEADER = new Color(0xEFF3FA);
+    private static final Color TABLE_ALTERNATE = new Color(0xF8FAFD);
+    private static final Color SELECTED = new Color(0xDFEAFF);
     public static final DateTimeFormatter DATE_TIME = new DateTimeFormatterBuilder()
             .appendPattern("uuuu-MM-dd HH:mm").optionalStart().appendPattern(":ss")
             .appendFraction(ChronoField.NANO_OF_SECOND, 0, 9, true).optionalEnd().toFormatter()
@@ -32,15 +51,131 @@ public final class M5View {
     private M5View() { }
 
     public static void styleDesignerPage(JPanel page, JLabel heading) {
+        styleChildren(page);
+        page.setOpaque(true);
         page.setBackground(UITheme.WORKSPACE);
-        page.setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
-        heading.setForeground(UITheme.NAVY);
+        page.setBorder(BorderFactory.createEmptyBorder(18, 20, 14, 20));
+        heading.setFont(UITheme.FONT_BOLD.deriveFont(23f));
+        heading.setForeground(NAVY);
+    }
+
+    public static void styleDialog(JPanel page, JLabel heading, JPanel content, JPanel actions) {
+        styleDesignerPage(page, heading);
+        heading.setOpaque(true);
+        heading.setBackground(NAVY);
+        heading.setForeground(UITheme.WHITE);
+        heading.setBorder(BorderFactory.createEmptyBorder(11, 14, 11, 14));
+        styleCard(content);
+        actions.setLayout(new FlowLayout(FlowLayout.TRAILING, 8, 5));
+    }
+
+    private static void styleChildren(Container container) {
+        for (Component child : container.getComponents()) {
+            if (child instanceof JPanel panel) {
+                panel.setOpaque(false);
+                styleChildren(panel);
+            } else if (child instanceof JTabbedPane tabs) {
+                tabs.setFont(UITheme.FONT_BOLD);
+                tabs.setForeground(NAVY);
+                styleChildren(tabs);
+            } else if (child instanceof JLabel label) {
+                label.setFont(UITheme.FONT);
+                label.setForeground(UITheme.TEXT);
+            } else if (child instanceof JButton button) {
+                styleButton(button, false);
+            } else if (child instanceof JTextField field) {
+                field.setFont(UITheme.FONT);
+                field.setBackground(INPUT);
+                field.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(UITheme.BORDER),
+                        BorderFactory.createEmptyBorder(6, 8, 6, 8)));
+            } else if (child instanceof JComboBox<?> box) {
+                box.setFont(UITheme.FONT);
+                box.setBackground(INPUT);
+                Dimension size = box.getPreferredSize();
+                box.setPreferredSize(new Dimension(size.width, Math.max(32, size.height)));
+            } else if (child instanceof JScrollPane scroll
+                    && scroll.getViewport().getView() instanceof JTextArea area) {
+                area.setFont(UITheme.FONT);
+                area.setBackground(INPUT);
+                area.setMargin(new Insets(7, 8, 7, 8));
+                scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER));
+            }
+        }
+    }
+
+    public static void styleCard(JPanel panel) {
+        panel.setOpaque(false);
+        panel.setBorder(new CardBorder());
+    }
+
+    public static void styleToolbar(JPanel panel) {
+        styleCard(panel);
+        if (panel.getLayout() instanceof FlowLayout flow) {
+            panel.setLayout(new WrappingFlowLayout(flow));
+            panel.addComponentListener(new ComponentAdapter() {
+                @Override public void componentResized(ComponentEvent event) {
+                    panel.revalidate();
+                }
+            });
+        }
+    }
+
+    private static final class WrappingFlowLayout extends FlowLayout {
+        WrappingFlowLayout(FlowLayout original) {
+            super(original.getAlignment(), original.getHgap(), original.getVgap());
+            setAlignOnBaseline(original.getAlignOnBaseline());
+        }
+
+        @Override public Dimension preferredLayoutSize(Container target) {
+            synchronized (target.getTreeLock()) {
+                Dimension oneRow = super.preferredLayoutSize(target);
+                int width = target.getWidth();
+                for (Container ancestor = target.getParent(); width == 0 && ancestor != null;
+                        ancestor = ancestor.getParent()) {
+                    Insets insets = ancestor.getInsets();
+                    width = Math.max(0, ancestor.getWidth() - insets.left - insets.right);
+                }
+                if (width == 0 || oneRow.width <= width) return oneRow;
+
+                Insets insets = target.getInsets();
+                int available = Math.max(1, width - insets.left - insets.right - 2 * getHgap());
+                int height = insets.top + insets.bottom + 2 * getVgap();
+                int rowWidth = 0;
+                int rowHeight = 0;
+                for (Component item : target.getComponents()) {
+                    if (!item.isVisible()) continue;
+                    Dimension size = item.getPreferredSize();
+                    if (rowWidth > 0 && rowWidth + size.width > available) {
+                        height += rowHeight + getVgap();
+                        rowWidth = 0;
+                        rowHeight = 0;
+                    }
+                    rowWidth += size.width + (rowWidth == 0 ? 0 : getHgap());
+                    rowHeight = Math.max(rowHeight, size.height);
+                }
+                return new Dimension(width, height + rowHeight);
+            }
+        }
+    }
+
+    public static void sectionTitle(JLabel label) {
+        label.setFont(UITheme.FONT_BOLD.deriveFont(15f));
+        label.setForeground(NAVY);
+    }
+
+    public static JPanel metric(String title, JLabel value, Color emphasis) {
+        JLabel label = new JLabel(title);
+        label.setFont(UITheme.FONT);
+        label.setForeground(UITheme.TEXT);
+        value.setFont(UITheme.FONT_BOLD.deriveFont(24f));
+        value.setForeground(emphasis);
+        return card(label, value, null);
     }
 
     public static JPanel card(JComponent header, JComponent body, JComponent footer) {
         JPanel panel = new JPanel(new BorderLayout(0, 10));
-        panel.setBackground(UITheme.WHITE);
-        panel.setBorder(UITheme.CARD_BORDER);
+        styleCard(panel);
         if (header != null) panel.add(header, BorderLayout.NORTH);
         panel.add(body, BorderLayout.CENTER);
         if (footer != null) panel.add(footer, BorderLayout.SOUTH);
@@ -48,12 +183,42 @@ public final class M5View {
     }
 
     public static void stylePrimary(JButton button) {
+        styleButton(button, true);
+    }
+
+    public static void styleSecondary(JButton button) {
+        styleButton(button, false);
+    }
+
+    private static void styleButton(JButton button, boolean primary) {
         button.setFont(UITheme.FONT_BOLD);
-        button.setForeground(UITheme.WHITE);
-        button.setBackground(UITheme.BLUE);
+        button.setForeground(primary ? UITheme.WHITE : NAVY);
+        button.setBackground(primary ? ACCENT : UITheme.WHITE);
         button.setOpaque(true);
         button.setContentAreaFilled(true);
-        button.setBorder(BorderFactory.createEmptyBorder(7, 13, 7, 13));
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(primary ? ACCENT : UITheme.BORDER, 1, true),
+                BorderFactory.createEmptyBorder(7, 12, 7, 12)));
+    }
+
+    private static final class CardBorder extends AbstractBorder {
+        @Override public Insets getBorderInsets(Component component, Insets insets) {
+            insets.set(11, 13, 11, 13);
+            return insets;
+        }
+
+        @Override public void paintBorder(Component component, Graphics graphics, int x, int y, int width, int height) {
+            Graphics2D draw = (Graphics2D) graphics.create();
+            try {
+                draw.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                draw.setColor(UITheme.WHITE);
+                draw.fillRoundRect(x, y, width - 1, height - 1, 12, 12);
+                draw.setColor(UITheme.BORDER);
+                draw.drawRoundRect(x, y, width - 1, height - 1, 12, 12);
+            } finally {
+                draw.dispose();
+            }
+        }
     }
 
     public static String dateTime(Object value) {
@@ -85,23 +250,102 @@ public final class M5View {
     }
 
     public static void styleTable(JTable table) {
+        table.setRowHeight(36);
+        table.setSelectionBackground(SELECTED);
+        table.setSelectionForeground(NAVY);
         table.setGridColor(UITheme.BORDER);
         table.setShowVerticalLines(false);
+        table.setIntercellSpacing(new java.awt.Dimension(0, 1));
+        table.setFillsViewportHeight(true);
+        for (int index = 0; index < table.getColumnCount(); index++) {
+            boolean state = "Trạng thái".equals(table.getColumnName(index));
+            boolean numeric = Number.class.isAssignableFrom(table.getColumnClass(index));
+            table.getColumnModel().getColumn(index).setCellRenderer(new BodyCell(state, numeric));
+        }
         table.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override public Component getTableCellRendererComponent(JTable source, Object value, boolean selected,
                                                                       boolean focused, int row, int column) {
                 super.getTableCellRendererComponent(source, value, selected, focused, row, column);
-                setBackground(UITheme.WORKSPACE);
-                setForeground(UITheme.NAVY);
+                setBackground(TABLE_HEADER);
+                setForeground(NAVY);
                 setFont(UITheme.FONT_BOLD);
-                setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+                setBorder(BorderFactory.createEmptyBorder(8, 9, 8, 9));
+                setToolTipText(getText());
                 return this;
             }
         });
         if (SwingUtilities.getAncestorOfClass(JScrollPane.class, table) instanceof JScrollPane scroll) {
             scroll.setColumnHeaderView(table.getTableHeader());
             scroll.getViewport().setBackground(UITheme.WHITE);
+            scroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1, true));
         }
+    }
+
+    private static final class BodyCell extends DefaultTableCellRenderer {
+        private final boolean state;
+        private final NumberFormat numbers = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"));
+
+        BodyCell(boolean state, boolean numeric) {
+            this.state = state;
+            setHorizontalAlignment(numeric ? SwingConstants.TRAILING : SwingConstants.LEADING);
+        }
+
+        @Override public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
+                                                                  boolean focused, int row, int column) {
+            super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            Color rowColor = selected ? table.getSelectionBackground() : row % 2 == 0 ? UITheme.WHITE : TABLE_ALTERNATE;
+            setBackground(rowColor);
+            setForeground(selected ? table.getSelectionForeground() : UITheme.TEXT);
+            if (!focused || state) setBorder(BorderFactory.createEmptyBorder(0, state ? 13 : 9, 0, 9));
+            if (value instanceof Number number) setText(numbers.format(number));
+            if (state) {
+                setOpaque(false);
+                setFont(UITheme.FONT_BOLD.deriveFont(12f));
+                setForeground(chipInk(getText()));
+            }
+            return this;
+        }
+
+        @Override protected void paintComponent(Graphics graphics) {
+            if (state) {
+                Graphics2D draw = (Graphics2D) graphics.create();
+                try {
+                    draw.setColor(getBackground());
+                    draw.fillRect(0, 0, getWidth(), getHeight());
+                    draw.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    draw.setColor(chipFill(getForeground()));
+                    int width = Math.min(getWidth() - 12, getFontMetrics(getFont()).stringWidth(getText()) + 14);
+                    draw.fillRoundRect(6, (getHeight() - 22) / 2, width, 22, 12, 12);
+                } finally {
+                    draw.dispose();
+                }
+            }
+            super.paintComponent(graphics);
+        }
+    }
+
+    public static void styleChip(JLabel chip) {
+        Color color = chipInk(chip.getText());
+        chip.setFont(UITheme.FONT_BOLD.deriveFont(12f));
+        chip.setForeground(color);
+        chip.setBackground(chipFill(color));
+        chip.setBorder(BorderFactory.createEmptyBorder(4, 7, 4, 7));
+        chip.setOpaque(true);
+    }
+
+    private static Color chipInk(String text) {
+        return switch (text) {
+            case "Đang diễn ra", "Đang bảo hành", "Đã duyệt", "Hoàn tất" -> new Color(0x17633D);
+            case "Sắp diễn ra", "Chưa mở", "Chờ duyệt" -> new Color(0x865411);
+            case "Đã tiếp nhận", "Đang xử lý" -> NAVY;
+            case "Từ chối" -> new Color(0x9B232A);
+            default -> UITheme.TEXT;
+        };
+    }
+
+    private static Color chipFill(Color color) {
+        return new Color((color.getRed() + 7 * 255) / 8,
+                (color.getGreen() + 7 * 255) / 8, (color.getBlue() + 7 * 255) / 8);
     }
 
     public static String statusText(String value) {
@@ -192,7 +436,6 @@ public final class M5View {
             };
             table.setModel(model);
             table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-            table.setRowHeight(29);
             table.setFillsViewportHeight(true);
             table.setFont(UITheme.FONT);
             table.getTableHeader().setFont(UITheme.FONT.deriveFont(Font.BOLD));

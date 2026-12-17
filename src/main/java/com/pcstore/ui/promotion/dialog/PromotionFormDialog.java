@@ -53,7 +53,7 @@ public class PromotionFormDialog extends JDialog {
             type.setSelectedIndex("FIXED".equals(promotion.get("discount_type")) ? 1 : 0);
             active.setSelected("ACTIVE".equals(promotion.get("status")));
         }
-        M5View.styleDesignerPage(pagePanel, pageTitle);
+        M5View.styleDialog(pagePanel, pageTitle, promotionEditor, dialogActions);
         M5View.stylePrimary(save);
         pageTitle.setText(id == null ? "Tạo khuyến mãi" : "Sửa khuyến mãi");
         cancel.addActionListener(event -> dispose());

@@ -36,6 +36,11 @@ public class WarrantyReturnPanel extends JPanel {
         warranties = new M5View.Rows(warrantyTable, new String[]{"Mã BH", "Khách hàng", "Sản phẩm", "Serial", "Bắt đầu", "Kết thúc", "Trạng thái"},
             "warranty_code", "customer_name", "product_name", "serial_number", "start_date", "end_date", "status");
         M5View.styleDesignerPage(pagePanel, pageTitle);
+        M5View.styleToolbar(warrantyFilters);
+        M5View.styleToolbar(returnFilters);
+        M5View.styleCard(warrantyActions);
+        M5View.styleCard(returnActions);
+        M5View.stylePrimary(find);
         M5View.stylePrimary(addWarranty);
         M5View.stylePrimary(addReturn);
         find.addActionListener(event -> refreshWarranties());

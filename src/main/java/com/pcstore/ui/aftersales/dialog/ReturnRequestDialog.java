@@ -21,7 +21,7 @@ public class ReturnRequestDialog extends JDialog {
         initComponents();
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(560, 380));
-        M5View.styleDesignerPage(pagePanel, pageTitle);
+        M5View.styleDialog(pagePanel, pageTitle, requestContent, requestActions);
         M5View.stylePrimary(send);
         request = new ReturnRequestView(this, false, order, requestType, reason, description,
                 status, cancel, send, find, customerName);

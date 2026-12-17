@@ -28,6 +28,8 @@ public class CustomerWarrantyPanel extends JPanel {
         warranties = new M5View.Rows(coverageTable, new String[]{"Mã bảo hành", "Mã đơn", "Sản phẩm", "Serial", "Bắt đầu", "Kết thúc", "Trạng thái"},
             "warranty_code", "order_code", "product_name", "serial_number", "start_date", "end_date", "status");
         M5View.styleDesignerPage(pagePanel, pageTitle);
+        M5View.styleToolbar(coverageFilters);
+        M5View.stylePrimary(find);
         M5View.stylePrimary(request);
         TableRowSorter<TableModel> sorter = new TableRowSorter<>(coverageTable.getModel());
         coverageTable.setRowSorter(sorter);

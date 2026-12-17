@@ -37,7 +37,7 @@ public class ReturnDetailDialog extends JDialog {
     public boolean wasSaved() { return saved; }
 
     private void buildView(Map<String, Object> record) {
-        M5View.styleDesignerPage(pagePanel, pageTitle);
+        M5View.styleDialog(pagePanel, pageTitle, returnDetail, decisionButtons);
         close.addActionListener(event -> dispose());
         M5View.stylePrimary(approve);
         if (record == null) {
@@ -54,6 +54,7 @@ public class ReturnDetailDialog extends JDialog {
         customerName.setText(M5View.text(record, "customer_name"));
         String state = M5View.text(record, "status");
         stateLabel.setText(M5View.statusText(state));
+        M5View.styleChip(stateLabel);
         reason.setText(M5View.text(record, "reason"));
         note.setText(M5View.text(record, "note"));
         boolean canDecide = "PENDING".equals(state) || "RECEIVED".equals(state);

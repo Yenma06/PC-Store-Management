@@ -36,8 +36,16 @@ public class PromotionManagementPanel extends JPanel {
             "maximum_discount", "start_at", "end_at", "display_status");
         M5View.styleDesignerPage(pagePanel, pageTitle);
         M5View.stylePrimary(create);
+        M5View.styleToolbar(toolbar);
+        M5View.styleCard(promotionActions);
+        metrics.removeAll();
+        metrics.add(M5View.metric("Tổng chương trình", total, M5View.NAVY));
+        metrics.add(M5View.metric("Đang diễn ra", ongoing, UITheme.SUCCESS));
+        metrics.add(M5View.metric("Sắp diễn ra", upcoming, UITheme.WARNING));
+        metrics.add(M5View.metric("Đã kết thúc", ended, UITheme.TEXT));
         updateMetrics(List.of());
         promotionTable.getColumnModel().getColumn(1).setPreferredWidth(210);
+        promotionTable.getColumnModel().getColumn(4).setPreferredWidth(104);
         promotionTable.getColumnModel().getColumn(6).setPreferredWidth(148);
         promotionTable.getColumnModel().getColumn(7).setPreferredWidth(148);
         load.addActionListener(event -> refresh());
@@ -64,6 +72,7 @@ public class PromotionManagementPanel extends JPanel {
         int phaseIndex = phase.getSelectedIndex();
         int typeIndex = type.getSelectedIndex();
         rows.showRows(List.of());
+        updateMetrics(List.of());
         M5View.run(status, "Đang tải khuyến mãi…", () -> service.searchPromotions(search, vouchersOnly, null),
                 result -> {
                     updateMetrics(result);
@@ -80,10 +89,10 @@ public class PromotionManagementPanel extends JPanel {
     }
 
     private void updateMetrics(List<Map<String, Object>> result) {
-        total.setText("Tổng chương trình: " + result.size());
-        ongoing.setText("Đang diễn ra: " + count(result, "RUNNING"));
-        upcoming.setText("Sắp diễn ra: " + count(result, "UPCOMING"));
-        ended.setText("Đã kết thúc: " + count(result, "ENDED"));
+        total.setText(Integer.toString(result.size()));
+        ongoing.setText(Long.toString(count(result, "RUNNING")));
+        upcoming.setText(Long.toString(count(result, "UPCOMING")));
+        ended.setText(Long.toString(count(result, "ENDED")));
     }
 
     private static long count(List<Map<String, Object>> rows, String phase) {

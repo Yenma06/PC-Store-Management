@@ -8,12 +8,12 @@ import com.pcstore.service.RevenueReportService.StoreOption;
 import com.pcstore.ui.m5.M5View;
 import com.pcstore.ui.theme.UITheme;
 import java.awt.Dimension;
-import java.awt.BasicStroke;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.print.PrinterException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
@@ -28,6 +28,7 @@ import javax.swing.table.DefaultTableModel;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.GridLayout;
 import javax.swing.JPanel;
 
 /**
@@ -38,8 +39,16 @@ public class ReportsPanel extends JPanel {
     private final RevenueReportService service = new RevenueReportService();
     private final LocalDate today = LocalDate.now();
     private final RevenueChart chart = new RevenueChart();
+    private final JLabel averageOrder = new JLabel();
     private final DefaultTableModel model = new DefaultTableModel(new Object[]{"Kỳ báo cáo", "Số đơn", "Doanh thu (VND)"}, 0) {
         @Override public boolean isCellEditable(int row, int column) { return false; }
+        @Override public Class<?> getColumnClass(int column) {
+            return switch (column) {
+                case 1 -> Integer.class;
+                case 2 -> BigDecimal.class;
+                default -> String.class;
+            };
+        }
     };
     private List<RevenueRow> snapshot = List.of();
     private Grouping snapshotGrouping = Grouping.DAY;
@@ -53,15 +62,22 @@ public class ReportsPanel extends JPanel {
     private void buildView() {
         M5View.styleDesignerPage(pagePanel, pageTitle);
         M5View.stylePrimary(load);
+        M5View.styleToolbar(filters);
+        M5View.styleCard(chartSection);
+        M5View.styleCard(revenueDetails);
+        M5View.sectionTitle(chartTitle);
+        M5View.sectionTitle(detailsTitle);
         from.setText(today.withDayOfMonth(1).toString());
         to.setText(today.toString());
-        orderTotal.setFont(UITheme.FONT_BOLD);
-        revenueTotal.setFont(UITheme.FONT_BOLD);
+        reportSummary.removeAll();
+        reportSummary.setLayout(new GridLayout(1, 3, 12, 0));
+        reportSummary.add(M5View.metric("Doanh thu", revenueTotal, M5View.ACCENT));
+        reportSummary.add(M5View.metric("Số đơn đã thanh toán", orderTotal, M5View.NAVY));
+        reportSummary.add(M5View.metric("Giá trị trung bình mỗi đơn", averageOrder, M5View.NAVY));
         table.setModel(model);
         M5View.styleTable(table);
         chartHost.add(chart, java.awt.BorderLayout.CENTER);
-        export.setEnabled(false);
-        print.setEnabled(false);
+        display(List.of(), Grouping.DAY);
         load.addActionListener(event -> refresh());
         export.addActionListener(event -> export());
         print.addActionListener(event -> printReport());
@@ -123,8 +139,13 @@ public class ReportsPanel extends JPanel {
             total = total.add(row.revenue());
             orders += row.orderCount();
         }
-        orderTotal.setText("Số đơn: " + orders);
-        revenueTotal.setText("Doanh thu: " + NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(total) + " VND");
+        NumberFormat number = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
+        orderTotal.setText(number.format(orders));
+        revenueTotal.setText(number.format(total) + " ₫");
+        BigDecimal average = orders == 0 ? BigDecimal.ZERO
+                : total.divide(BigDecimal.valueOf(orders), 0, RoundingMode.HALF_UP);
+        averageOrder.setText(number.format(average) + " ₫");
+        chartTitle.setText(grouping == Grouping.DAY ? "Biểu đồ doanh thu theo ngày" : "Biểu đồ doanh thu theo tháng");
         chart.rows = snapshot;
         chart.repaint();
         export.setEnabled(!rows.isEmpty());
@@ -171,12 +192,18 @@ public class ReportsPanel extends JPanel {
 
         @Override protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
-            if (rows.isEmpty() || getWidth() < 100) return;
+            if (getWidth() < 100) return;
             Graphics2D draw = (Graphics2D) graphics.create();
             try {
                 draw.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 double maximum = rows.stream().mapToDouble(row -> row.revenue().doubleValue()).max().orElse(0d);
-                if (maximum <= 0) return;
+                if (maximum <= 0) {
+                    String message = "Chưa có doanh thu trong kỳ đã chọn";
+                    draw.setColor(UITheme.TEXT);
+                    draw.drawString(message, Math.max(8, (getWidth() - draw.getFontMetrics().stringWidth(message)) / 2),
+                            getHeight() / 2);
+                    return;
+                }
                 NumberFormat number = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
                 int left = draw.getFontMetrics().stringWidth(number.format(maximum)) + 16;
                 int width = getWidth() - left - 16;
@@ -194,18 +221,15 @@ public class ReportsPanel extends JPanel {
                     String level = number.format(maximum * (4 - tick) / 4);
                     draw.drawString(level, left - draw.getFontMetrics().stringWidth(level) - 6, y + 4);
                 }
-                draw.setColor(UITheme.BLUE);
-                draw.setStroke(new BasicStroke(2f));
-                int previousX = -1;
-                int previousY = 0;
+                draw.setColor(M5View.ACCENT);
+                int plotInset = Math.min(23, width / 8);
+                int plotWidth = width - 2 * plotInset;
+                int barWidth = Math.max(1, Math.min(38, plotWidth / Math.max(rows.size(), 4) * 2 / 3));
                 for (RevenueRow row : rows) {
                     int x = rows.size() == 1 ? left + width / 2
-                            : left + (int) (width * ChronoUnit.DAYS.between(first, row.period()) / duration);
-                    int y = bottom - (int) ((bottom - top) * row.revenue().doubleValue() / maximum);
-                    if (previousX >= 0) draw.drawLine(previousX, previousY, x, y);
-                    draw.fillOval(x - 3, y - 3, 6, 6);
-                    previousX = x;
-                    previousY = y;
+                            : left + plotInset + (int) (plotWidth * ChronoUnit.DAYS.between(first, row.period()) / duration);
+                    int height = (int) ((bottom - top) * row.revenue().doubleValue() / maximum);
+                    if (height > 0) draw.fillRoundRect(x - barWidth / 2, bottom - height, barWidth, height, 5, 5);
                 }
                 draw.setColor(UITheme.MUTED);
                 draw.drawString(first.toString(), left, getHeight() - 8);

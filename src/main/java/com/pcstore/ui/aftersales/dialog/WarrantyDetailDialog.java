@@ -31,13 +31,14 @@ public class WarrantyDetailDialog extends JDialog {
         initComponents();
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(620, 440));
-        M5View.styleDesignerPage(pagePanel, pageTitle);
         if (record == null) {
             modes.remove(detailsPage);
+            M5View.styleDialog(pagePanel, pageTitle, registrationPage, registrationActions);
             pageTitle.setText("Đăng ký bảo hành");
             buildRegistration();
         } else {
             modes.remove(registrationPage);
+            M5View.styleDialog(pagePanel, pageTitle, detailsPage, detailActions);
             pageTitle.setText("Chi tiết bảo hành");
             buildDetails(record);
         }

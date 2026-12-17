@@ -17,7 +17,7 @@ public class CustomerReturnRequestDialog extends JDialog {
         setTitle("Yêu cầu đổi trả");
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(560, 380));
-        M5View.styleDesignerPage(pagePanel, pageTitle);
+        M5View.styleDialog(pagePanel, pageTitle, requestContent, requestActions);
         M5View.stylePrimary(send);
         request = new ReturnRequestView(this, true, order, requestType, reason, description,
                 status, cancel, send, null, null);
