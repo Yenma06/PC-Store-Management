@@ -7,7 +7,7 @@
 3. M1 duy nhất sửa LoginForm, AppSession, Main.java, MainForm, CustomerMainForm, StoreHomePanel và CustomerProfilePanel.
 4. MainForm dành cho nhân viên; CustomerMainForm dành cho khách hàng. Không thay sidebar MainForm theo role.
 5. Chỉ M1 đăng ký route trong hai shell. M2–M5 tạo JPanel/JDialog theo danh sách được giao.
-6. GUI Builder Forms phải commit cả cặp .java + .form. Hai shell JFrame source-managed do M1 viết bằng source.
+6. Mọi Form gồm cả hai shell JFrame đều phải commit cặp .java + .form. M1 dùng Design để chỉnh bố cục shell; logic route/handler vẫn viết trong Source.
 7. Không đặt Java source thứ hai vào các thư mục Form-* tại root.
 8. Chạy schema gốc, seed, rồi migration 02; chạy 03_verify_seed sau migration trước khi kết nối app.
 
@@ -30,24 +30,24 @@ Các mục sau đã được xử lý trong nhánh fix/pre-handoff-integration v
 
 | Thành viên | Mục tiêu | GUI Builder | Source-managed |
 |---|---:|---:|---:|
-| M1 – L | 11 | 9 | 2 |
+| M1 – L | 11 | 11 | 0 |
 | M2 – Hoàn | 10 | 10 | 0 |
 | M3 – Trang | 12 | 12 | 0 |
 | M4 – Hải | 6 | 6 | 0 |
 | M5 – Phước | 10 | 10 | 0 |
-| **Tổng** | **49** | **47** | **2** |
+| **Tổng** | **49** | **49** | **0** |
 
 ---
 
 ## M1 – L: Xác thực, hai shell, trang chủ và hồ sơ khách
 
-**Sở hữu 11 mục tiêu: 9 GUI Builder + 2 JFrame source-managed.**
+**Sở hữu 11 mục tiêu, đều có cặp .java + .form. MainForm và CustomerMainForm đã chuyển sang GUI Builder; StoreHomePanel vẫn tạo nội dung trang chủ trong Source.**
 
 | Form/tác vụ | File |
 |---|---|
 | Đăng nhập/đăng ký – chọn Nhân viên/Khách hàng | `src/main/java/com/pcstore/ui/auth/LoginForm.java` |
-| MainForm – JFrame nhân viên, source-managed | `src/main/java/com/pcstore/ui/main/MainForm.java` |
-| CustomerMainForm – JFrame khách hàng, source-managed | `src/main/java/com/pcstore/ui/main/CustomerMainForm.java` |
+| MainForm – JFrame nhân viên, GUI Builder | `src/main/java/com/pcstore/ui/main/MainForm.java` + `.form` |
+| CustomerMainForm – JFrame khách hàng, GUI Builder | `src/main/java/com/pcstore/ui/main/CustomerMainForm.java` + `.form` |
 | Dashboard nhân viên | `src/main/java/com/pcstore/ui/dashboard/DashboardPanel.java` |
 | Quản lý nhân viên | `src/main/java/com/pcstore/ui/employee/EmployeeManagementPanel.java` |
 | Thêm/sửa nhân viên | `src/main/java/com/pcstore/ui/employee/dialog/EmployeeFormDialog.java` |
@@ -188,7 +188,7 @@ Ví dụ M2 mở ProductManagementPanel:
 
 - **JPanel Form:** dùng cho màn hình nội dung nằm bên trong CardLayout của MainForm hoặc CustomerMainForm. Chỉ thiết kế nội dung workspace; không tạo JFrame mới và không vẽ lại sidebar/header.
 - **JDialog Form:** dùng cho cửa sổ con như Thêm/Sửa/Chi tiết/Thanh toán. Không vẽ sidebar/header của cửa sổ cha.
-- **JFrame source-managed:** MainForm và CustomerMainForm do M1 quản lý bằng Java source. Hai file này không có cặp .form, không mở tab Design.
+- **JFrame GUI Builder:** MainForm và CustomerMainForm có cặp `.java` + `.form`; mở tab Design để chỉnh các panel, nhãn, nút và layout. Phần đăng ký route, CardLayout và xử lý sự kiện tiếp tục nằm trong Source.
 
 ### D. Lưu đúng file
 
@@ -200,7 +200,7 @@ Không xóa hoặc sửa tùy tiện vùng code được NetBeans quản lý có
 
 ### E. Ngoại lệ riêng của M1
 
-- **MainForm.java** và **CustomerMainForm.java**: mở tab **Source**, không có Design.
+- **MainForm.java** và **CustomerMainForm.java**: mở tab **Design** để chỉnh bố cục shell; dùng **Source** cho logic điều hướng, đăng ký màn hình và sự kiện.
 - **StoreHomePanel.java**: phần nội dung trang chủ hiện được dựng bằng Java code qua các hàm buildHomeContent(), buildHero(), buildCategorySection()... File .form chỉ mô tả JPanel gốc. M1 chỉnh bố cục/nội dung trang chủ ở tab **Source**; không kéo thả ở Design rồi nghĩ rằng banner/sản phẩm sẽ thay đổi.
 - Các Form M1 còn lại có thể mở file .java và chọn **Design** như hướng dẫn B.
 
