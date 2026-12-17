@@ -1,6 +1,6 @@
 # Stitch Prompt Index – 49 màn hình PC STORE
 
-**Tổng mục tiêu:** 49 màn hình/cửa sổ = 47 GUI Builder Forms + 2 JFrame source-managed.
+**Tổng mục tiêu:** 49 màn hình/cửa sổ = 49 cặp `.java` + `.form`; MainForm và CustomerMainForm là JFrame GUI Builder.
 
 | Hàng canvas | Owner | Tổng | Nội dung |
 |---|---|---:|---|
@@ -12,9 +12,9 @@
 
 ## M1 – L (11)
 
-**Cột khách hàng – bên trái:** LoginForm (cửa ngõ chung), CustomerMainForm (source-managed shell), StoreHomePanel, CustomerProfilePanel.
+**Cột khách hàng – bên trái:** LoginForm (cửa ngõ chung), CustomerMainForm (GUI Builder JFrame shell), StoreHomePanel, CustomerProfilePanel.
 
-**Cột nhân viên – bên phải:** MainForm (source-managed shell), DashboardPanel, EmployeeManagementPanel, EmployeeFormDialog, AccountInfoDialog, ChangePasswordDialog, StoreInfoDialog.
+**Cột nhân viên – bên phải:** MainForm (GUI Builder JFrame shell), DashboardPanel, EmployeeManagementPanel, EmployeeFormDialog, AccountInfoDialog, ChangePasswordDialog, StoreInfoDialog.
 
 ## M2 – Hoàn (10)
 
@@ -65,11 +65,11 @@ CANVAS STRUCTURE:
 ROW 1 – M1 / L:
 LEFT / CUSTOMER:
 1. LoginForm – JFrame / shared entry; includes Employee or Customer account selector and Customer Register mode.
-2. CustomerMainForm – JFrame source-managed shell reference, not a GUI Builder form.
+2. CustomerMainForm – JFrame GUI Builder shell; edit its header/navigation layout in NetBeans Design.
 3. StoreHomePanel – JPanel.
 4. CustomerProfilePanel – JPanel.
 RIGHT / STAFF:
-1. MainForm – JFrame source-managed shell reference, not a GUI Builder form.
+1. MainForm – JFrame GUI Builder shell; edit its sidebar/header layout in NetBeans Design.
 2. DashboardPanel – JPanel.
 3. EmployeeManagementPanel – JPanel.
 4. EmployeeFormDialog – JDialog.
@@ -141,8 +141,8 @@ DESIGN RULES:
 - Use PC STORE branding. Do not copy HACOM logos, exact artwork or brand assets.
 - Keep screen thumbnails/cards grouped in the correct row and column. If a screen already exists, move/group it instead of creating a copy.
 - Do not move a screen into two owners. M1 owns StoreHomePanel and CustomerProfilePanel. M2 owns catalog/product detail/PC Builder. M3 owns cart/checkout/order screens. M4 owns inventory implementation. M5 owns promotion/after-sales forms.
-- The total counts must remain: M1=11, M2=10, M3=12, M4=6, M5=10; 49 total including the two source-managed JFrame shell references.
-- Mark MainForm and CustomerMainForm as source-managed shell references, not GUI Builder screens.
+- The total counts must remain: M1=11, M2=10, M3=12, M4=6, M5=10; 49 total. Every target has a .java + .form pair.
+- Mark MainForm and CustomerMainForm as GUI Builder JFrame screens. Their dynamic pages are still registered in Java Source.
 - Keep one index/overview at the top of the canvas summarizing the two columns and five member rows.
 ```
 
