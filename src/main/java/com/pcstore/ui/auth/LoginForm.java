@@ -1,6 +1,7 @@
 package com.pcstore.ui.auth;
 
 import com.pcstore.config.AppSession;
+import com.pcstore.config.DatabaseConnection;
 import com.pcstore.service.CustomerAccountService;
 import com.pcstore.ui.main.CustomerMainForm;
 import com.pcstore.ui.main.MainForm;
@@ -8,9 +9,13 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Arrays;
 import javax.swing.BorderFactory;
@@ -20,6 +25,7 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
@@ -316,9 +322,7 @@ public class LoginForm extends JFrame {
         } catch (CustomerAccountService.AccountException ex) {
             showMessage(lblLoginStatus, ex.getMessage(), false);
         } catch (SQLException ex) {
-            showMessage(lblLoginStatus,
-                    "Không thể truy cập CSDL. Kiểm tra SQL Server và Properties/db.properties. "
-                            + safeMessage(ex.getMessage()), false);
+            showDatabaseError(lblLoginStatus, "Không thể truy cập CSDL.", ex);
         } finally {
             Arrays.fill(password, '\0');
             pwdPassword.setText("");
@@ -348,12 +352,67 @@ public class LoginForm extends JFrame {
         } catch (IllegalArgumentException | CustomerAccountService.AccountException ex) {
             showMessage(lblRegisterStatus, ex.getMessage(), false);
         } catch (SQLException ex) {
-            showMessage(lblRegisterStatus,
-                    "Không thể lưu tài khoản. Kiểm tra CSDL và migration 02. "
-                            + safeMessage(ex.getMessage()), false);
+            showDatabaseError(
+                    lblRegisterStatus,
+                    "Không thể lưu tài khoản. Kiểm tra kết nối SQL Server và migration 02.",
+                    ex);
         } finally {
             Arrays.fill(password, '\0');
             pwdRegisterPassword.setText("");
+        }
+    }
+
+
+    /**
+     * Displays actionable setup guidance for local SQL Server configuration errors.
+     * The configuration file is local and is never written to the repository.
+     */
+    private void showDatabaseError(JLabel target, String fallback, SQLException error) {
+        DatabaseConnection.reloadConfiguration();
+
+        if (error instanceof DatabaseConnection.ConfigurationException configError) {
+            showMessage(target, configError.getMessage(), false);
+
+            String[] options = {"Mở file cấu hình", "Đóng"};
+            int choice = JOptionPane.showOptionDialog(
+                    this,
+                    configError.getMessage() + "\n\nMở file cấu hình để nhập thông tin SQL Server?",
+                    "Cấu hình kết nối SQL Server",
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.WARNING_MESSAGE,
+                    null,
+                    options,
+                    options[0]);
+
+            if (choice == 0) {
+                openDatabaseConfiguration(configError.getConfigPath(), target);
+            }
+            return;
+        }
+
+        showMessage(target, fallback + " " + safeMessage(error.getMessage()), false);
+    }
+
+    private void openDatabaseConfiguration(Path configPath, JLabel target) {
+        Path pathToOpen = Files.exists(configPath)
+                ? configPath
+                : configPath.toAbsolutePath().getParent();
+
+        if (pathToOpen == null || !Desktop.isDesktopSupported()
+                || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+            showMessage(target,
+                    "Không thể tự mở file. Hãy mở thủ công: " + configPath.toAbsolutePath(),
+                    false);
+            return;
+        }
+
+        try {
+            Desktop.getDesktop().open(pathToOpen.toFile());
+        } catch (IOException | UnsupportedOperationException | SecurityException ex) {
+            showMessage(target,
+                    "Không thể mở file cấu hình tự động. Hãy mở thủ công: "
+                            + configPath.toAbsolutePath(),
+                    false);
         }
     }
 
@@ -369,7 +428,7 @@ public class LoginForm extends JFrame {
 
     private void showMessage(JLabel target, String message, boolean success) {
         String value = message == null ? "" : message.trim();
-        target.setText(value.isEmpty() ? " " : "<html>" + escapeHtml(value) + "</html>");
+        target.setText(value.isEmpty() ? " " : "<html>" + escapeHtml(value).replace("\n", "<br>") + "</html>");
         target.setOpaque(!value.isEmpty());
         target.setBackground(success ? new Color(226, 245, 235) : new Color(255, 235, 233));
         target.setForeground(success ? new Color(25, 115, 73) : new Color(165, 44, 44));

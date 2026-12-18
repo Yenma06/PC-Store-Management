@@ -70,10 +70,10 @@ Mở SSMS, kết nối SQL Server, chọn **File → Open → File** hoặc kéo
 ### 2.2. Cấu hình tài khoản kết nối
 
 1. Mở thư mục Properties ở gốc project.
-2. Copy file Properties/db.properties.example.
-3. Đổi tên bản copy thành db.properties (đặt cùng thư mục Properties).
-4. Mở Properties/db.properties bằng Notepad hoặc editor.
-5. Điền thông tin SQL Server của máy mình:
+2. Nếu chưa có Properties/db.properties, ứng dụng sẽ tự sao chép db.properties.example thành db.properties và đề nghị mở file này. Bạn cũng có thể tự copy thủ công.
+3. Mở Properties/db.properties bằng Notepad hoặc editor.
+4. Điền db.user và db.password của SQL Server; thay giá trị mẫu CHANGE_ME.
+5. Lưu file, quay lại ứng dụng và thử đăng nhập/đăng ký lại.
 
 ~~~properties
 db.url=jdbc:sqlserver://localhost:1433;databaseName=pc_store_management;encrypt=true;trustServerCertificate=true;loginTimeout=10
