@@ -371,7 +371,9 @@ public class LoginForm extends JFrame {
         DatabaseConnection.reloadConfiguration();
 
         if (error instanceof DatabaseConnection.ConfigurationException configError) {
-            showMessage(target, configError.getMessage(), false);
+            showMessage(target,
+                    "Cấu hình SQL Server chưa hoàn tất. Hãy mở file cấu hình và nhập db.user, db.password.",
+                    false);
 
             String[] options = {"Mở file cấu hình", "Đóng"};
             int choice = JOptionPane.showOptionDialog(
