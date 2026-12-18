@@ -1,5 +1,6 @@
 package com.pcstore.config;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -19,7 +20,9 @@ public final class DatabaseConnection {
     private static final String CONFIG_OVERRIDE = "pcstore.config";
     private static final String CONFIG_FILE = "db.properties";
     private static final String EXAMPLE_FILE = "db.properties.example";
+    private static final String JDBC_DRIVER_VERSION = "13.6.2";
     private static volatile Properties cachedProperties;
+    private static volatile boolean windowsAuthLibraryLoaded;
 
     private DatabaseConnection() { }
 
@@ -48,6 +51,7 @@ public final class DatabaseConnection {
                 .trim().toLowerCase(Locale.ROOT);
 
         if ("windows".equals(authentication)) {
+            loadWindowsAuthenticationLibrary();
             if (!url.toLowerCase(Locale.ROOT).contains("integratedsecurity=true")) {
                 url += ";integratedSecurity=true";
             }
@@ -58,6 +62,81 @@ public final class DatabaseConnection {
         String user = config.getProperty("db.user", "").trim();
         String password = config.getProperty("db.password", "");
         return DriverManager.getConnection(url, user, password);
+    }
+
+    /**
+     * Loads the Microsoft native authentication DLL that matches this JVM.
+     * Maven copies both supported architectures to target/native during
+     * process-resources. An existing copy on java.library.path/PATH is also accepted.
+     */
+    private static synchronized void loadWindowsAuthenticationLibrary() throws SQLException {
+        if (windowsAuthLibraryLoaded) {
+            return;
+        }
+
+        String osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (!osName.contains("win")) {
+            throw new SQLException(
+                    "Windows Authentication requires Windows. Configure SQL Server Authentication "
+                            + "or a supported Kerberos setup on this operating system.");
+        }
+
+        String architecture = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        final String archSuffix;
+        if (architecture.contains("64")) {
+            archSuffix = "x64";
+        } else if (architecture.matches("x86|i[3-6]86")) {
+            archSuffix = "x86";
+        } else {
+            throw new SQLException(
+                    "Không xác định được kiến trúc Java (" + architecture
+                            + "). Hãy dùng SQL Server Authentication hoặc JDK x64/x86 tương ứng.");
+        }
+
+        String libraryName = "mssql-jdbc_auth-" + JDBC_DRIVER_VERSION + "." + archSuffix + ".dll";
+        Path library = findWindowsAuthenticationLibrary(libraryName);
+        if (library == null) {
+            throw new SQLException(
+                    "Thiếu thư viện Windows Authentication " + libraryName
+                            + ". Chạy mvn process-resources tại thư mục gốc project để Maven tải "
+                            + "và chép thư viện vào target/native, sau đó khởi động lại ứng dụng.");
+        }
+
+        try {
+            System.load(library.toAbsolutePath().normalize().toString());
+            windowsAuthLibraryLoaded = true;
+        } catch (UnsatisfiedLinkError | SecurityException ex) {
+            throw new SQLException(
+                    "Không thể nạp " + libraryName
+                            + ". Hãy kiểm tra kiến trúc DLL phải khớp với JDK đang chạy.", ex);
+        }
+    }
+
+    private static Path findWindowsAuthenticationLibrary(String libraryName) {
+        Path bundled = Path.of("target", "native", libraryName).toAbsolutePath().normalize();
+        if (Files.isRegularFile(bundled)) {
+            return bundled;
+        }
+
+        String separator = File.pathSeparator;
+        String javaLibraryPath = System.getProperty("java.library.path", "");
+        String windowsPath = System.getenv("PATH");
+        String searchPath = javaLibraryPath + separator + (windowsPath == null ? "" : windowsPath);
+
+        for (String directory : searchPath.split(java.util.regex.Pattern.quote(separator))) {
+            if (directory == null || directory.isBlank()) {
+                continue;
+            }
+            try {
+                Path candidate = Path.of(directory).resolve(libraryName).toAbsolutePath().normalize();
+                if (Files.isRegularFile(candidate)) {
+                    return candidate;
+                }
+            } catch (java.nio.file.InvalidPathException ignored) {
+                // Ignore invalid PATH entries and continue with the remaining directories.
+            }
+        }
+        return null;
     }
 
     public static synchronized void reloadConfiguration() {
