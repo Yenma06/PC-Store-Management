@@ -8,11 +8,12 @@ import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Locale;
 import java.util.Properties;
 
 /**
  * Central SQL Server connection.
- * Local credentials are read from Properties/db.properties and never committed.
+ * Supports Windows Authentication and SQL Server Authentication.
  */
 public final class DatabaseConnection {
     private static final String CONFIG_OVERRIDE = "pcstore.config";
@@ -22,7 +23,6 @@ public final class DatabaseConnection {
 
     private DatabaseConnection() { }
 
-    /** Raised for missing or incomplete local SQL Server configuration. */
     public static final class ConfigurationException extends SQLException {
         private final Path configPath;
 
@@ -43,18 +43,27 @@ public final class DatabaseConnection {
 
     public static Connection getConnection() throws SQLException {
         Properties config = loadProperties();
-        String url = config.getProperty("db.url").trim();
+        String url = config.getProperty("db.url", "").trim();
+        String authentication = config.getProperty("db.authentication", "sql")
+                .trim().toLowerCase(Locale.ROOT);
+
+        if ("windows".equals(authentication)) {
+            if (!url.toLowerCase(Locale.ROOT).contains("integratedsecurity=true")) {
+                url += ";integratedSecurity=true";
+            }
+            // Important: do not pass empty db.user/db.password in Windows mode.
+            return DriverManager.getConnection(url);
+        }
+
         String user = config.getProperty("db.user", "").trim();
-        String password = config.getProperty("db.password");
+        String password = config.getProperty("db.password", "");
         return DriverManager.getConnection(url, user, password);
     }
 
-    /** Clears cached settings so edits made in the local properties file take effect. */
     public static synchronized void reloadConfiguration() {
         cachedProperties = null;
     }
 
-    /** Returns the active local configuration path without exposing any credential. */
     public static Path getConfigurationPath() {
         String override = System.getProperty(CONFIG_OVERRIDE);
         return override == null || override.isBlank()
@@ -63,7 +72,9 @@ public final class DatabaseConnection {
     }
 
     private static Properties loadProperties() throws SQLException {
-        if (cachedProperties != null) return cachedProperties;
+        if (cachedProperties != null) {
+            return cachedProperties;
+        }
 
         Path configPath = getConfigurationPath();
         if (!Files.exists(configPath)) {
@@ -91,22 +102,29 @@ public final class DatabaseConnection {
                     configPath);
         }
 
-        String password = properties.getProperty("db.password", "");
-        if (password.isBlank() || "CHANGE_ME".equals(password.trim())) {
+        String authentication = properties.getProperty("db.authentication", "sql")
+                .trim().toLowerCase(Locale.ROOT);
+
+        if (!"windows".equals(authentication) && !"sql".equals(authentication)) {
             throw new ConfigurationException(
-                    "File db.properties vẫn đang dùng mật khẩu mẫu CHANGE_ME. "
-                            + "Hãy nhập db.user và db.password của SQL Server rồi lưu file.",
+                    "db.authentication chỉ nhận windows hoặc sql.",
                     configPath);
+        }
+
+        if ("sql".equals(authentication)) {
+            String password = properties.getProperty("db.password", "");
+            if (password.isBlank() || "CHANGE_ME".equals(password.trim())) {
+                throw new ConfigurationException(
+                        "Bạn đang chọn SQL Server Authentication nhưng chưa thiết lập db.password. "
+                                + "Nếu SSMS dùng Windows Authentication, đặt db.authentication=windows.",
+                        configPath);
+            }
         }
 
         cachedProperties = properties;
         return cachedProperties;
     }
 
-    /**
-     * Creates an ignored local configuration from the checked-in example.
-     * Credentials are deliberately not guessed or filled automatically.
-     */
     private static void createLocalConfigurationFromExample(Path configPath) throws SQLException {
         Path examplePath = configPath.resolveSibling(EXAMPLE_FILE);
         if (!Files.isRegularFile(examplePath)) {
@@ -124,24 +142,21 @@ public final class DatabaseConnection {
         try {
             Path absoluteConfig = configPath.toAbsolutePath().normalize();
             Path parent = absoluteConfig.getParent();
-            if (parent != null) Files.createDirectories(parent);
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             Files.copy(examplePath, absoluteConfig, StandardCopyOption.COPY_ATTRIBUTES);
         } catch (java.nio.file.FileAlreadyExistsException ignored) {
-            // Another application instance created the local file at the same time.
+            // Another application instance created the file concurrently.
         } catch (IOException ex) {
             throw new ConfigurationException(
-                    "Không thể tự tạo file cấu hình tại " + configPath.toAbsolutePath()
-                            + ". Hãy sao chép Properties/" + EXAMPLE_FILE
-                            + " thành Properties/" + CONFIG_FILE + " thủ công.",
+                    "Không thể tự tạo file cấu hình tại " + configPath.toAbsolutePath(),
                     configPath, ex);
         }
 
         throw new ConfigurationException(
-                "Ứng dụng vừa tạo file cấu hình SQL Server tại:\n"
-                        + configPath.toAbsolutePath()
-                        + "\n\nHãy mở file này, nhập db.user và db.password của SQL Server "
-                        + "(thay CHANGE_ME), lưu lại rồi quay về ứng dụng và thử lại. "
-                        + "File db.properties chỉ nằm trên máy bạn và đã được Git ignore.",
+                "Ứng dụng vừa tạo file cấu hình tại:\n" + configPath.toAbsolutePath()
+                        + "\nHãy giữ db.authentication=windows nếu SSMS của bạn dùng Windows Authentication.",
                 configPath);
     }
 }
