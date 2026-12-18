@@ -1,4 +1,5 @@
-# SQL Server connection - Windows Authentication (SSMS: Windows Authentication)
+# SQL Server connection - Windows Authentication (recommended for local SSMS setup).
+# Maven downloads the matching 32/64-bit auth DLL and copies it to target/native.
 db.authentication=windows
 db.url=jdbc:sqlserver://localhost:1433;databaseName=pc_store_management;encrypt=true;trustServerCertificate=true;loginTimeout=10
 db.user=

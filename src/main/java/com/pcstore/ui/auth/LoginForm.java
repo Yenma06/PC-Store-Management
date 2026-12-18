@@ -102,12 +102,15 @@ public class LoginForm extends JFrame {
         lblBrandMeta.setFont(new Font("Segoe UI", Font.PLAIN, 10));
 
         lblBrandHeadline.setForeground(Color.WHITE);
-        lblBrandHeadline.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        lblBrandHeadline.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblBrandHeadline.setText("<html>Hệ thống quản lý<br>bán lẻ máy tính</html>");
         lblBrandHeadline.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lblBrandHeadline.setMaximumSize(new Dimension(270, 72));
         lblBrandDescription.setForeground(new Color(190, 207, 235));
         lblBrandDescription.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        lblBrandDescription.setText("<html><div style='width:258px'>Phần mềm nghiệp vụ dành cho quản trị viên, nhân viên bán hàng, thủ kho và bộ phận hậu mãi.</div></html>");
         lblBrandDescription.setAlignmentX(Component.LEFT_ALIGNMENT);
-        lblBrandDescription.setMaximumSize(new Dimension(285, 100));
+        lblBrandDescription.setMaximumSize(new Dimension(270, 100));
         styleBrandFeature(lblBrandFeatureOne);
         styleBrandFeature(lblBrandFeatureTwo);
         styleBrandFeature(lblBrandFeatureThree);
@@ -207,6 +210,7 @@ public class LoginForm extends JFrame {
         label.setForeground(new Color(218, 229, 247));
         label.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        label.setMaximumSize(new Dimension(270, 42));
         label.setBorder(new EmptyBorder(10, 0, 0, 0));
     }
 
@@ -234,7 +238,7 @@ public class LoginForm extends JFrame {
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
         label.setBorder(new EmptyBorder(9, 12, 9, 12));
         label.setVisible(false);
-        label.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
+        label.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
     }
 
     private void styleModeButton(JButton button, boolean selected) {
@@ -253,8 +257,11 @@ public class LoginForm extends JFrame {
     private void stylePrimaryButton(JButton button) {
         button.setFont(new Font("Segoe UI", Font.BOLD, 14));
         button.setForeground(Color.WHITE);
-        button.setBackground(new Color(10, 54, 133));
+        button.setBackground(BLUE);
         button.setOpaque(true);
+        button.setEnabled(true);
+        button.setContentAreaFilled(true);
+        button.setBorderPainted(false);
         button.setFocusPainted(false);
         button.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
         button.setPreferredSize(new Dimension(520, 46));
@@ -372,7 +379,7 @@ public class LoginForm extends JFrame {
 
         if (error instanceof DatabaseConnection.ConfigurationException configError) {
             showMessage(target,
-                    "Cấu hình SQL Server chưa hoàn tất. Hãy mở file cấu hình và nhập db.user, db.password.",
+                    "Cấu hình SQL Server chưa hoàn tất. Hãy kiểm tra db.authentication và db.url theo chế độ xác thực đang dùng.",
                     false);
 
             String[] options = {"Mở file cấu hình", "Đóng"};
@@ -392,7 +399,69 @@ public class LoginForm extends JFrame {
             return;
         }
 
-        showMessage(target, fallback + " " + safeMessage(error.getMessage()), false);
+        String technicalDetails = collectDatabaseErrorDetails(error);
+        System.err.println("[PC STORE] Database operation failed:");
+        error.printStackTrace(System.err);
+
+        if (technicalDetails.contains("integrated authentication")
+                || technicalDetails.contains("mssql-jdbc_auth")
+                || technicalDetails.contains("not configured for integrated")) {
+            showMessage(target,
+                    "Thiếu thư viện Windows Authentication của Microsoft JDBC Driver. "
+                    + "Chạy mvn process-resources tại thư mục gốc project, sau đó khởi động lại. "
+                    + "Nếu vẫn lỗi, kiểm tra DLL và JDK cùng kiến trúc 64-bit/32-bit.",
+                    false);
+            return;
+        }
+
+        if (technicalDetails.contains("login failed")) {
+            showMessage(target,
+                    "SQL Server từ chối tài khoản kết nối. Hãy kiểm tra db.user, db.password "
+                    + "và quyền truy cập database trong Properties/db.properties.",
+                    false);
+            return;
+        }
+
+        if (technicalDetails.contains("invalid object name")
+                || technicalDetails.contains("invalid column name")
+                || technicalDetails.contains("customer_accounts")) {
+            showMessage(target,
+                    "CSDL chưa có đủ cấu trúc cho cửa hàng trực tuyến. Hãy chạy migration "
+                    + "Database/02_customer_storefront_migration.sql sau schema và seed.",
+                    false);
+            return;
+        }
+
+        if (technicalDetails.contains("connection refused")
+                || technicalDetails.contains("connect timed out")
+                || technicalDetails.contains("login timeout")
+                || technicalDetails.contains("server was not found")) {
+            showMessage(target,
+                    "Không thể kết nối tới SQL Server. Hãy kiểm tra dịch vụ SQL Server, "
+                    + "TCP/IP, cổng kết nối và db.url.",
+                    false);
+            return;
+        }
+
+        showMessage(target,
+                fallback + " Vui lòng kiểm tra cấu hình kết nối và các bước khởi tạo database.",
+                false);
+    }
+
+    private static String collectDatabaseErrorDetails(SQLException error) {
+        StringBuilder details = new StringBuilder();
+        for (SQLException current = error; current != null; current = current.getNextException()) {
+            appendErrorMessage(details, current);
+        }
+        return details.toString().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static void appendErrorMessage(StringBuilder details, Throwable error) {
+        for (Throwable current = error; current != null; current = current.getCause()) {
+            if (current.getMessage() != null) {
+                details.append(' ').append(current.getMessage());
+            }
+        }
     }
 
     private void openDatabaseConfiguration(Path configPath, JLabel target) {
@@ -430,7 +499,12 @@ public class LoginForm extends JFrame {
 
     private void showMessage(JLabel target, String message, boolean success) {
         String value = message == null ? "" : message.trim();
-        target.setText(value.isEmpty() ? " " : "<html>" + escapeHtml(value).replace("\n", "<br>") + "</html>");
+        int wrapWidth = target.getParent() == null ? 520 : target.getParent().getWidth() - 24;
+        if (wrapWidth < 260) {
+            wrapWidth = 520;
+        }
+        target.setText(value.isEmpty() ? " " : "<html><div style='width:"
+                + wrapWidth + "px'>" + escapeHtml(value).replace("\n", "<br>") + "</div></html>");
         target.setOpaque(!value.isEmpty());
         target.setBackground(success ? new Color(226, 245, 235) : new Color(255, 235, 233));
         target.setForeground(success ? new Color(25, 115, 73) : new Color(165, 44, 44));
@@ -438,11 +512,6 @@ public class LoginForm extends JFrame {
                 new LineBorder(success ? new Color(164, 218, 185) : new Color(239, 176, 171), 1, true),
                 new EmptyBorder(9, 12, 9, 12)));
         target.setVisible(!value.isEmpty());
-    }
-
-    private static String safeMessage(String message) {
-        if (message == null || message.isBlank()) return "";
-        return message.length() > 150 ? message.substring(0, 150) + "..." : message;
     }
 
     private static String escapeHtml(String value) {
@@ -529,15 +598,15 @@ public class LoginForm extends JFrame {
         brandTopPanel.add(brandNamePanel);
         brandPanel.add(brandTopPanel, BorderLayout.NORTH);
 
-        lblBrandHeadline.setText("Hệ thống quản lý bán lẻ máy tính");
+        lblBrandHeadline.setText("<html>Hệ thống quản lý<br>bán lẻ máy tính</html>");
         brandBodyPanel.add(lblBrandHeadline);
-        lblBrandDescription.setText("<html>Phần mềm nghiệp vụ dành cho quản trị viên, nhân viên bán hàng, thủ kho và bộ phận hậu mãi.</html>");
+        lblBrandDescription.setText("<html><div style='width:258px'>Phần mềm nghiệp vụ dành cho quản trị viên, nhân viên bán hàng, thủ kho và bộ phận hậu mãi.</div></html>");
         brandBodyPanel.add(lblBrandDescription);
-        lblBrandFeatureOne.setText("✓  Quản lý bán hàng và đơn hàng");
+        lblBrandFeatureOne.setText("-  Quản lý bán hàng và đơn hàng");
         brandBodyPanel.add(lblBrandFeatureOne);
-        lblBrandFeatureTwo.setText("✓  Theo dõi kho và bảo hành");
+        lblBrandFeatureTwo.setText("-  Theo dõi kho và bảo hành");
         brandBodyPanel.add(lblBrandFeatureTwo);
-        lblBrandFeatureThree.setText("✓  Cửa hàng trực tuyến dành cho khách hàng");
+        lblBrandFeatureThree.setText("-  Mua sắm trực tuyến cho khách hàng");
         brandBodyPanel.add(lblBrandFeatureThree);
         brandPanel.add(brandBodyPanel, BorderLayout.CENTER);
 

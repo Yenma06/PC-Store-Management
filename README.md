@@ -70,16 +70,24 @@ Mở SSMS, kết nối SQL Server, chọn **File → Open → File** hoặc kéo
 ### 2.2. Cấu hình tài khoản kết nối
 
 1. Mở thư mục Properties ở gốc project.
-2. Nếu chưa có Properties/db.properties, ứng dụng sẽ tự sao chép db.properties.example thành db.properties và đề nghị mở file này. Bạn cũng có thể tự copy thủ công.
-3. Mở Properties/db.properties bằng Notepad hoặc editor.
-4. Điền db.user và db.password của SQL Server; thay giá trị mẫu CHANGE_ME.
-5. Lưu file, quay lại ứng dụng và thử đăng nhập/đăng ký lại.
+2. Nếu chưa có Properties/db.properties, ứng dụng tự sao chép db.properties.example thành db.properties.
+3. Mặc định file mẫu dùng **Windows Authentication**. Giữ `db.authentication=windows` và cấu hình JDBC URL đúng với máy SQL Server.
+4. Maven tải DLL xác thực tương ứng JDK x64/x86 và chép vào `target/native` trong bước `process-resources`. Có thể chạy riêng:
+
+~~~bash
+mvn process-resources
+~~~
+
+Nếu SQL Server của bạn dùng **SQL Server Authentication**, đổi cấu hình local như sau:
 
 ~~~properties
+db.authentication=sql
 db.url=jdbc:sqlserver://localhost:1433;databaseName=pc_store_management;encrypt=true;trustServerCertificate=true;loginTimeout=10
-db.user=sa
-db.password=MAT_KHAU_SQL_SERVER_CUA_BAN
+db.user=TEN_DANG_NHAP_SQL
+db.password=MAT_KHAU_SQL
 ~~~
+
+Chế độ SQL Authentication yêu cầu SQL Server đã bật Mixed Mode và tài khoản có quyền vào database. Nếu dùng Windows Authentication, không cần điền `db.user`/`db.password`.
 
 - Nếu dùng SQL Server Express named instance, xem mẫu URL đã comment trong file db.properties.example.
 - Không commit hoặc gửi file Properties/db.properties lên GitHub. File này đã được .gitignore loại trừ.
@@ -112,7 +120,7 @@ Nếu báo thiếu Properties/db.properties, kiểm tra lại bước 2.2. Nếu
 
 ~~~bash
 mvn --batch-mode clean verify
-mvn exec:java
+mvn process-resources exec:java
 ~~~
 
 Lệnh đầu kiểm tra biên dịch/test Maven. Lệnh thứ hai chạy ứng dụng desktop.
