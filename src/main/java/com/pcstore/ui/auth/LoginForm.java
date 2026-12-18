@@ -152,7 +152,7 @@ public class LoginForm extends JFrame {
         lblLoginFooter.setFont(new Font("Segoe UI", Font.PLAIN, 11));
 
         registerPanel.setBackground(Color.WHITE);
-        registerPanel.setBorder(new EmptyBorder(22, 42, 14, 42));
+        registerPanel.setBorder(new EmptyBorder(16, 42, 10, 42));
         registerHeaderPanel.setOpaque(false);
         registerNavPanel.setOpaque(false);
         registerNavPanel.setBorder(new EmptyBorder(0, 0, 12, 0));
@@ -208,7 +208,7 @@ public class LoginForm extends JFrame {
         label.setForeground(TEXT);
         label.setFont(LABEL_FONT);
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
-        label.setBorder(new EmptyBorder(11, 0, 6, 0));
+        label.setBorder(new EmptyBorder(7, 0, 4, 0));
     }
 
     private void styleInput(JComponent input) {
@@ -218,8 +218,8 @@ public class LoginForm extends JFrame {
         input.setBorder(BorderFactory.createCompoundBorder(
                 new LineBorder(BORDER, 1, true),
                 new EmptyBorder(9, 12, 9, 12)));
-        input.setPreferredSize(new Dimension(520, 44));
-        input.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        input.setPreferredSize(new Dimension(520, 40));
+        input.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         input.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
 
@@ -251,8 +251,8 @@ public class LoginForm extends JFrame {
         button.setOpaque(true);
         button.setFocusPainted(false);
         button.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
-        button.setPreferredSize(new Dimension(520, 48));
-        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+        button.setPreferredSize(new Dimension(520, 46));
+        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
         button.setAlignmentX(Component.LEFT_ALIGNMENT);
         button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
     }
@@ -290,6 +290,7 @@ public class LoginForm extends JFrame {
         if (username.isBlank() || password.length == 0) {
             showMessage(lblLoginStatus, "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.", false);
             Arrays.fill(password, '\0');
+            pwdPassword.setText("");
             return;
         }
 
