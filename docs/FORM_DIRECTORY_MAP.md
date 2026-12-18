@@ -8,7 +8,7 @@ Các đường dẫn dưới đây tương đối từ `src/main/java/com/pcstor
 |---|---|---|---|
 | MainForm | `ui/main/MainForm.java` + `.form` | JFrame | GUI Builder |
 | CustomerMainForm | `ui/main/CustomerMainForm.java` + `.form` | JFrame | GUI Builder |
-| LoginForm | `ui/auth/LoginForm.java` | JFrame | GUI Builder |
+| LoginForm | `ui/auth/LoginForm.java` + `.form` | JFrame | GUI Builder |
 | DashboardPanel | `ui/dashboard/DashboardPanel.java` | JPanel | GUI Builder |
 | EmployeeManagementPanel | `ui/employee/EmployeeManagementPanel.java` | JPanel | GUI Builder |
 | EmployeeFormDialog | `ui/employee/dialog/EmployeeFormDialog.java` | JDialog | GUI Builder |
