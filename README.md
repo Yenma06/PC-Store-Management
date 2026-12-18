@@ -237,7 +237,7 @@ Trong NetBeans mở **Source Packages → com.pcstore → ui**, sau đó:
 
 | Class cần làm | Package trong NetBeans | File cần mở |
 |---|---|---|
-| LoginForm | auth | auth/LoginForm.java |
+| LoginForm | auth | auth/LoginForm.java + LoginForm.form |
 | MainForm (GUI Builder JFrame) | main | main/MainForm.java + main/MainForm.form |
 | CustomerMainForm (GUI Builder JFrame) | main | main/CustomerMainForm.java + main/CustomerMainForm.form |
 | DashboardPanel | dashboard | dashboard/DashboardPanel.java |
