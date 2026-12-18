@@ -45,7 +45,7 @@ Các mục sau đã được xử lý trong nhánh fix/pre-handoff-integration v
 
 | Form/tác vụ | File |
 |---|---|
-| Đăng nhập/đăng ký – chọn Nhân viên/Khách hàng | `src/main/java/com/pcstore/ui/auth/LoginForm.java` |
+| Đăng nhập/đăng ký – chọn Nhân viên/Khách hàng | `src/main/java/com/pcstore/ui/auth/LoginForm.java` + `LoginForm.form` |
 | MainForm – JFrame nhân viên, GUI Builder | `src/main/java/com/pcstore/ui/main/MainForm.java` + `.form` |
 | CustomerMainForm – JFrame khách hàng, GUI Builder | `src/main/java/com/pcstore/ui/main/CustomerMainForm.java` + `.form` |
 | Dashboard nhân viên | `src/main/java/com/pcstore/ui/dashboard/DashboardPanel.java` |
