@@ -2,13 +2,13 @@
 
 Các đường dẫn dưới đây tương đối từ `src/main/java/com/pcstore/`.
 
-## M1 – 11 mục (9 GUI Builder + 2 source-managed)
+## M1 – 11 mục (11 cặp .java + .form; StoreHomePanel dựng nội dung bằng Source)
 
 | Class | Path | Swing | Design |
 |---|---|---|---|
-| MainForm | `ui/main/MainForm.java` | JFrame | Source-managed |
-| CustomerMainForm | `ui/main/CustomerMainForm.java` | JFrame | Source-managed |
-| LoginForm | `ui/auth/LoginForm.java` | JFrame | GUI Builder |
+| MainForm | `ui/main/MainForm.java` + `.form` | JFrame | GUI Builder |
+| CustomerMainForm | `ui/main/CustomerMainForm.java` + `.form` | JFrame | GUI Builder |
+| LoginForm | `ui/auth/LoginForm.java` + `.form` | JFrame | GUI Builder |
 | DashboardPanel | `ui/dashboard/DashboardPanel.java` | JPanel | GUI Builder |
 | EmployeeManagementPanel | `ui/employee/EmployeeManagementPanel.java` | JPanel | GUI Builder |
 | EmployeeFormDialog | `ui/employee/dialog/EmployeeFormDialog.java` | JDialog | GUI Builder |
@@ -78,8 +78,8 @@ Các đường dẫn dưới đây tương đối từ `src/main/java/com/pcstor
 
 ## Tổng kết
 
-- GUI Builder: M1 9 + M2 10 + M3 12 + M4 6 + M5 10 = **47 Form**.
-- Source-managed JFrame: MainForm và CustomerMainForm = **2**.
+- GUI Builder: M1 11 + M2 10 + M3 12 + M4 6 + M5 10 = **49 Form**.
+- Source-managed shell JFrame: **0**. StoreHomePanel vẫn dựng các section bằng Java Source dù có cặp `.java` + `.form`.
 - Tổng = **49 màn hình/cửa sổ**.
 
 Các thư mục Form-* tại root chỉ dùng chứa tài liệu/ảnh tham chiếu; không đặt source Java trùng tên.

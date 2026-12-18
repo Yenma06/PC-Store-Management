@@ -148,7 +148,7 @@ Nếu double-click không mở được Design, mở file .java trước rồi c
 
 - File kết thúc bằng Panel.java là **JPanel Form**: nội dung nằm trong vùng trung tâm của MainForm hoặc CustomerMainForm. Không tự tạo sidebar/header lần nữa.
 - File kết thúc bằng Dialog.java là **JDialog Form**: cửa sổ con bật lên khi người dùng bấm Thêm, Sửa, Chi tiết, Thanh toán... Không vẽ sidebar/header của cửa sổ chính vào dialog.
-- MainForm.java và CustomerMainForm.java là **JFrame source-managed**: mở tab Source để đọc/chỉnh code do M1 phụ trách; không có tab Design để thiết kế bằng GUI Builder.
+- MainForm.java và CustomerMainForm.java hiện là **JFrame GUI Builder**: mở file .java rồi chọn tab Design để chỉnh sidebar/header/navigation và các panel khung. Phần điều hướng, đăng ký route, CardLayout nạp trang và xử lý sự kiện vẫn nằm trong Source; không sửa thủ công vùng initComponents/GEN-BEGIN/GEN-END.
 
 **Ngoại lệ cần biết cho M1:** StoreHomePanel.java hiện dựng nội dung trang chủ bằng Java code trong các hàm buildHomeContent(), buildHero(), buildCategorySection()... File .form của nó chỉ chứa JPanel gốc. Muốn thay đổi nội dung trang chủ hiện tại, mở **Source** và sửa phần code do M1 sở hữu; không kéo thả trong tab Design rồi kỳ vọng thay đổi banner/danh mục/sản phẩm.
 
@@ -221,7 +221,7 @@ Sơ đồ 2 cột khách/nhân viên, 5 hàng M1–M5: [stitch/PROMPT_INDEX_BY_M
 
 ## 7. Phân công và file của từng thành viên
 
-Tổng cộng **49 mục tiêu = 47 Form có cặp .java + .form và 2 JFrame source-managed**. Mỗi Form chỉ có một owner. Mỗi thành viên chỉ thiết kế và triển khai file được giao.
+Tổng cộng **49 mục tiêu = 49 cặp .java + .form**. MainForm và CustomerMainForm đã được chuyển thành JFrame GUI Builder; StoreHomePanel vẫn dựng nội dung các section bằng Java Source. Mỗi Form chỉ có một owner. Mỗi thành viên chỉ thiết kế và triển khai file được giao.
 
 | Thành viên | Số mục tiêu | Branch gợi ý | Phạm vi |
 |---|---:|---|---|
@@ -238,8 +238,8 @@ Trong NetBeans mở **Source Packages → com.pcstore → ui**, sau đó:
 | Class cần làm | Package trong NetBeans | File cần mở |
 |---|---|---|
 | LoginForm | auth | auth/LoginForm.java |
-| MainForm (source-managed) | main | main/MainForm.java |
-| CustomerMainForm (source-managed) | main | main/CustomerMainForm.java |
+| MainForm (GUI Builder JFrame) | main | main/MainForm.java + main/MainForm.form |
+| CustomerMainForm (GUI Builder JFrame) | main | main/CustomerMainForm.java + main/CustomerMainForm.form |
 | DashboardPanel | dashboard | dashboard/DashboardPanel.java |
 | EmployeeManagementPanel | employee | employee/EmployeeManagementPanel.java |
 | EmployeeFormDialog | employee → dialog | employee/dialog/EmployeeFormDialog.java |
@@ -249,7 +249,7 @@ Trong NetBeans mở **Source Packages → com.pcstore → ui**, sau đó:
 | StoreHomePanel | storefront | storefront/StoreHomePanel.java |
 | CustomerProfilePanel | storefront | storefront/CustomerProfilePanel.java |
 
-**M1 bấm ở đâu:** LoginForm, DashboardPanel, EmployeeManagementPanel, EmployeeFormDialog, AccountInfoDialog, ChangePasswordDialog, StoreInfoDialog và CustomerProfilePanel: mở file .java → tab **Design**. Hai shell MainForm/CustomerMainForm: mở tab **Source**. StoreHomePanel: phần nội dung hiện dựng bằng code, làm ở tab **Source** như lưu ý mục 4.2.
+**M1 bấm ở đâu:** LoginForm, MainForm, CustomerMainForm, DashboardPanel, EmployeeManagementPanel, EmployeeFormDialog, AccountInfoDialog, ChangePasswordDialog, StoreInfoDialog và CustomerProfilePanel: mở file .java → tab **Design**. Với MainForm/CustomerMainForm, dùng Design để chỉnh bố cục tĩnh; dùng Source để chỉnh route, CardLayout, dữ liệu tài khoản và sự kiện. StoreHomePanel: phần nội dung hiện dựng bằng code, làm ở tab **Source** như lưu ý mục 4.2.
 
 ### M2 – Hoàn: sản phẩm, catalog, Build PC (10)
 

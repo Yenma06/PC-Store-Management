@@ -346,9 +346,9 @@ Bố cục bắt buộc:
 - Cột trái: KHÁCH HÀNG – CUSTOMER STOREFRONT.
 - Cột phải: NHÂN VIÊN – STAFF MANAGEMENT.
 - Năm hàng từ trên xuống: M1 – L, M2 – Hoàn, M3 – Trang, M4 – Hải, M5 – Phước.
-- Số mục tiêu: M1 11, M2 10, M3 12, M4 6, M5 10; tổng 49 (47 GUI Builder + 2 JFrame source-managed).
+- Số mục tiêu: M1 11, M2 10, M3 12, M4 6, M5 10; tổng 49 cặp `.java` + `.form`.
 - M4 không có Form khách riêng; ghi chú ở cột trái là integration card, không tính thành Form.
-- MainForm và CustomerMainForm là source-managed JFrame, không thiết kế như NetBeans GUI Builder Form.
+- MainForm và CustomerMainForm là JFrame GUI Builder; dùng tab Design để chỉnh sửa shell, còn route và CardLayout được giữ trong Java Source.
 - Dùng prompt trong Prompt Index để yêu cầu Stitch nhóm các màn hình hiện có; không tạo bản sao.
 
 # C. CUSTOMER STOREFRONT PROMPTS – 36–47
