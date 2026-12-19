@@ -35,14 +35,8 @@ public class SalesService {
         if (!AppSession.isAuthenticated()) {
             throw new SecurityException("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
         }
-        if ("CUSTOMER".equals(draft.orderChannel())) {
-            if (!AppSession.isCustomer() || AppSession.getCustomerId() != draft.customerId()) {
-                throw new SecurityException("Đơn online phải thuộc tài khoản khách hàng đang đăng nhập.");
-            }
-        } else {
-            if (!AppSession.isEmployee() || AppSession.getEmployeeId() != draft.employeeId()) {
-                throw new SecurityException("Đơn tại quầy phải thuộc nhân viên đang đăng nhập.");
-            }
+        if (!AppSession.isEmployee() || AppSession.getEmployeeId() != draft.employeeId()) {
+            throw new SecurityException("Đơn tại quầy phải thuộc nhân viên đang đăng nhập.");
         }
     }
 
@@ -65,9 +59,8 @@ public class SalesService {
 
         String insertOrder = "INSERT INTO dbo.sales_orders("
                 + "order_code,customer_id,employee_id,store_id,subtotal,discount_amount,total_amount,"
-                + "payment_method,payment_status,order_status,promotion_id,order_channel,"
-                + "recipient_name,recipient_phone,shipping_address,customer_note) "
-                + "OUTPUT INSERTED.order_id VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                + "payment_method,payment_status,order_status,promotion_id) "
+                + "OUTPUT INSERTED.order_id VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 
         long orderId;
         try (PreparedStatement statement = connection.prepareStatement(insertOrder)) {
@@ -75,8 +68,7 @@ public class SalesService {
             if (draft.customerId() == null) statement.setNull(2, java.sql.Types.BIGINT);
             else statement.setLong(2, draft.customerId());
 
-            if (draft.employeeId() == null) statement.setNull(3, java.sql.Types.BIGINT);
-            else statement.setLong(3, draft.employeeId());
+            statement.setLong(3, draft.employeeId());
 
             statement.setLong(4, draft.storeId());
             statement.setBigDecimal(5, subtotal);
@@ -89,11 +81,6 @@ public class SalesService {
             if (voucher.promotionId() == null) statement.setNull(11, java.sql.Types.BIGINT);
             else statement.setLong(11, voucher.promotionId());
 
-            statement.setString(12, draft.orderChannel());
-            statement.setString(13, draft.recipientName());
-            statement.setString(14, draft.recipientPhone());
-            statement.setString(15, draft.shippingAddress());
-            statement.setString(16, draft.customerNote());
 
             try (ResultSet result = statement.executeQuery()) {
                 if (!result.next()) throw new SQLException("Không lấy được order_id vừa tạo.");

@@ -7,7 +7,7 @@ import java.util.Map;
 public class SalesOrderDAO {
     public List<Map<String, Object>> findRecent(long storeId) throws SQLException {
         return JdbcExecutor.query(
-                "SELECT TOP 100 o.order_id,o.order_code,o.order_date,o.order_channel,"
+                "SELECT TOP 100 o.order_id,o.order_code,o.order_date,"
                 + "c.display_name AS customer_name,e.full_name AS employee_name,"
                 + "o.subtotal,o.discount_amount,o.total_amount,o.payment_method,"
                 + "o.payment_status,o.order_status "

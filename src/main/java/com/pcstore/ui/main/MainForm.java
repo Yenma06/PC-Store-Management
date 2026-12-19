@@ -7,7 +7,6 @@ import com.pcstore.ui.employee.EmployeeManagementPanel;
 import com.pcstore.ui.product.ProductManagementPanel;
 import com.pcstore.ui.product.CatalogManagementPanel;
 import com.pcstore.ui.pcbuilder.PCBuilderPanel;
-import com.pcstore.ui.customer.CustomerManagementPanel;
 import com.pcstore.ui.sales.SalesPanel;
 import com.pcstore.ui.sales.OrderManagementPanel;
 import com.pcstore.ui.inventory.InventoryPanel;
@@ -98,7 +97,6 @@ public class MainForm extends JFrame {
         configureNavButton("dashboard", btnDashboard);
         configureNavButton("sales", btnSales);
         configureNavButton("orders", btnOrders);
-        configureNavButton("customers", btnCustomers);
         configureNavButton("products", btnProducts);
         configureNavButton("catalog", btnCatalog);
         configureNavButton("pcbuilder", btnPcBuilder);
@@ -133,7 +131,6 @@ public class MainForm extends JFrame {
         addPage("products", "Quản lý sản phẩm", new ProductManagementPanel(), "M2", "product/ProductManagementPanel.java");
         addPage("catalog", "Danh mục và thương hiệu", new CatalogManagementPanel(), "M2", "product/CatalogManagementPanel.java");
         addPage("pcbuilder", "Xây dựng cấu hình PC", new PCBuilderPanel(), "M2", "pcbuilder/PCBuilderPanel.java");
-        addPage("customers", "Quản lý khách hàng", new CustomerManagementPanel(), "M3", "customer/CustomerManagementPanel.java");
         addPage("sales", "Bán hàng POS", new SalesPanel(), "M3", "sales/SalesPanel.java");
         addPage("orders", "Quản lý đơn hàng", new OrderManagementPanel(), "M3", "sales/OrderManagementPanel.java");
         addPage("inventory", "Quản lý kho", new InventoryPanel(), "M4", "inventory/InventoryPanel.java");
@@ -254,7 +251,6 @@ public class MainForm extends JFrame {
         lblSectionBusiness = new javax.swing.JLabel();
         btnSales = new javax.swing.JButton();
         btnOrders = new javax.swing.JButton();
-        btnCustomers = new javax.swing.JButton();
         lblSectionProducts = new javax.swing.JLabel();
         btnProducts = new javax.swing.JButton();
         btnCatalog = new javax.swing.JButton();
@@ -327,8 +323,6 @@ public class MainForm extends JFrame {
         menuPanel.add(btnSales);
         btnOrders.setText("Đơn hàng");
         menuPanel.add(btnOrders);
-        btnCustomers.setText("Khách hàng");
-        menuPanel.add(btnCustomers);
 
         lblSectionProducts.setFont(new java.awt.Font("Segoe UI", 1, 9));
         lblSectionProducts.setForeground(new java.awt.Color(143, 164, 190));
@@ -443,7 +437,6 @@ public class MainForm extends JFrame {
     private javax.swing.JLabel lblSectionBusiness;
     private javax.swing.JButton btnSales;
     private javax.swing.JButton btnOrders;
-    private javax.swing.JButton btnCustomers;
     private javax.swing.JLabel lblSectionProducts;
     private javax.swing.JButton btnProducts;
     private javax.swing.JButton btnCatalog;
