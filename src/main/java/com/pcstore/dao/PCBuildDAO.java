@@ -12,13 +12,6 @@ public class PCBuildDAO {
                 employeeId);
     }
 
-    public List<Map<String, Object>> findByCustomer(long customerId) throws SQLException {
-        return JdbcExecutor.query(
-                "SELECT build_id,build_name,customer_id,employee_id,use_case,budget,total_amount,compatibility_note,created_at "
-                + "FROM dbo.pc_builds WHERE customer_id=? ORDER BY created_at DESC",
-                customerId);
-    }
-
     public List<Map<String, Object>> findItems(long buildId) throws SQLException {
         return JdbcExecutor.query(
                 "SELECT bi.build_item_id,bi.component_type,bi.quantity,p.product_id,p.sku,p.product_name,p.sale_price "

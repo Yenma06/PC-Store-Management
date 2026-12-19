@@ -1,22 +1,14 @@
 package com.pcstore.ui.auth;
 
 import com.pcstore.config.AppSession;
-import com.pcstore.config.DatabaseConnection;
-import com.pcstore.service.CustomerAccountService;
-import com.pcstore.ui.main.CustomerMainForm;
+import com.pcstore.service.EmployeeAccountService;
 import com.pcstore.ui.main.MainForm;
 import java.awt.BorderLayout;
-import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.sql.SQLException;
 import java.util.Arrays;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -25,7 +17,6 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
@@ -33,10 +24,7 @@ import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 
-/**
- * Login and customer registration window.
- * The component tree is kept in LoginForm.form so it remains editable in NetBeans Design view.
- */
+/** Employee-only login window. Components stay editable in NetBeans GUI Builder. */
 public class LoginForm extends JFrame {
     private static final Color NAVY = new Color(8, 37, 91);
     private static final Color BLUE = new Color(25, 91, 204);
@@ -44,9 +32,7 @@ public class LoginForm extends JFrame {
     private static final Color MUTED = new Color(105, 119, 139);
     private static final Color BORDER = new Color(213, 221, 232);
     private static final Font LABEL_FONT = new Font("Segoe UI", Font.BOLD, 13);
-
-    private final CustomerAccountService accountService = new CustomerAccountService();
-    private boolean customerMode = true;
+    private final EmployeeAccountService accountService = new EmployeeAccountService();
 
     public LoginForm() {
         initComponents();
@@ -56,28 +42,19 @@ public class LoginForm extends JFrame {
         setSize(1120, 780);
         setResizable(true);
         setLocationRelativeTo(null);
-
         styleComponents();
         wireActions();
-        setAccountMode(true);
-        showLoginPage();
+        txtUsername.requestFocusInWindow();
     }
 
     private void wireActions() {
-        btnCustomerMode.addActionListener(e -> setAccountMode(true));
-        btnEmployeeMode.addActionListener(e -> setAccountMode(false));
-        btnOpenRegister.addActionListener(e -> showRegisterPage());
-        btnBackToLogin.addActionListener(e -> showLoginPage());
         btnLogin.addActionListener(e -> submitLogin());
-        btnRegister.addActionListener(e -> submitRegistration());
         txtUsername.addActionListener(e -> submitLogin());
         pwdPassword.addActionListener(e -> submitLogin());
-        pwdRegisterPassword.addActionListener(e -> submitRegistration());
     }
 
     private void styleComponents() {
         mainPanel.setBackground(Color.WHITE);
-
         brandPanel.setBackground(NAVY);
         brandPanel.setPreferredSize(new Dimension(340, 0));
         brandTopPanel.setOpaque(false);
@@ -120,90 +97,31 @@ public class LoginForm extends JFrame {
         contentPanel.setBackground(Color.WHITE);
         contentPanel.setBorder(new EmptyBorder(24, 34, 24, 34));
         authCardsPanel.setBackground(Color.WHITE);
-
         loginPanel.setBackground(Color.WHITE);
         loginPanel.setBorder(new EmptyBorder(38, 42, 22, 42));
         loginHeaderPanel.setOpaque(false);
         loginHeaderPanel.setBorder(new EmptyBorder(0, 0, 22, 0));
+        lblLoginTitle.setText("Đăng nhập hệ thống");
         lblLoginTitle.setForeground(TEXT);
         lblLoginTitle.setFont(new Font("Segoe UI", Font.BOLD, 29));
         lblLoginTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lblLoginDescription.setText("Sử dụng tài khoản do quản trị viên cấp để vào hệ thống quản lý.");
         lblLoginDescription.setForeground(MUTED);
         lblLoginDescription.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         lblLoginDescription.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         loginBodyPanel.setOpaque(false);
         loginBodyPanel.setBorder(new EmptyBorder(4, 0, 0, 0));
-        modePanel.setOpaque(false);
-        modePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        styleModeButton(btnCustomerMode, true);
-        styleModeButton(btnEmployeeMode, false);
-
         styleMessageLabel(lblLoginStatus);
         styleFieldLabel(lblUsername);
         styleFieldLabel(lblPassword);
         styleInput(txtUsername);
         styleInput(pwdPassword);
-
-        loginOptionsPanel.setOpaque(false);
-        loginOptionsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnOpenRegister.setForeground(BLUE);
-        btnOpenRegister.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnOpenRegister.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
-        btnOpenRegister.setContentAreaFilled(false);
-        btnOpenRegister.setFocusPainted(false);
-        btnOpenRegister.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-
         stylePrimaryButton(btnLogin);
         loginFooterPanel.setOpaque(false);
         loginFooterPanel.setBorder(new EmptyBorder(20, 0, 0, 0));
         lblLoginFooter.setForeground(new Color(137, 149, 166));
         lblLoginFooter.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-
-        registerPanel.setBackground(Color.WHITE);
-        registerPanel.setBorder(new EmptyBorder(16, 42, 10, 42));
-        registerHeaderPanel.setOpaque(false);
-        registerNavPanel.setOpaque(false);
-        registerNavPanel.setBorder(new EmptyBorder(0, 0, 12, 0));
-        btnBackToLogin.setForeground(BLUE);
-        btnBackToLogin.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnBackToLogin.setContentAreaFilled(false);
-        btnBackToLogin.setFocusPainted(false);
-        btnBackToLogin.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
-        btnBackToLogin.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-
-        registerTitlePanel.setOpaque(false);
-        lblRegisterTitle.setForeground(TEXT);
-        lblRegisterTitle.setFont(new Font("Segoe UI", Font.BOLD, 25));
-        lblRegisterTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        lblRegisterDescription.setForeground(MUTED);
-        lblRegisterDescription.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblRegisterDescription.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        registerBodyPanel.setOpaque(false);
-        registerBodyPanel.setBorder(new EmptyBorder(12, 0, 0, 0));
-        styleMessageLabel(lblRegisterStatus);
-        styleFieldLabel(lblFullName);
-        styleFieldLabel(lblPhone);
-        styleFieldLabel(lblEmail);
-        styleFieldLabel(lblAddress);
-        styleFieldLabel(lblRegisterUsername);
-        styleFieldLabel(lblRegisterPassword);
-        styleInput(txtFullName);
-        styleInput(txtPhone);
-        styleInput(txtEmail);
-        styleInput(txtAddress);
-        styleInput(txtRegisterUsername);
-        styleInput(pwdRegisterPassword);
-        lblRegisterPasswordHint.setForeground(MUTED);
-        lblRegisterPasswordHint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblRegisterPasswordHint.setAlignmentX(Component.LEFT_ALIGNMENT);
-        stylePrimaryButton(btnRegister);
-
-        registerFooterPanel.setOpaque(false);
-        registerFooterPanel.setBorder(new EmptyBorder(12, 0, 0, 0));
-        lblRegisterFooter.setForeground(new Color(137, 149, 166));
-        lblRegisterFooter.setFont(new Font("Segoe UI", Font.PLAIN, 11));
     }
 
     private void styleBrandFeature(JLabel label) {
@@ -226,8 +144,7 @@ public class LoginForm extends JFrame {
         input.setForeground(TEXT);
         input.setBackground(new Color(249, 251, 254));
         input.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(BORDER, 1, true),
-                new EmptyBorder(9, 12, 9, 12)));
+                new LineBorder(BORDER, 1, true), new EmptyBorder(9, 12, 9, 12)));
         input.setPreferredSize(new Dimension(520, 40));
         input.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         input.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -241,25 +158,12 @@ public class LoginForm extends JFrame {
         label.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
     }
 
-    private void styleModeButton(JButton button, boolean selected) {
-        button.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        button.setPreferredSize(new Dimension(150, 40));
-        button.setFocusPainted(false);
-        button.setOpaque(true);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(selected ? BLUE : BORDER, 1, true),
-                new EmptyBorder(8, 14, 8, 14)));
-        button.setBackground(selected ? new Color(232, 240, 253) : Color.WHITE);
-        button.setForeground(selected ? new Color(17, 68, 150) : MUTED);
-        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-    }
-
     private void stylePrimaryButton(JButton button) {
+        button.setText("Đăng nhập");
         button.setFont(new Font("Segoe UI", Font.BOLD, 14));
         button.setForeground(Color.WHITE);
         button.setBackground(BLUE);
         button.setOpaque(true);
-        button.setEnabled(true);
         button.setContentAreaFilled(true);
         button.setBorderPainted(false);
         button.setFocusPainted(false);
@@ -270,241 +174,42 @@ public class LoginForm extends JFrame {
         button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
     }
 
-    private void setAccountMode(boolean customer) {
-        customerMode = customer;
-        styleModeButton(btnCustomerMode, customer);
-        styleModeButton(btnEmployeeMode, !customer);
-        lblLoginTitle.setText(customer ? "Chào mừng trở lại" : "Đăng nhập nhân viên");
-        lblLoginDescription.setText(customer
-                ? "Đăng nhập để mua sắm, theo dõi đơn hàng và bảo hành."
-                : "Sử dụng tài khoản do quản trị viên cấp để vào hệ thống quản lý.");
-        btnLogin.setText(customer ? "Đăng nhập khách hàng" : "Đăng nhập hệ thống");
-        btnOpenRegister.setVisible(customer);
-        showMessage(lblLoginStatus, "", false);
-    }
-
-    private void showLoginPage() {
-        ((CardLayout) authCardsPanel.getLayout()).show(authCardsPanel, "login");
-        setAccountMode(true);
-        txtUsername.requestFocusInWindow();
-    }
-
-    private void showRegisterPage() {
-        setAccountMode(true);
-        showMessage(lblRegisterStatus, "", false);
-        ((CardLayout) authCardsPanel.getLayout()).show(authCardsPanel, "register");
-        txtFullName.requestFocusInWindow();
-    }
-
     private void submitLogin() {
         String username = txtUsername.getText() == null ? "" : txtUsername.getText().trim();
         char[] password = pwdPassword.getPassword();
-
         if (username.isBlank() || password.length == 0) {
             showMessage(lblLoginStatus, "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.", false);
             Arrays.fill(password, '\0');
             pwdPassword.setText("");
             return;
         }
-
         try {
-            CustomerAccountService.LoginResult result = customerMode
-                    ? accountService.loginCustomer(username, password)
-                    : accountService.loginEmployee(username, password);
-
+            EmployeeAccountService.LoginResult result = accountService.loginEmployee(username, password);
             if (result == null) {
                 showMessage(lblLoginStatus, "Tên đăng nhập hoặc mật khẩu không chính xác.", false);
                 return;
             }
-
-            if (result.customer()) {
-                AppSession.setAuthenticatedCustomer(result.accountId(), result.fullName());
-                new CustomerMainForm().setVisible(true);
-            } else {
-                AppSession.setAuthenticatedUser(result.accountId(), result.storeId(),
-                        result.fullName(), result.role());
-                new MainForm().setVisible(true);
-            }
+            AppSession.setAuthenticatedUser(result.employeeId(), result.storeId(),
+                    result.fullName(), result.role());
+            new MainForm().setVisible(true);
             dispose();
-        } catch (CustomerAccountService.AccountException ex) {
+        } catch (EmployeeAccountService.AccountException ex) {
             showMessage(lblLoginStatus, ex.getMessage(), false);
-        } catch (SQLException ex) {
-            showDatabaseError(lblLoginStatus, "Không thể truy cập CSDL.", ex);
-        } finally {
-            Arrays.fill(password, '\0');
-            pwdPassword.setText("");
-        }
-    }
-
-    private void submitRegistration() {
-        char[] password = pwdRegisterPassword.getPassword();
-        String username = txtRegisterUsername.getText() == null
-                ? "" : txtRegisterUsername.getText().trim();
-
-        try {
-            accountService.registerCustomer(
-                    txtFullName.getText(),
-                    txtPhone.getText(),
-                    txtEmail.getText(),
-                    txtAddress.getText(),
-                    username,
-                    password);
-
-            txtUsername.setText(username);
-            pwdPassword.setText("");
-            showLoginPage();
+        } catch (java.sql.SQLException ex) {
             showMessage(lblLoginStatus,
-                    "Đăng ký thành công. Hãy đăng nhập bằng tài khoản vừa tạo.", true);
-            clearRegistrationFields();
-        } catch (IllegalArgumentException | CustomerAccountService.AccountException ex) {
-            showMessage(lblRegisterStatus, ex.getMessage(), false);
-        } catch (SQLException ex) {
-            showDatabaseError(
-                    lblRegisterStatus,
-                    "Không thể lưu tài khoản. Kiểm tra kết nối SQL Server và migration 02.",
-                    ex);
+                    "Không thể truy cập CSDL. Hãy kiểm tra SQL Server và Properties/db.properties. "
+                    + safeMessage(ex.getMessage()), false);
+            ex.printStackTrace(System.err);
         } finally {
             Arrays.fill(password, '\0');
-            pwdRegisterPassword.setText("");
+            pwdPassword.setText("");
         }
-    }
-
-
-    /**
-     * Displays actionable setup guidance for local SQL Server configuration errors.
-     * The configuration file is local and is never written to the repository.
-     */
-    private void showDatabaseError(JLabel target, String fallback, SQLException error) {
-        DatabaseConnection.reloadConfiguration();
-
-        if (error instanceof DatabaseConnection.ConfigurationException configError) {
-            showMessage(target,
-                    "Cấu hình SQL Server chưa hoàn tất. Hãy kiểm tra db.authentication và db.url theo chế độ xác thực đang dùng.",
-                    false);
-
-            String[] options = {"Mở file cấu hình", "Đóng"};
-            int choice = JOptionPane.showOptionDialog(
-                    this,
-                    configError.getMessage() + "\n\nMở file cấu hình để nhập thông tin SQL Server?",
-                    "Cấu hình kết nối SQL Server",
-                    JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.WARNING_MESSAGE,
-                    null,
-                    options,
-                    options[0]);
-
-            if (choice == 0) {
-                openDatabaseConfiguration(configError.getConfigPath(), target);
-            }
-            return;
-        }
-
-        String technicalDetails = collectDatabaseErrorDetails(error);
-        System.err.println("[PC STORE] Database operation failed:");
-        error.printStackTrace(System.err);
-
-        if (technicalDetails.contains("integrated authentication")
-                || technicalDetails.contains("mssql-jdbc_auth")
-                || technicalDetails.contains("not configured for integrated")) {
-            showMessage(target,
-                    "Thiếu thư viện Windows Authentication của Microsoft JDBC Driver. "
-                    + "Chạy mvn process-resources tại thư mục gốc project, sau đó khởi động lại. "
-                    + "Nếu vẫn lỗi, kiểm tra DLL và JDK cùng kiến trúc 64-bit/32-bit.",
-                    false);
-            return;
-        }
-
-        if (technicalDetails.contains("login failed")) {
-            showMessage(target,
-                    "SQL Server từ chối tài khoản kết nối. Hãy kiểm tra db.user, db.password "
-                    + "và quyền truy cập database trong Properties/db.properties.",
-                    false);
-            return;
-        }
-
-        if (technicalDetails.contains("invalid object name")
-                || technicalDetails.contains("invalid column name")
-                || technicalDetails.contains("customer_accounts")) {
-            showMessage(target,
-                    "CSDL chưa có đủ cấu trúc cho cửa hàng trực tuyến. Hãy chạy migration "
-                    + "Database/02_customer_storefront_migration.sql sau schema và seed.",
-                    false);
-            return;
-        }
-
-        if (technicalDetails.contains("connection refused")
-                || technicalDetails.contains("connect timed out")
-                || technicalDetails.contains("login timeout")
-                || technicalDetails.contains("server was not found")) {
-            showMessage(target,
-                    "Không thể kết nối tới SQL Server. Hãy kiểm tra dịch vụ SQL Server, "
-                    + "TCP/IP, cổng kết nối và db.url.",
-                    false);
-            return;
-        }
-
-        showMessage(target,
-                fallback + " Vui lòng kiểm tra cấu hình kết nối và các bước khởi tạo database.",
-                false);
-    }
-
-    private static String collectDatabaseErrorDetails(SQLException error) {
-        StringBuilder details = new StringBuilder();
-        for (SQLException current = error; current != null; current = current.getNextException()) {
-            appendErrorMessage(details, current);
-        }
-        return details.toString().toLowerCase(java.util.Locale.ROOT);
-    }
-
-    private static void appendErrorMessage(StringBuilder details, Throwable error) {
-        for (Throwable current = error; current != null; current = current.getCause()) {
-            if (current.getMessage() != null) {
-                details.append(' ').append(current.getMessage());
-            }
-        }
-    }
-
-    private void openDatabaseConfiguration(Path configPath, JLabel target) {
-        Path pathToOpen = Files.exists(configPath)
-                ? configPath
-                : configPath.toAbsolutePath().getParent();
-
-        if (pathToOpen == null || !Desktop.isDesktopSupported()
-                || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
-            showMessage(target,
-                    "Không thể tự mở file. Hãy mở thủ công: " + configPath.toAbsolutePath(),
-                    false);
-            return;
-        }
-
-        try {
-            Desktop.getDesktop().open(pathToOpen.toFile());
-        } catch (IOException | UnsupportedOperationException | SecurityException ex) {
-            showMessage(target,
-                    "Không thể mở file cấu hình tự động. Hãy mở thủ công: "
-                            + configPath.toAbsolutePath(),
-                    false);
-        }
-    }
-
-    private void clearRegistrationFields() {
-        txtFullName.setText("");
-        txtPhone.setText("");
-        txtEmail.setText("");
-        txtAddress.setText("");
-        txtRegisterUsername.setText("");
-        pwdRegisterPassword.setText("");
-        showMessage(lblRegisterStatus, "", false);
     }
 
     private void showMessage(JLabel target, String message, boolean success) {
         String value = message == null ? "" : message.trim();
-        int wrapWidth = target.getParent() == null ? 520 : target.getParent().getWidth() - 24;
-        if (wrapWidth < 260) {
-            wrapWidth = 520;
-        }
-        target.setText(value.isEmpty() ? " " : "<html><div style='width:"
-                + wrapWidth + "px'>" + escapeHtml(value).replace("\n", "<br>") + "</div></html>");
+        target.setText(value.isEmpty() ? " " : "<html><div style='width:440px'>"
+                + escapeHtml(value) + "</div></html>");
         target.setOpaque(!value.isEmpty());
         target.setBackground(success ? new Color(226, 245, 235) : new Color(255, 235, 233));
         target.setForeground(success ? new Color(25, 115, 73) : new Color(165, 44, 44));
@@ -512,14 +217,21 @@ public class LoginForm extends JFrame {
                 new LineBorder(success ? new Color(164, 218, 185) : new Color(239, 176, 171), 1, true),
                 new EmptyBorder(9, 12, 9, 12)));
         target.setVisible(!value.isEmpty());
+        if (target.getParent() != null) target.getParent().revalidate();
+    }
+
+    private static String safeMessage(String message) {
+        if (message == null || message.isBlank()) return "";
+        String value = message.length() > 100 ? message.substring(0, 100) + "..." : message;
+        return escapeHtml(value);
     }
 
     private static String escapeHtml(String value) {
         return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
         mainPanel = new JPanel();
         brandPanel = new JPanel();
@@ -543,52 +255,21 @@ public class LoginForm extends JFrame {
         lblLoginTitle = new JLabel();
         lblLoginDescription = new JLabel();
         loginBodyPanel = new JPanel();
-        modePanel = new JPanel();
-        btnCustomerMode = new JButton();
-        btnEmployeeMode = new JButton();
         lblLoginStatus = new JLabel();
         lblUsername = new JLabel();
         txtUsername = new JTextField();
         lblPassword = new JLabel();
         pwdPassword = new JPasswordField();
-        loginOptionsPanel = new JPanel();
-        btnOpenRegister = new JButton();
         btnLogin = new JButton();
         loginFooterPanel = new JPanel();
         lblLoginFooter = new JLabel();
-        registerPanel = new JPanel();
-        registerHeaderPanel = new JPanel();
-        registerNavPanel = new JPanel();
-        btnBackToLogin = new JButton();
-        registerTitlePanel = new JPanel();
-        lblRegisterTitle = new JLabel();
-        lblRegisterDescription = new JLabel();
-        registerBodyPanel = new JPanel();
-        lblRegisterStatus = new JLabel();
-        lblFullName = new JLabel();
-        txtFullName = new JTextField();
-        lblPhone = new JLabel();
-        txtPhone = new JTextField();
-        lblEmail = new JLabel();
-        txtEmail = new JTextField();
-        lblAddress = new JLabel();
-        txtAddress = new JTextField();
-        lblRegisterUsername = new JLabel();
-        txtRegisterUsername = new JTextField();
-        lblRegisterPassword = new JLabel();
-        pwdRegisterPassword = new JPasswordField();
-        lblRegisterPasswordHint = new JLabel();
-        btnRegister = new JButton();
-        registerFooterPanel = new JPanel();
-        lblRegisterFooter = new JLabel();
 
         mainPanel.setLayout(new BorderLayout());
         brandPanel.setLayout(new BorderLayout());
-        brandTopPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        brandTopPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 0));
         brandNamePanel.setLayout(new BoxLayout(brandNamePanel, BoxLayout.Y_AXIS));
         brandBodyPanel.setLayout(new BoxLayout(brandBodyPanel, BoxLayout.Y_AXIS));
-        brandFooterPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-
+        brandFooterPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 0));
         lblBrandLogo.setText("PC");
         brandTopPanel.add(lblBrandLogo);
         lblBrandName.setText("PC STORE");
@@ -597,42 +278,32 @@ public class LoginForm extends JFrame {
         brandNamePanel.add(lblBrandMeta);
         brandTopPanel.add(brandNamePanel);
         brandPanel.add(brandTopPanel, BorderLayout.NORTH);
-
-        lblBrandHeadline.setText("<html>Hệ thống quản lý<br>bán lẻ máy tính</html>");
+        lblBrandHeadline.setText("<html>Hệ thống quản lý<br/>bán lẻ máy tính</html>");
         brandBodyPanel.add(lblBrandHeadline);
-        lblBrandDescription.setText("<html><div style='width:258px'>Phần mềm nghiệp vụ dành cho quản trị viên, nhân viên bán hàng, thủ kho và bộ phận hậu mãi.</div></html>");
+        lblBrandDescription.setText("<html>Phần mềm nghiệp vụ dành cho quản trị viên, nhân viên bán hàng, thủ kho và bộ phận hậu mãi.</html>");
         brandBodyPanel.add(lblBrandDescription);
         lblBrandFeatureOne.setText("-  Quản lý bán hàng và đơn hàng");
         brandBodyPanel.add(lblBrandFeatureOne);
         lblBrandFeatureTwo.setText("-  Theo dõi kho và bảo hành");
         brandBodyPanel.add(lblBrandFeatureTwo);
-        lblBrandFeatureThree.setText("-  Mua sắm trực tuyến cho khách hàng");
+        lblBrandFeatureThree.setText("-  Quản lý nhân sự và vận hành cửa hàng");
         brandBodyPanel.add(lblBrandFeatureThree);
         brandPanel.add(brandBodyPanel, BorderLayout.CENTER);
-
-        lblBrandFooter.setText("PC STORE MANAGEMENT  •  DESKTOP 2.4");
+        lblBrandFooter.setText("PC STORE MANAGEMENT  •  DESKTOP");
         brandFooterPanel.add(lblBrandFooter);
         brandPanel.add(brandFooterPanel, BorderLayout.SOUTH);
         mainPanel.add(brandPanel, BorderLayout.WEST);
 
         contentPanel.setLayout(new BorderLayout());
-        authCardsPanel.setLayout(new CardLayout());
-
+        authCardsPanel.setLayout(new java.awt.CardLayout());
         loginPanel.setLayout(new BorderLayout());
         loginHeaderPanel.setLayout(new BoxLayout(loginHeaderPanel, BoxLayout.Y_AXIS));
-        lblLoginTitle.setText("Chào mừng trở lại");
+        lblLoginTitle.setText("Đăng nhập hệ thống");
         loginHeaderPanel.add(lblLoginTitle);
-        lblLoginDescription.setText("Đăng nhập để mua sắm, theo dõi đơn hàng và bảo hành.");
+        lblLoginDescription.setText("Sử dụng tài khoản do quản trị viên cấp để vào hệ thống quản lý.");
         loginHeaderPanel.add(lblLoginDescription);
         loginPanel.add(loginHeaderPanel, BorderLayout.NORTH);
-
         loginBodyPanel.setLayout(new BoxLayout(loginBodyPanel, BoxLayout.Y_AXIS));
-        modePanel.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        btnCustomerMode.setText("Khách hàng");
-        modePanel.add(btnCustomerMode);
-        btnEmployeeMode.setText("Nhân viên");
-        modePanel.add(btnEmployeeMode);
-        loginBodyPanel.add(modePanel);
         lblLoginStatus.setText(" ");
         loginBodyPanel.add(lblLoginStatus);
         lblUsername.setText("Tên đăng nhập *");
@@ -642,72 +313,14 @@ public class LoginForm extends JFrame {
         lblPassword.setText("Mật khẩu *");
         loginBodyPanel.add(lblPassword);
         loginBodyPanel.add(pwdPassword);
-        loginOptionsPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        btnOpenRegister.setText("Chưa có tài khoản? Đăng ký khách hàng");
-        loginOptionsPanel.add(btnOpenRegister);
-        loginBodyPanel.add(loginOptionsPanel);
-        btnLogin.setText("Đăng nhập khách hàng");
+        btnLogin.setText("Đăng nhập");
         loginBodyPanel.add(btnLogin);
         loginPanel.add(loginBodyPanel, BorderLayout.CENTER);
-
-        loginFooterPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        loginFooterPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 0));
         lblLoginFooter.setText("Mật khẩu được bảo vệ bằng cơ chế băm an toàn.");
         loginFooterPanel.add(lblLoginFooter);
         loginPanel.add(loginFooterPanel, BorderLayout.SOUTH);
         authCardsPanel.add(loginPanel, "login");
-
-        registerPanel.setLayout(new BorderLayout());
-        registerHeaderPanel.setLayout(new BorderLayout());
-        registerNavPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        btnBackToLogin.setText("← Quay lại đăng nhập");
-        registerNavPanel.add(btnBackToLogin);
-        registerHeaderPanel.add(registerNavPanel, BorderLayout.NORTH);
-        registerTitlePanel.setLayout(new BoxLayout(registerTitlePanel, BoxLayout.Y_AXIS));
-        lblRegisterTitle.setText("Tạo tài khoản khách hàng");
-        registerTitlePanel.add(lblRegisterTitle);
-        lblRegisterDescription.setText("Điền thông tin để mua sắm, theo dõi đơn hàng và bảo hành.");
-        registerTitlePanel.add(lblRegisterDescription);
-        registerHeaderPanel.add(registerTitlePanel, BorderLayout.CENTER);
-        registerPanel.add(registerHeaderPanel, BorderLayout.NORTH);
-
-        registerBodyPanel.setLayout(new BoxLayout(registerBodyPanel, BoxLayout.Y_AXIS));
-        lblRegisterStatus.setText(" ");
-        registerBodyPanel.add(lblRegisterStatus);
-        lblFullName.setText("Họ và tên *");
-        registerBodyPanel.add(lblFullName);
-        txtFullName.setToolTipText("Nhập họ và tên");
-        registerBodyPanel.add(txtFullName);
-        lblPhone.setText("Số điện thoại *");
-        registerBodyPanel.add(lblPhone);
-        txtPhone.setToolTipText("Số điện thoại liên hệ");
-        registerBodyPanel.add(txtPhone);
-        lblEmail.setText("Email *");
-        registerBodyPanel.add(lblEmail);
-        txtEmail.setToolTipText("example@email.com");
-        registerBodyPanel.add(txtEmail);
-        lblAddress.setText("Địa chỉ nhận hàng *");
-        registerBodyPanel.add(lblAddress);
-        txtAddress.setToolTipText("Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành");
-        registerBodyPanel.add(txtAddress);
-        lblRegisterUsername.setText("Tên đăng nhập *");
-        registerBodyPanel.add(lblRegisterUsername);
-        txtRegisterUsername.setToolTipText("4–60 ký tự: chữ, số, dấu chấm, gạch dưới hoặc gạch ngang");
-        registerBodyPanel.add(txtRegisterUsername);
-        lblRegisterPassword.setText("Mật khẩu *");
-        registerBodyPanel.add(lblRegisterPassword);
-        registerBodyPanel.add(pwdRegisterPassword);
-        lblRegisterPasswordHint.setText("Mật khẩu phải có ít nhất 8 ký tự.");
-        registerBodyPanel.add(lblRegisterPasswordHint);
-        btnRegister.setText("Tạo tài khoản khách hàng");
-        registerBodyPanel.add(btnRegister);
-        registerPanel.add(registerBodyPanel, BorderLayout.CENTER);
-
-        registerFooterPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        lblRegisterFooter.setText("Thông tin tài khoản được lưu trong CSDL PC STORE.");
-        registerFooterPanel.add(lblRegisterFooter);
-        registerPanel.add(registerFooterPanel, BorderLayout.SOUTH);
-        authCardsPanel.add(registerPanel, "register");
-
         contentPanel.add(authCardsPanel, BorderLayout.CENTER);
         mainPanel.add(contentPanel, BorderLayout.CENTER);
         getContentPane().setLayout(new BorderLayout());
@@ -737,43 +350,13 @@ public class LoginForm extends JFrame {
     private JLabel lblLoginTitle;
     private JLabel lblLoginDescription;
     private JPanel loginBodyPanel;
-    private JPanel modePanel;
-    private JButton btnCustomerMode;
-    private JButton btnEmployeeMode;
     private JLabel lblLoginStatus;
     private JLabel lblUsername;
     private JTextField txtUsername;
     private JLabel lblPassword;
     private JPasswordField pwdPassword;
-    private JPanel loginOptionsPanel;
-    private JButton btnOpenRegister;
     private JButton btnLogin;
     private JPanel loginFooterPanel;
     private JLabel lblLoginFooter;
-    private JPanel registerPanel;
-    private JPanel registerHeaderPanel;
-    private JPanel registerNavPanel;
-    private JButton btnBackToLogin;
-    private JPanel registerTitlePanel;
-    private JLabel lblRegisterTitle;
-    private JLabel lblRegisterDescription;
-    private JPanel registerBodyPanel;
-    private JLabel lblRegisterStatus;
-    private JLabel lblFullName;
-    private JTextField txtFullName;
-    private JLabel lblPhone;
-    private JTextField txtPhone;
-    private JLabel lblEmail;
-    private JTextField txtEmail;
-    private JLabel lblAddress;
-    private JTextField txtAddress;
-    private JLabel lblRegisterUsername;
-    private JTextField txtRegisterUsername;
-    private JLabel lblRegisterPassword;
-    private JPasswordField pwdRegisterPassword;
-    private JLabel lblRegisterPasswordHint;
-    private JButton btnRegister;
-    private JPanel registerFooterPanel;
-    private JLabel lblRegisterFooter;
     // End of variables declaration//GEN-END:variables
 }

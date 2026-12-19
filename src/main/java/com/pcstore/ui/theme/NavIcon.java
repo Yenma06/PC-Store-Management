@@ -52,7 +52,6 @@ public final class NavIcon implements Icon {
                 case "dashboard" -> drawDashboard(g);
                 case "sales" -> drawCart(g);
                 case "orders" -> drawDocument(g);
-                case "customers" -> drawUsers(g);
                 case "products" -> drawBox(g);
                 case "catalog" -> drawCatalog(g);
                 case "pcbuilder" -> drawMonitor(g);
@@ -98,13 +97,6 @@ public final class NavIcon implements Icon {
         g.draw(new Line2D.Float(7.5f, 9, 13.5f, 9));
         g.draw(new Line2D.Float(7.5f, 12, 13.5f, 12));
         g.draw(new Line2D.Float(7.5f, 15, 11.5f, 15));
-    }
-
-    private static void drawUsers(Graphics2D g) {
-        g.draw(new Ellipse2D.Float(6.2f, 2.0f, 6.2f, 6.2f));
-        g.draw(new Arc2D.Float(2.3f, 8.5f, 14.0f, 10.0f, 5, 170, Arc2D.OPEN));
-        g.draw(new Ellipse2D.Float(14.0f, 5.0f, 3.4f, 3.4f));
-        g.draw(new Arc2D.Float(12.8f, 10.0f, 5.2f, 6.7f, 0, 120, Arc2D.OPEN));
     }
 
     private static void drawBox(Graphics2D g) {
