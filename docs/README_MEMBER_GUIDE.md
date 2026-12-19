@@ -93,4 +93,4 @@
 - Các thao tác nhanh chuyển tới các route có sẵn: POS, sản phẩm, nhập hàng và đơn hàng; không tạo JFrame hoặc route thứ hai.
 - DashboardDAO chỉ đọc dữ liệu và giới hạn các số liệu theo store_id trong AppSession. Doanh thu tính từ đơn đã thanh toán, không bị hủy; số đơn hôm nay loại đơn hủy; sản phẩm đang bán dùng trạng thái SELLING; cảnh báo kho dùng quantity <= warning_threshold.
 - Truy vấn được gọi qua SwingWorker để không khóa giao diện. Khi chọn lại trang Tổng quan, dữ liệu được tải mới.
-- DashboardPanel.form chỉ chứa JPanel gốc; chỉnh nội dung dashboard trong DashboardPanel.java vì biểu đồ được vẽ bằng Java2D và bảng được nạp dữ liệu lúc chạy.
+- DashboardPanel.form quản lý bố cục kéo thả: tiêu đề, 4 KPI, nút thao tác, các panel biểu đồ/bảng và footer. Mở DashboardPanel.java → Design để chỉnh giao diện. Source chỉ nạp JTable/biểu đồ động vào các panel host, cập nhật model và xử lý sự kiện.

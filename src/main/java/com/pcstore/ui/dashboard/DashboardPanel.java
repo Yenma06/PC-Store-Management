@@ -8,12 +8,10 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.event.ActionListener;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -29,8 +27,6 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -44,35 +40,27 @@ import javax.swing.table.DefaultTableModel;
 /**
  * Employee operations dashboard.
  *
- * The dashboard is data-driven and assembled in Java because it contains a
- * custom-painted chart and tables. DashboardPanel.form keeps the JPanel root
- * available to NetBeans GUI Builder.
+ * Static layout is managed by NetBeans GUI Builder in DashboardPanel.form.
+ * Source code is limited to data loading, event handling and the dynamic
+ * chart/table contents inserted into the host panels defined by the Form.
  */
 public class DashboardPanel extends JPanel {
     private static final Locale VIETNAMESE = Locale.forLanguageTag("vi-VN");
     private static final Color BLUE = new Color(45, 105, 190);
-    private static final Color GREEN = new Color(28, 137, 87);
-    private static final Color RED = new Color(190, 65, 65);
-    private static final DateTimeFormatter CHART_DATE = DateTimeFormatter.ofPattern("dd/MM");
+    private static final DateTimeFormatter CHART_DATE =
+            DateTimeFormatter.ofPattern("dd/MM");
 
     private final Consumer<String> navigate;
     private final DashboardDAO dashboardDAO = new DashboardDAO();
 
-    private MetricCard revenueCard;
-    private MetricCard ordersCard;
-    private MetricCard productsCard;
-    private MetricCard lowStockCard;
-    private RevenueChartPanel revenueChart;
-    private DefaultTableModel recentOrdersModel;
-    private DefaultTableModel lowStockModel;
-    private JLabel lblDataStatus;
-    private JButton btnRefresh;
-    private JButton btnQuickOrder;
-    private JButton btnQuickProduct;
-    private JButton btnQuickImport;
-    private JButton btnViewOrders;
-    private JButton btnViewLowStock;
+    private final DefaultTableModel recentOrdersModel = createTableModel(
+            "Mã đơn", "Khách hàng", "Ngày tạo", "Tổng tiền", "Trạng thái");
+    private final DefaultTableModel lowStockModel = createTableModel(
+            "Mã SP", "Tên sản phẩm", "Tồn kho", "Ngưỡng cảnh báo");
 
+    private JTable tblRecentOrders;
+    private JTable tblLowStock;
+    private RevenueChartPanel revenueChart;
     private boolean loading;
     private boolean refreshQueued;
 
@@ -83,9 +71,9 @@ public class DashboardPanel extends JPanel {
     public DashboardPanel(Consumer<String> navigate) {
         initComponents();
         this.navigate = navigate;
-        setBackground(UITheme.WORKSPACE);
         setName("DashboardPanel");
-        buildDashboardContent();
+        configureDashboard();
+        installDynamicContents();
         showEmptyData();
 
         if (navigate == null) {
@@ -98,7 +86,8 @@ public class DashboardPanel extends JPanel {
     }
 
     /**
-     * Reloads figures for the active store. JDBC work runs off the Swing EDT.
+     * Refresh the currently authenticated store's figures without blocking
+     * Swing's event-dispatch thread.
      */
     public void refreshData() {
         if (loading) {
@@ -109,7 +98,8 @@ public class DashboardPanel extends JPanel {
         long storeId = AppSession.getStoreId();
         if (!AppSession.isAuthenticated() || storeId <= 0) {
             showEmptyData();
-            lblDataStatus.setText("Đăng nhập bằng tài khoản nhân viên để xem dữ liệu cửa hàng.");
+            lblDataStatus.setText(
+                    "Đăng nhập bằng tài khoản nhân viên để xem dữ liệu cửa hàng.");
             return;
         }
 
@@ -142,7 +132,8 @@ public class DashboardPanel extends JPanel {
                     Throwable cause = ex.getCause() == null ? ex : ex.getCause();
                     String detail = cause.getMessage();
                     lblDataStatus.setText("Không tải được dữ liệu. Kiểm tra kết nối SQL Server"
-                            + (detail == null || detail.isBlank() ? "." : ": " + safeText(detail)));
+                            + (detail == null || detail.isBlank()
+                                    ? "." : ": " + safeText(detail)));
                 } finally {
                     if (refreshQueued) {
                         refreshQueued = false;
@@ -154,134 +145,103 @@ public class DashboardPanel extends JPanel {
         worker.execute();
     }
 
-    private void buildDashboardContent() {
-        setLayout(new BorderLayout());
+    /**
+     * Adjusts presentation only. All static controls and panels are declared
+     * in DashboardPanel.form and remain editable through the Design tab.
+     */
+    private void configureDashboard() {
+        setBackground(UITheme.WORKSPACE);
+        scrollDashboard.setBorder(null);
+        pnlContent.setBorder(BorderFactory.createEmptyBorder(20, 24, 24, 24));
+        pnlHeading.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
+        pnlMetrics.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
 
-        JPanel content = new JPanel();
-        content.setOpaque(false);
-        content.setBorder(BorderFactory.createEmptyBorder(22, 24, 26, 24));
-        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        pnlHeading.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pnlMetrics.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pnlRevenueSection.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pnlOrdersSection.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pnlLowStockSection.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pnlFooter.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel heading = new JPanel(new BorderLayout(16, 8));
-        heading.setOpaque(false);
+        pnlHeading.setMaximumSize(new Dimension(Integer.MAX_VALUE, 76));
+        pnlMetrics.setMaximumSize(new Dimension(Integer.MAX_VALUE, 116));
+        pnlFooter.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
 
-        JPanel titleGroup = new JPanel();
-        titleGroup.setOpaque(false);
-        titleGroup.setLayout(new BoxLayout(titleGroup, BoxLayout.Y_AXIS));
+        styleSection(pnlRevenueSection, 238);
+        styleSection(pnlOrdersSection, 238);
+        styleSection(pnlLowStockSection, 238);
 
-        JLabel lblTitle = new JLabel("Bảng điều khiển vận hành");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        lblTitle.setForeground(UITheme.TEXT);
+        styleMetricCard(pnlRevenueCard);
+        styleMetricCard(pnlOrdersCard);
+        styleMetricCard(pnlProductsCard);
+        styleMetricCard(pnlLowStockCard);
 
-        JLabel lblSubtitle = new JLabel(
-                "Theo dõi doanh thu, đơn hàng và tình trạng tồn kho tại cửa hàng.");
-        lblSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblSubtitle.setForeground(UITheme.MUTED);
-        lblSubtitle.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
+        styleMetricValue(lblRevenueValue, BLUE);
+        styleMetricValue(lblOrdersValue, new Color(28, 137, 87));
+        styleMetricValue(lblProductsValue, BLUE);
+        styleMetricValue(lblLowStockValue, new Color(190, 65, 65));
 
-        titleGroup.add(lblTitle);
-        titleGroup.add(lblSubtitle);
-        heading.add(titleGroup, BorderLayout.CENTER);
+        styleSectionTitle(lblRevenueSectionTitle);
+        styleSectionTitle(lblOrdersSectionTitle);
+        styleSectionTitle(lblLowStockTitle);
 
-        JPanel quickActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        quickActions.setOpaque(false);
-        btnQuickOrder = createActionButton("＋ Tạo đơn hàng", true, e -> navigateTo("sales"));
-        btnQuickProduct = createActionButton("＋ Thêm sản phẩm", false, e -> navigateTo("products"));
-        btnQuickImport = createActionButton("↓ Nhập kho", false, e -> navigateTo("supplierImport"));
-        btnRefresh = createActionButton("↻", false, e -> refreshData());
-        btnRefresh.setToolTipText("Làm mới số liệu Dashboard");
-        quickActions.add(btnQuickOrder);
-        quickActions.add(btnQuickProduct);
-        quickActions.add(btnQuickImport);
-        quickActions.add(btnRefresh);
-        heading.add(quickActions, BorderLayout.EAST);
-        addSection(content, heading, 66);
+        stylePrimaryButton(btnQuickOrder);
+        styleSecondaryButton(btnQuickProduct);
+        styleSecondaryButton(btnQuickImport);
+        styleSecondaryButton(btnRefresh);
+        styleLinkButton(btnViewOrders);
+        styleLinkButton(btnViewLowStock);
 
-        JPanel metrics = new JPanel(new java.awt.GridLayout(1, 4, 12, 0));
-        metrics.setOpaque(false);
-        revenueCard = new MetricCard("Doanh thu hôm nay", "0 ₫",
-                "Đơn đã thanh toán", BLUE);
-        ordersCard = new MetricCard("Đơn hàng hôm nay", "0",
-                "Đơn không bị hủy", GREEN);
-        productsCard = new MetricCard("Sản phẩm đang bán", "0",
-                "Theo danh mục kinh doanh", BLUE);
-        lowStockCard = new MetricCard("Sản phẩm sắp hết", "0",
-                "Cần kiểm tra tồn kho", RED);
-        metrics.add(revenueCard);
-        metrics.add(ordersCard);
-        metrics.add(productsCard);
-        metrics.add(lowStockCard);
-        addSection(content, metrics, 112);
-
-        JPanel revenuePanel = createSurfacePanel(new BorderLayout(12, 10));
-        JPanel revenueHeader = new JPanel(new BorderLayout());
-        revenueHeader.setOpaque(false);
-        revenueHeader.add(sectionTitle("Doanh thu theo ngày"), BorderLayout.WEST);
-
-        JLabel lblRevenueLegend = new JLabel("●  Doanh thu đã thanh toán  •  7 ngày gần nhất");
-        lblRevenueLegend.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblRevenueLegend.setForeground(UITheme.MUTED);
-        revenueHeader.add(lblRevenueLegend, BorderLayout.EAST);
-        revenuePanel.add(revenueHeader, BorderLayout.NORTH);
-
-        revenueChart = new RevenueChartPanel();
-        revenuePanel.add(revenueChart, BorderLayout.CENTER);
-        addSection(content, revenuePanel, 250);
-
-        recentOrdersModel = createTableModel(
-                "Mã đơn", "Khách hàng", "Ngày tạo", "Tổng tiền", "Trạng thái");
-        JTable recentOrdersTable = createTable(recentOrdersModel);
-        recentOrdersTable.getColumnModel().getColumn(0).setPreferredWidth(130);
-        recentOrdersTable.getColumnModel().getColumn(1).setPreferredWidth(190);
-        recentOrdersTable.getColumnModel().getColumn(2).setPreferredWidth(125);
-        recentOrdersTable.getColumnModel().getColumn(3).setPreferredWidth(130);
-        recentOrdersTable.getColumnModel().getColumn(4).setPreferredWidth(120);
-        recentOrdersTable.getColumnModel().getColumn(4)
-                .setCellRenderer(new OrderStatusRenderer());
-
-        JPanel ordersPanel = createSurfacePanel(new BorderLayout(12, 10));
-        JPanel ordersHeader = new JPanel(new BorderLayout());
-        ordersHeader.setOpaque(false);
-        ordersHeader.add(sectionTitle("Đơn hàng gần đây"), BorderLayout.WEST);
-        btnViewOrders = createLinkButton("Xem tất cả", e -> navigateTo("orders"));
-        ordersHeader.add(btnViewOrders, BorderLayout.EAST);
-        ordersPanel.add(ordersHeader, BorderLayout.NORTH);
-        ordersPanel.add(new JScrollPane(recentOrdersTable), BorderLayout.CENTER);
-        addSection(content, ordersPanel, 252);
-
-        lowStockModel = createTableModel(
-                "Mã SP", "Tên sản phẩm", "Tồn kho", "Ngưỡng cảnh báo");
-        JTable lowStockTable = createTable(lowStockModel);
-        lowStockTable.getColumnModel().getColumn(0).setPreferredWidth(140);
-        lowStockTable.getColumnModel().getColumn(1).setPreferredWidth(340);
-        lowStockTable.getColumnModel().getColumn(2).setPreferredWidth(100);
-        lowStockTable.getColumnModel().getColumn(3).setPreferredWidth(150);
-
-        JPanel lowStockPanel = createSurfacePanel(new BorderLayout(12, 10));
-        JPanel lowStockHeader = new JPanel(new BorderLayout());
-        lowStockHeader.setOpaque(false);
-        lowStockHeader.add(sectionTitle("Sản phẩm sắp hết"), BorderLayout.WEST);
-        btnViewLowStock = createLinkButton("Nhập kho", e -> navigateTo("supplierImport"));
-        lowStockHeader.add(btnViewLowStock, BorderLayout.EAST);
-        lowStockPanel.add(lowStockHeader, BorderLayout.NORTH);
-        lowStockPanel.add(new JScrollPane(lowStockTable), BorderLayout.CENTER);
-        addSection(content, lowStockPanel, 252);
-
-        JPanel footer = new JPanel(new BorderLayout());
-        footer.setOpaque(false);
-        lblDataStatus = new JLabel("Chưa tải dữ liệu.");
         lblDataStatus.setFont(new Font("Segoe UI", Font.PLAIN, 10));
         lblDataStatus.setForeground(UITheme.MUTED);
-        footer.add(lblDataStatus, BorderLayout.WEST);
-        addSection(content, footer, 24);
+        lblRevenueLegend.setForeground(UITheme.MUTED);
+        lblRevenueLegend.setFont(new Font("Segoe UI", Font.PLAIN, 11));
 
-        JScrollPane scroll = new JScrollPane(content);
-        scroll.setBorder(null);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(18);
-        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        add(scroll, BorderLayout.CENTER);
+        pnlChartHost.setPreferredSize(new Dimension(900, 175));
+        pnlRecentOrdersHost.setPreferredSize(new Dimension(900, 178));
+        pnlLowStockHost.setPreferredSize(new Dimension(900, 178));
+    }
+
+    /**
+     * These panels are visible/editable in Design. Their live chart and
+     * database-backed tables are inserted here at runtime.
+     */
+    private void installDynamicContents() {
+        revenueChart = new RevenueChartPanel();
+        pnlChartHost.removeAll();
+        pnlChartHost.setLayout(new BorderLayout());
+        pnlChartHost.add(revenueChart, BorderLayout.CENTER);
+
+        tblRecentOrders = createTable(recentOrdersModel);
+        tblRecentOrders.getColumnModel().getColumn(0).setPreferredWidth(130);
+        tblRecentOrders.getColumnModel().getColumn(1).setPreferredWidth(190);
+        tblRecentOrders.getColumnModel().getColumn(2).setPreferredWidth(125);
+        tblRecentOrders.getColumnModel().getColumn(3).setPreferredWidth(130);
+        tblRecentOrders.getColumnModel().getColumn(4).setPreferredWidth(120);
+        tblRecentOrders.getColumnModel().getColumn(4)
+                .setCellRenderer(new OrderStatusRenderer());
+        pnlRecentOrdersHost.removeAll();
+        pnlRecentOrdersHost.setLayout(new BorderLayout());
+        pnlRecentOrdersHost.add(new JScrollPane(tblRecentOrders), BorderLayout.CENTER);
+
+        tblLowStock = createTable(lowStockModel);
+        tblLowStock.getColumnModel().getColumn(0).setPreferredWidth(140);
+        tblLowStock.getColumnModel().getColumn(1).setPreferredWidth(340);
+        tblLowStock.getColumnModel().getColumn(2).setPreferredWidth(100);
+        tblLowStock.getColumnModel().getColumn(3).setPreferredWidth(150);
+        pnlLowStockHost.removeAll();
+        pnlLowStockHost.setLayout(new BorderLayout());
+        pnlLowStockHost.add(new JScrollPane(tblLowStock), BorderLayout.CENTER);
+
+        btnQuickOrder.addActionListener(e -> navigateTo("sales"));
+        btnQuickProduct.addActionListener(e -> navigateTo("products"));
+        btnQuickImport.addActionListener(e -> navigateTo("supplierImport"));
+        btnViewOrders.addActionListener(e -> navigateTo("orders"));
+        btnViewLowStock.addActionListener(e -> navigateTo("supplierImport"));
+        btnRefresh.addActionListener(e -> refreshData());
+
+        revalidate();
+        repaint();
     }
 
     private void navigateTo(String pageKey) {
@@ -291,10 +251,10 @@ public class DashboardPanel extends JPanel {
     }
 
     private void showEmptyData() {
-        revenueCard.setValue("0 ₫");
-        ordersCard.setValue("0");
-        productsCard.setValue("0");
-        lowStockCard.setValue("0");
+        lblRevenueValue.setText("0 ₫");
+        lblOrdersValue.setText("0");
+        lblProductsValue.setText("0");
+        lblLowStockValue.setText("0");
         recentOrdersModel.setRowCount(0);
         lowStockModel.setRowCount(0);
         revenueChart.setPoints(Collections.emptyList());
@@ -302,10 +262,10 @@ public class DashboardPanel extends JPanel {
 
     private void renderData(DashboardData data) {
         Map<String, Object> summary = data.summary();
-        revenueCard.setValue(formatMoney(summary.get("revenue_today")));
-        ordersCard.setValue(formatCount(summary.get("orders_today")));
-        productsCard.setValue(formatCount(summary.get("selling_products")));
-        lowStockCard.setValue(formatCount(summary.get("low_stock_count")));
+        lblRevenueValue.setText(formatMoney(summary.get("revenue_today")));
+        lblOrdersValue.setText(formatCount(summary.get("orders_today")));
+        lblProductsValue.setText(formatCount(summary.get("selling_products")));
+        lblLowStockValue.setText(formatCount(summary.get("low_stock_count")));
 
         recentOrdersModel.setRowCount(0);
         if (data.recentOrders().isEmpty()) {
@@ -358,6 +318,76 @@ public class DashboardPanel extends JPanel {
                     revenueByDate.getOrDefault(date, 0.0)));
         }
         revenueChart.setPoints(points);
+    }
+
+    private static void styleSection(JPanel panel, int height) {
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UITheme.BORDER),
+                BorderFactory.createEmptyBorder(13, 15, 13, 15)));
+        panel.setPreferredSize(new Dimension(900, height));
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
+    }
+
+    private static void styleMetricCard(JPanel panel) {
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UITheme.BORDER),
+                BorderFactory.createEmptyBorder(11, 13, 10, 13)));
+        panel.setPreferredSize(new Dimension(235, 102));
+        panel.setMinimumSize(new Dimension(180, 96));
+        panel.setMaximumSize(new Dimension(260, 108));
+    }
+
+    private static void styleMetricValue(JLabel label, Color color) {
+        label.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        label.setForeground(color);
+        label.setBorder(BorderFactory.createEmptyBorder(7, 0, 4, 0));
+    }
+
+    private static void styleSectionTitle(JLabel label) {
+        label.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        label.setForeground(UITheme.TEXT);
+    }
+
+    private static void stylePrimaryButton(JButton button) {
+        button.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        button.setForeground(Color.WHITE);
+        button.setBackground(BLUE);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BLUE),
+                BorderFactory.createEmptyBorder(8, 11, 8, 11)));
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
+    }
+
+    private static void styleSecondaryButton(JButton button) {
+        button.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        button.setForeground(UITheme.TEXT);
+        button.setBackground(Color.WHITE);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UITheme.BORDER),
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
+    }
+
+    private static void styleLinkButton(JButton button) {
+        button.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        button.setForeground(BLUE);
+        button.setBackground(Color.WHITE);
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
+        button.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 4));
+        button.setFocusPainted(false);
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(
+                java.awt.Cursor.HAND_CURSOR));
     }
 
     private static LocalDate asLocalDate(Object value) {
@@ -434,55 +464,6 @@ public class DashboardPanel extends JPanel {
         return text.length() > 90 ? text.substring(0, 90) + "…" : text;
     }
 
-    private static JPanel createSurfacePanel(java.awt.LayoutManager layout) {
-        JPanel panel = new JPanel(layout);
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UITheme.BORDER),
-                BorderFactory.createEmptyBorder(14, 16, 14, 16)));
-        return panel;
-    }
-
-    private static JLabel sectionTitle(String text) {
-        JLabel label = new JLabel(text);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        label.setForeground(UITheme.TEXT);
-        return label;
-    }
-
-    private static JButton createActionButton(
-            String text, boolean primary, ActionListener listener) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        button.setForeground(primary ? Color.WHITE : UITheme.TEXT);
-        button.setBackground(primary ? BLUE : Color.WHITE);
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(primary ? BLUE : UITheme.BORDER),
-                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
-        button.setCursor(java.awt.Cursor.getPredefinedCursor(
-                java.awt.Cursor.HAND_CURSOR));
-        button.addActionListener(listener);
-        return button;
-    }
-
-    private static JButton createLinkButton(String text, ActionListener listener) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        button.setForeground(BLUE);
-        button.setBackground(Color.WHITE);
-        button.setOpaque(false);
-        button.setContentAreaFilled(false);
-        button.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 4));
-        button.setFocusPainted(false);
-        button.setCursor(java.awt.Cursor.getPredefinedCursor(
-                java.awt.Cursor.HAND_CURSOR));
-        button.addActionListener(listener);
-        return button;
-    }
-
     private static DefaultTableModel createTableModel(String... columns) {
         return new DefaultTableModel(columns, 0) {
             @Override
@@ -512,23 +493,257 @@ public class DashboardPanel extends JPanel {
         return table;
     }
 
-    private static void addSection(JPanel parent, Component component, int height) {
-        if (component instanceof javax.swing.JComponent swingComponent) {
-            swingComponent.setAlignmentX(Component.LEFT_ALIGNMENT);
-            swingComponent.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
-            swingComponent.setPreferredSize(new Dimension(900, height));
-        }
-        parent.add(component);
-        parent.add(Box.createVerticalStrut(14));
-    }
-
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     @SuppressWarnings("unchecked")
     private void initComponents() {
-        setLayout(new BorderLayout());
+
+        scrollDashboard = new javax.swing.JScrollPane();
+        pnlContent = new javax.swing.JPanel();
+        pnlHeading = new javax.swing.JPanel();
+        pnlHeadingText = new javax.swing.JPanel();
+        lblHeading = new javax.swing.JLabel();
+        lblSubtitle = new javax.swing.JLabel();
+        pnlActions = new javax.swing.JPanel();
+        btnQuickOrder = new javax.swing.JButton();
+        btnQuickProduct = new javax.swing.JButton();
+        btnQuickImport = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+        pnlMetrics = new javax.swing.JPanel();
+        pnlRevenueCard = new javax.swing.JPanel();
+        lblRevenueTitle = new javax.swing.JLabel();
+        lblRevenueValue = new javax.swing.JLabel();
+        lblRevenueHint = new javax.swing.JLabel();
+        pnlOrdersCard = new javax.swing.JPanel();
+        lblOrdersTitle = new javax.swing.JLabel();
+        lblOrdersValue = new javax.swing.JLabel();
+        lblOrdersHint = new javax.swing.JLabel();
+        pnlProductsCard = new javax.swing.JPanel();
+        lblProductsTitle = new javax.swing.JLabel();
+        lblProductsValue = new javax.swing.JLabel();
+        lblProductsHint = new javax.swing.JLabel();
+        pnlLowStockCard = new javax.swing.JPanel();
+        lblLowStockCardTitle = new javax.swing.JLabel();
+        lblLowStockValue = new javax.swing.JLabel();
+        lblLowStockHint = new javax.swing.JLabel();
+        pnlRevenueSection = new javax.swing.JPanel();
+        pnlRevenueHeader = new javax.swing.JPanel();
+        lblRevenueSectionTitle = new javax.swing.JLabel();
+        lblRevenueLegend = new javax.swing.JLabel();
+        pnlChartHost = new javax.swing.JPanel();
+        lblChartPlaceholder = new javax.swing.JLabel();
+        pnlOrdersSection = new javax.swing.JPanel();
+        pnlOrdersHeader = new javax.swing.JPanel();
+        lblOrdersSectionTitle = new javax.swing.JLabel();
+        btnViewOrders = new javax.swing.JButton();
+        pnlRecentOrdersHost = new javax.swing.JPanel();
+        lblRecentOrdersPlaceholder = new javax.swing.JLabel();
+        pnlLowStockSection = new javax.swing.JPanel();
+        pnlLowStockHeader = new javax.swing.JPanel();
+        lblLowStockTitle = new javax.swing.JLabel();
+        btnViewLowStock = new javax.swing.JButton();
+        pnlLowStockHost = new javax.swing.JPanel();
+        lblLowStockPlaceholder = new javax.swing.JLabel();
+        pnlFooter = new javax.swing.JPanel();
+        lblDataStatus = new javax.swing.JLabel();
+
+        setBackground(new java.awt.Color(246, 248, 251));
+        setLayout(new java.awt.BorderLayout());
+
+        scrollDashboard.setBorder(null);
+        scrollDashboard.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+
+        pnlContent.setOpaque(false);
+        pnlContent.setLayout(new javax.swing.BoxLayout(
+                pnlContent, javax.swing.BoxLayout.Y_AXIS));
+
+        pnlHeading.setOpaque(false);
+        pnlHeading.setLayout(new java.awt.BorderLayout(16, 8));
+        pnlHeadingText.setOpaque(false);
+        pnlHeadingText.setLayout(new javax.swing.BoxLayout(
+                pnlHeadingText, javax.swing.BoxLayout.Y_AXIS));
+        lblHeading.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22));
+        lblHeading.setForeground(new java.awt.Color(35, 47, 62));
+        lblHeading.setText("Bảng điều khiển vận hành");
+        pnlHeadingText.add(lblHeading);
+        lblSubtitle.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
+        lblSubtitle.setForeground(new java.awt.Color(111, 125, 144));
+        lblSubtitle.setText(
+                "Theo dõi doanh thu, đơn hàng và tình trạng tồn kho tại cửa hàng.");
+        pnlHeadingText.add(lblSubtitle);
+        pnlHeading.add(pnlHeadingText, java.awt.BorderLayout.CENTER);
+
+        pnlActions.setOpaque(false);
+        pnlActions.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+        btnQuickOrder.setText("＋ Tạo đơn hàng");
+        pnlActions.add(btnQuickOrder);
+        btnQuickProduct.setText("＋ Thêm sản phẩm");
+        pnlActions.add(btnQuickProduct);
+        btnQuickImport.setText("↓ Nhập kho");
+        pnlActions.add(btnQuickImport);
+        btnRefresh.setText("↻");
+        btnRefresh.setToolTipText("Làm mới số liệu Dashboard");
+        pnlActions.add(btnRefresh);
+        pnlHeading.add(pnlActions, java.awt.BorderLayout.EAST);
+        pnlContent.add(pnlHeading);
+
+        pnlMetrics.setOpaque(false);
+        pnlMetrics.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 0));
+        pnlRevenueCard.setBackground(java.awt.Color.WHITE);
+        pnlRevenueCard.setLayout(new javax.swing.BoxLayout(
+                pnlRevenueCard, javax.swing.BoxLayout.Y_AXIS));
+        lblRevenueTitle.setText("Doanh thu hôm nay");
+        pnlRevenueCard.add(lblRevenueTitle);
+        lblRevenueValue.setText("0 ₫");
+        pnlRevenueCard.add(lblRevenueValue);
+        lblRevenueHint.setText("Đơn đã thanh toán");
+        pnlRevenueCard.add(lblRevenueHint);
+        pnlMetrics.add(pnlRevenueCard);
+
+        pnlOrdersCard.setBackground(java.awt.Color.WHITE);
+        pnlOrdersCard.setLayout(new javax.swing.BoxLayout(
+                pnlOrdersCard, javax.swing.BoxLayout.Y_AXIS));
+        lblOrdersTitle.setText("Đơn hàng hôm nay");
+        pnlOrdersCard.add(lblOrdersTitle);
+        lblOrdersValue.setText("0");
+        pnlOrdersCard.add(lblOrdersValue);
+        lblOrdersHint.setText("Đơn không bị hủy");
+        pnlOrdersCard.add(lblOrdersHint);
+        pnlMetrics.add(pnlOrdersCard);
+
+        pnlProductsCard.setBackground(java.awt.Color.WHITE);
+        pnlProductsCard.setLayout(new javax.swing.BoxLayout(
+                pnlProductsCard, javax.swing.BoxLayout.Y_AXIS));
+        lblProductsTitle.setText("Sản phẩm đang bán");
+        pnlProductsCard.add(lblProductsTitle);
+        lblProductsValue.setText("0");
+        pnlProductsCard.add(lblProductsValue);
+        lblProductsHint.setText("Theo danh mục kinh doanh");
+        pnlProductsCard.add(lblProductsHint);
+        pnlMetrics.add(pnlProductsCard);
+
+        pnlLowStockCard.setBackground(java.awt.Color.WHITE);
+        pnlLowStockCard.setLayout(new javax.swing.BoxLayout(
+                pnlLowStockCard, javax.swing.BoxLayout.Y_AXIS));
+        lblLowStockCardTitle.setText("Sản phẩm sắp hết");
+        pnlLowStockCard.add(lblLowStockCardTitle);
+        lblLowStockValue.setText("0");
+        pnlLowStockCard.add(lblLowStockValue);
+        lblLowStockHint.setText("Cần kiểm tra tồn kho");
+        pnlLowStockCard.add(lblLowStockHint);
+        pnlMetrics.add(pnlLowStockCard);
+        pnlContent.add(pnlMetrics);
+
+        pnlRevenueSection.setBackground(java.awt.Color.WHITE);
+        pnlRevenueSection.setLayout(new java.awt.BorderLayout(12, 10));
+        pnlRevenueHeader.setOpaque(false);
+        pnlRevenueHeader.setLayout(new java.awt.BorderLayout());
+        lblRevenueSectionTitle.setText("Doanh thu theo ngày");
+        pnlRevenueHeader.add(lblRevenueSectionTitle, java.awt.BorderLayout.WEST);
+        lblRevenueLegend.setText("●  Doanh thu đã thanh toán  •  7 ngày gần nhất");
+        pnlRevenueHeader.add(lblRevenueLegend, java.awt.BorderLayout.EAST);
+        pnlRevenueSection.add(pnlRevenueHeader, java.awt.BorderLayout.NORTH);
+        pnlChartHost.setOpaque(false);
+        pnlChartHost.setLayout(new java.awt.BorderLayout());
+        lblChartPlaceholder.setHorizontalAlignment(SwingConstants.CENTER);
+        lblChartPlaceholder.setText("Biểu đồ doanh thu 7 ngày sẽ hiển thị tại đây");
+        pnlChartHost.add(lblChartPlaceholder, java.awt.BorderLayout.CENTER);
+        pnlRevenueSection.add(pnlChartHost, java.awt.BorderLayout.CENTER);
+        pnlContent.add(pnlRevenueSection);
+
+        pnlOrdersSection.setBackground(java.awt.Color.WHITE);
+        pnlOrdersSection.setLayout(new java.awt.BorderLayout(12, 10));
+        pnlOrdersHeader.setOpaque(false);
+        pnlOrdersHeader.setLayout(new java.awt.BorderLayout());
+        lblOrdersSectionTitle.setText("Đơn hàng gần đây");
+        pnlOrdersHeader.add(lblOrdersSectionTitle, java.awt.BorderLayout.WEST);
+        btnViewOrders.setText("Xem tất cả");
+        pnlOrdersHeader.add(btnViewOrders, java.awt.BorderLayout.EAST);
+        pnlOrdersSection.add(pnlOrdersHeader, java.awt.BorderLayout.NORTH);
+        pnlRecentOrdersHost.setOpaque(false);
+        pnlRecentOrdersHost.setLayout(new java.awt.BorderLayout());
+        lblRecentOrdersPlaceholder.setHorizontalAlignment(SwingConstants.CENTER);
+        lblRecentOrdersPlaceholder.setText("Bảng 5 đơn hàng mới nhất");
+        pnlRecentOrdersHost.add(lblRecentOrdersPlaceholder, java.awt.BorderLayout.CENTER);
+        pnlOrdersSection.add(pnlRecentOrdersHost, java.awt.BorderLayout.CENTER);
+        pnlContent.add(pnlOrdersSection);
+
+        pnlLowStockSection.setBackground(java.awt.Color.WHITE);
+        pnlLowStockSection.setLayout(new java.awt.BorderLayout(12, 10));
+        pnlLowStockHeader.setOpaque(false);
+        pnlLowStockHeader.setLayout(new java.awt.BorderLayout());
+        lblLowStockTitle.setText("Sản phẩm sắp hết");
+        pnlLowStockHeader.add(lblLowStockTitle, java.awt.BorderLayout.WEST);
+        btnViewLowStock.setText("Nhập kho");
+        pnlLowStockHeader.add(btnViewLowStock, java.awt.BorderLayout.EAST);
+        pnlLowStockSection.add(pnlLowStockHeader, java.awt.BorderLayout.NORTH);
+        pnlLowStockHost.setOpaque(false);
+        pnlLowStockHost.setLayout(new java.awt.BorderLayout());
+        lblLowStockPlaceholder.setHorizontalAlignment(SwingConstants.CENTER);
+        lblLowStockPlaceholder.setText("Bảng sản phẩm dưới ngưỡng cảnh báo");
+        pnlLowStockHost.add(lblLowStockPlaceholder, java.awt.BorderLayout.CENTER);
+        pnlLowStockSection.add(pnlLowStockHost, java.awt.BorderLayout.CENTER);
+        pnlContent.add(pnlLowStockSection);
+
+        pnlFooter.setOpaque(false);
+        pnlFooter.setLayout(new java.awt.BorderLayout());
+        lblDataStatus.setText("Chưa tải dữ liệu.");
+        pnlFooter.add(lblDataStatus, java.awt.BorderLayout.WEST);
+        pnlContent.add(pnlFooter);
+
+        scrollDashboard.setViewportView(pnlContent);
+        add(scrollDashboard, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JScrollPane scrollDashboard;
+    private javax.swing.JPanel pnlContent;
+    private javax.swing.JPanel pnlHeading;
+    private javax.swing.JPanel pnlHeadingText;
+    private javax.swing.JLabel lblHeading;
+    private javax.swing.JLabel lblSubtitle;
+    private javax.swing.JPanel pnlActions;
+    private javax.swing.JButton btnQuickOrder;
+    private javax.swing.JButton btnQuickProduct;
+    private javax.swing.JButton btnQuickImport;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JPanel pnlMetrics;
+    private javax.swing.JPanel pnlRevenueCard;
+    private javax.swing.JLabel lblRevenueTitle;
+    private javax.swing.JLabel lblRevenueValue;
+    private javax.swing.JLabel lblRevenueHint;
+    private javax.swing.JPanel pnlOrdersCard;
+    private javax.swing.JLabel lblOrdersTitle;
+    private javax.swing.JLabel lblOrdersValue;
+    private javax.swing.JLabel lblOrdersHint;
+    private javax.swing.JPanel pnlProductsCard;
+    private javax.swing.JLabel lblProductsTitle;
+    private javax.swing.JLabel lblProductsValue;
+    private javax.swing.JLabel lblProductsHint;
+    private javax.swing.JPanel pnlLowStockCard;
+    private javax.swing.JLabel lblLowStockCardTitle;
+    private javax.swing.JLabel lblLowStockValue;
+    private javax.swing.JLabel lblLowStockHint;
+    private javax.swing.JPanel pnlRevenueSection;
+    private javax.swing.JPanel pnlRevenueHeader;
+    private javax.swing.JLabel lblRevenueSectionTitle;
+    private javax.swing.JLabel lblRevenueLegend;
+    private javax.swing.JPanel pnlChartHost;
+    private javax.swing.JLabel lblChartPlaceholder;
+    private javax.swing.JPanel pnlOrdersSection;
+    private javax.swing.JPanel pnlOrdersHeader;
+    private javax.swing.JLabel lblOrdersSectionTitle;
+    private javax.swing.JButton btnViewOrders;
+    private javax.swing.JPanel pnlRecentOrdersHost;
+    private javax.swing.JLabel lblRecentOrdersPlaceholder;
+    private javax.swing.JPanel pnlLowStockSection;
+    private javax.swing.JPanel pnlLowStockHeader;
+    private javax.swing.JLabel lblLowStockTitle;
+    private javax.swing.JButton btnViewLowStock;
+    private javax.swing.JPanel pnlLowStockHost;
+    private javax.swing.JLabel lblLowStockPlaceholder;
+    private javax.swing.JPanel pnlFooter;
+    private javax.swing.JLabel lblDataStatus;
     // End of variables declaration//GEN-END:variables
 
     private record DashboardData(
@@ -538,39 +753,6 @@ public class DashboardPanel extends JPanel {
             List<Map<String, Object>> lowStockProducts) { }
 
     private record RevenuePoint(String label, double amount) { }
-
-    private static final class MetricCard extends JPanel {
-        private final JLabel lblValue;
-
-        private MetricCard(String title, String value, String hint, Color accent) {
-            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            setBackground(Color.WHITE);
-            setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(UITheme.BORDER),
-                    BorderFactory.createEmptyBorder(12, 14, 12, 14)));
-
-            JLabel lblTitle = new JLabel(title);
-            lblTitle.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-            lblTitle.setForeground(UITheme.MUTED);
-
-            lblValue = new JLabel(value);
-            lblValue.setFont(new Font("Segoe UI", Font.BOLD, 22));
-            lblValue.setForeground(accent);
-            lblValue.setBorder(BorderFactory.createEmptyBorder(8, 0, 4, 0));
-
-            JLabel lblHint = new JLabel(hint);
-            lblHint.setFont(new Font("Segoe UI", Font.PLAIN, 10));
-            lblHint.setForeground(UITheme.MUTED);
-
-            add(lblTitle);
-            add(lblValue);
-            add(lblHint);
-        }
-
-        private void setValue(String value) {
-            lblValue.setText(value);
-        }
-    }
 
     private static final class OrderStatusRenderer extends DefaultTableCellRenderer {
         @Override
@@ -609,7 +791,7 @@ public class DashboardPanel extends JPanel {
 
         private RevenueChartPanel() {
             setOpaque(false);
-            setPreferredSize(new Dimension(900, 178));
+            setPreferredSize(new Dimension(900, 175));
         }
 
         private void setPoints(List<RevenuePoint> points) {
