@@ -37,6 +37,9 @@ public final class EmployeeAccountService {
 
         long employeeId = numberValue(account, "employee_id");
         long storeId = numberValue(account, "store_id");
+        if (employeeId <= 0) {
+            throw new AccountException("Không xác định được mã nhân viên của tài khoản.");
+        }
         if (storeId <= 0) {
             throw new AccountException("Tài khoản nhân viên chưa được gán cửa hàng. Vui lòng liên hệ quản trị viên.");
         }
@@ -58,6 +61,6 @@ public final class EmployeeAccountService {
                 throw new SQLException("Dữ liệu tài khoản nhân viên không hợp lệ.", ex);
             }
         }
-        throw new SQLException("Thiếu dữ liệu tài khoản nhân viên: " + key);
+        return -1L;
     }
 }
