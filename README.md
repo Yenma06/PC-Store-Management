@@ -74,6 +74,7 @@ Nhân viên phải có `password_hash` hợp lệ, trạng thái ACTIVE và đư
 - `MainForm` là JFrame của nhân viên; các JPanel nghiệp vụ được nạp vào `workspacePanel` bằng CardLayout.
 - Các lớp kết thúc bằng `Panel` là JPanel; lớp kết thúc bằng `Dialog` là JDialog.
 - Không tạo Form trùng tên với Form đã có.
+- Dashboard hiển thị KPI, biểu đồ doanh thu 7 ngày, đơn gần đây và cảnh báo tồn kho theo cửa hàng; nội dung động được dựng trong DashboardPanel.java, còn DashboardPanel.form giữ JPanel gốc cho NetBeans.
 
 ## 7. Phạm vi và phân công
 
