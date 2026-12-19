@@ -83,3 +83,14 @@
 3. Kiểm tra `git status`, không commit db.properties.
 4. Chạy `mvn --batch-mode clean verify`.
 5. PR ghi rõ Form, DAO/Service, thay đổi schema và ca kiểm thử.
+
+
+## M1 – Hoàn thiện MainForm và Dashboard
+
+- MainForm là JFrame nội bộ duy nhất, sử dụng CardLayout và 13 route đã được liệt kê trong docs/MAINFORM_NAVIGATION.md.
+- Sidebar cập nhật trạng thái đang chọn và tiêu đề header khi chuyển trang.
+- DashboardPanel có bốn KPI, biểu đồ doanh thu bảy ngày, bảng năm đơn gần nhất và bảng năm sản phẩm dưới ngưỡng tồn.
+- Các thao tác nhanh chuyển tới các route có sẵn: POS, sản phẩm, nhập hàng và đơn hàng; không tạo JFrame hoặc route thứ hai.
+- DashboardDAO chỉ đọc dữ liệu và giới hạn các số liệu theo store_id trong AppSession. Doanh thu tính từ đơn đã thanh toán, không bị hủy; số đơn hôm nay loại đơn hủy; sản phẩm đang bán dùng trạng thái SELLING; cảnh báo kho dùng quantity <= warning_threshold.
+- Truy vấn được gọi qua SwingWorker để không khóa giao diện. Khi chọn lại trang Tổng quan, dữ liệu được tải mới.
+- DashboardPanel.form chỉ chứa JPanel gốc; chỉnh nội dung dashboard trong DashboardPanel.java vì biểu đồ được vẽ bằng Java2D và bảng được nạp dữ liệu lúc chạy.

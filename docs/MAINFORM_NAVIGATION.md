@@ -19,3 +19,14 @@
 | reports | Báo cáo và thống kê | M5 |
 
 Không còn CustomerMainForm, storefront hoặc route quản lý khách hàng độc lập. Không thêm key route mới nếu chưa cập nhật MainForm, bản đồ Form và owner liên quan.
+
+
+## Dashboard và thao tác nhanh
+
+DashboardPanel dùng callback điều hướng từ MainForm.showPage(String key). Các thao tác nhanh dùng route đã đăng ký:
+- Tạo đơn hàng → sales
+- Thêm sản phẩm → products
+- Nhập kho → supplierImport
+- Xem tất cả đơn hàng → orders
+
+Khi mở lại route dashboard, MainForm gọi DashboardPanel.refreshData() để cập nhật số liệu cho store_id trong AppSession.
