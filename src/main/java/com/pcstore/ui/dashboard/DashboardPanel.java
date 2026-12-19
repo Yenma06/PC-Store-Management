@@ -513,9 +513,11 @@ public class DashboardPanel extends JPanel {
     }
 
     private static void addSection(JPanel parent, Component component, int height) {
-        component.setAlignmentX(Component.LEFT_ALIGNMENT);
-        component.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
-        component.setPreferredSize(new Dimension(900, height));
+        if (component instanceof javax.swing.JComponent swingComponent) {
+            swingComponent.setAlignmentX(Component.LEFT_ALIGNMENT);
+            swingComponent.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
+            swingComponent.setPreferredSize(new Dimension(900, height));
+        }
         parent.add(component);
         parent.add(Box.createVerticalStrut(14));
     }
