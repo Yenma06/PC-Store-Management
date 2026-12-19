@@ -29,13 +29,6 @@
             <type>dll</type>
             <scope>runtime</scope>
         </dependency>
-        <dependency>
-            <groupId>com.microsoft.sqlserver</groupId>
-            <artifactId>mssql-jdbc_auth</artifactId>
-            <version>13.6.2.x86</version>
-            <type>dll</type>
-            <scope>runtime</scope>
-        </dependency>
     </dependencies>
 
     <build>
