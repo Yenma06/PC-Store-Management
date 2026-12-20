@@ -459,6 +459,11 @@ public class EmployeeManagementPanel extends JPanel {
         return flat.length() > 110 ? flat.substring(0, 110) + "…" : flat;
     }
 
+
+    private JLabel lblTotalValue;
+    private JLabel lblActiveValue;
+    private JLabel lblLockedValue;
+
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
         setLayout(new BorderLayout());
@@ -671,9 +676,6 @@ public class EmployeeManagementPanel extends JPanel {
     private JButton btnToggleStatus;
     private JPanel pnlTable;
     private JTable tblEmployees;
-    private JLabel lblTotalValue;
-    private JLabel lblActiveValue;
-    private JLabel lblLockedValue;
     private JPanel pnlFooter;
     private JLabel lblDataStatus;
     private JScrollPane scrollPanel;

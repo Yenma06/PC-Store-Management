@@ -64,7 +64,7 @@ public final class EmployeeService {
         String normalizedEmail = optional(email);
         String normalizedPhone = optional(phone);
         validateCommon(code, name, login, normalizedEmail, normalizedPhone, role, storeId);
-        if (!STATUSES.contains(status)) {
+        if (status == null || !STATUSES.contains(status)) {
             throw new IllegalArgumentException("Trạng thái tài khoản không hợp lệ.");
         }
         if (employeeId == AppSession.getEmployeeId()
@@ -121,7 +121,7 @@ public final class EmployeeService {
                 || !phone.matches("[0-9+() .-]{7,30}"))) {
             throw new IllegalArgumentException("Số điện thoại không hợp lệ.");
         }
-        if (!ROLES.contains(role)) {
+        if (role == null || !ROLES.contains(role)) {
             throw new IllegalArgumentException("Vai trò nhân viên không hợp lệ.");
         }
         if (storeId <= 0) {
