@@ -189,7 +189,7 @@ public class EmployeeFormDialog extends JDialog {
 
             if (onSaved != null) onSaved.run();
             dispose();
-        } catch (SQLException | IllegalArgumentException ex) {
+        } catch (SQLException | IllegalArgumentException | SecurityException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
                     "Không thể lưu tài khoản nhân viên", JOptionPane.ERROR_MESSAGE);
         } finally {
