@@ -7,10 +7,10 @@ import javax.swing.JButton;
 import javax.swing.border.Border;
 
 public final class UITheme {
-    public static final Color NAVY = new Color(20, 35, 59);
-    public static final Color NAVY_HOVER = new Color(38, 59, 91);
-    public static final Color NAVY_ACTIVE = new Color(45, 105, 190);
-    public static final Color BLUE = new Color(45, 105, 190);
+    public static final Color NAVY = new Color(9, 43, 112);
+    public static final Color NAVY_HOVER = new Color(17, 65, 145);
+    public static final Color NAVY_ACTIVE = new Color(33, 101, 218);
+    public static final Color BLUE = new Color(37, 99, 235);
     public static final Color WORKSPACE = new Color(246, 248, 251);
     public static final Color WHITE = Color.WHITE;
     public static final Color TEXT = new Color(35, 47, 62);
@@ -28,13 +28,14 @@ public final class UITheme {
 
     public static void styleNavButton(JButton button, boolean active) {
         button.setFont(FONT_BOLD);
-        button.setForeground(active ? WHITE : new Color(211, 222, 238));
+        button.setForeground(active ? WHITE : new Color(220, 231, 247));
         button.setBackground(active ? NAVY_ACTIVE : NAVY);
         button.setFocusPainted(false);
         button.setBorderPainted(false);
         button.setHorizontalAlignment(JButton.LEFT);
         button.setBorder(BorderFactory.createEmptyBorder(11, 14, 11, 12));
-        button.setIconTextGap(12);
+        button.setIconTextGap(10);
+        button.setRolloverEnabled(true);
         button.setOpaque(true);
         button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
     }

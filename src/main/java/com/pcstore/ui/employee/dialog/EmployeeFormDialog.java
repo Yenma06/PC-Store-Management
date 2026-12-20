@@ -1,24 +1,242 @@
 package com.pcstore.ui.employee.dialog;
 
+import com.pcstore.config.AppSession;
+import com.pcstore.service.EmployeeService;
+import com.pcstore.ui.theme.NavIcon;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JDialog;
+import javax.swing.JOptionPane;
 import javax.swing.WindowConstants;
 
-/** Thông tin nhân viên - design this dialog in NetBeans GUI Builder. */
+/** Dialog thêm/sửa tài khoản nhân viên; mật khẩu luôn được băm trước khi lưu. */
 public class EmployeeFormDialog extends JDialog {
+    private final EmployeeService employeeService;
+    private final Map<String, Object> employeeToEdit;
+    private final Runnable onSaved;
+    private final Map<String, Long> storeIds = new LinkedHashMap<>();
+
     public EmployeeFormDialog() {
         this((Window) null);
     }
 
     public EmployeeFormDialog(Window owner) {
+        this(owner, new EmployeeService(), null, null);
+    }
+
+    public EmployeeFormDialog(
+            Window owner, EmployeeService employeeService,
+            Map<String, Object> employee, Runnable onSaved) {
         super(owner, "Thông tin nhân viên", ModalityType.APPLICATION_MODAL);
+        this.employeeService = employeeService == null
+                ? new EmployeeService() : employeeService;
+        this.employeeToEdit = employee;
+        this.onSaved = onSaved;
         initComponents();
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(640, 420));
         setSize(820, 560);
+        configureForm();
+        wireActions();
         setLocationRelativeTo(owner);
+    }
+
+    private void configureForm() {
+        boolean editing = employeeToEdit != null;
+        String title = editing ? "Cập nhật thông tin nhân viên" : "Thêm nhân viên mới";
+        setTitle(title);
+        lblTitle.setText(title);
+
+        lblMaNV.setText("Mã nhân viên *");
+        lblMaNV1.setText("Trạng thái");
+        lblHoten.setText("Họ và tên *");
+        lblTendangnhap.setText("Tên đăng nhập *");
+        lblEmail.setText("Email");
+        lblSĐT.setText("Số điện thoại");
+        lblVaitro.setText("Vai trò *");
+        lblCuahang.setText("Cửa hàng *");
+        lblMatKhau.setText(editing ? "Mật khẩu mới" : "Mật khẩu *");
+        lblXacNhanMK.setText(editing ? "Xác nhận mật khẩu mới" : "Xác nhận mật khẩu *");
+        txtMaNV.setToolTipText("Ví dụ: NV-001");
+        txtTenDangNhap.setToolTipText("Chỉ dùng chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang");
+        txtSĐT.setText("");
+        txtMatKhau.setText("");
+        txtXacNhanMK.setText("");
+
+        lblErrMaNV.setText("");
+        lblErrMaNV1.setText("");
+        lblErrHoten.setText("");
+        lblErrMaNV3.setText("");
+        lblErrMaNV4.setText("");
+        lblErrMaNV5.setText("");
+        lblErrMaNV6.setText("");
+        lblErrMaNV7.setText("");
+
+        cboVaiTro.setModel(new DefaultComboBoxModel<>(new String[]{
+            "Quản trị viên", "Bán hàng", "Kho", "Hậu mãi"
+        }));
+        cboTrangThai.setModel(new DefaultComboBoxModel<>(new String[]{
+            "Đang hoạt động", "Đang khóa"
+        }));
+        cboCuaHang.setModel(new DefaultComboBoxModel<>());
+        cboCuaHang.setRenderer(new DefaultListCellRenderer());
+        loadStoreOptions();
+
+        if (editing) {
+            txtMaNV.setText(value(employeeToEdit, "employee_code"));
+            txtHoTen.setText(value(employeeToEdit, "full_name"));
+            txtTenDangNhap.setText(value(employeeToEdit, "username"));
+            txtEmail.setText(value(employeeToEdit, "email"));
+            txtSĐT.setText(value(employeeToEdit, "phone"));
+            cboVaiTro.setSelectedItem(roleLabel(value(employeeToEdit, "role")));
+            cboTrangThai.setSelectedItem(statusLabel(value(employeeToEdit, "status")));
+            Object storeId = employeeToEdit.get("store_id");
+            if (storeId instanceof Number number) {
+                storeIds.forEach((label, id) -> {
+                    if (id.longValue() == number.longValue()) cboCuaHang.setSelectedItem(label);
+                });
+            }
+            lblLuuYMK.setText("<html>Để trống hai ô mật khẩu nếu không muốn đổi mật khẩu hiện tại. "
+                    + "Mật khẩu mới sẽ được băm trước khi lưu.</html>");
+            btnLuu.setText("Lưu thay đổi");
+            btnLuu.setIcon(new NavIcon("save"));
+        } else {
+            cboTrangThai.setSelectedItem("Đang hoạt động");
+            cboTrangThai.setEnabled(false);
+            lblLuuYMK.setText("<html>Mật khẩu tối thiểu 8 ký tự. Hệ thống lưu giá trị băm "
+                    + "PBKDF2 vào <code>employees.password_hash</code>, không lưu mật khẩu gốc.</html>");
+            btnLuu.setText("Tạo nhân viên");
+            btnLuu.setIcon(new NavIcon("add"));
+        }
+        btnHuy.setIcon(new NavIcon("close"));
+        btnClose.setToolTipText("Đóng cửa sổ");
+    }
+
+    private void loadStoreOptions() {
+        try {
+            List<Map<String, Object>> stores = employeeService.findStores();
+            for (Map<String, Object> store : stores) {
+                Object idValue = store.get("store_id");
+                if (!(idValue instanceof Number id)) continue;
+                String label = id.longValue() + " - " + value(store, "store_name");
+                storeIds.put(label, id.longValue());
+                cboCuaHang.addItem(label);
+            }
+            if (employeeToEdit != null
+                    && employeeToEdit.get("store_id") instanceof Number currentStore) {
+                long currentStoreId = currentStore.longValue();
+                boolean exists = storeIds.values().stream()
+                        .anyMatch(id -> id.longValue() == currentStoreId);
+                if (!exists) {
+                    String label = currentStoreId + " - Cửa hàng hiện tại (ngừng hoạt động)";
+                    storeIds.put(label, currentStoreId);
+                    cboCuaHang.addItem(label);
+                }
+            }
+            if (cboCuaHang.getItemCount() == 0 && AppSession.getStoreId() > 0) {
+                String label = AppSession.getStoreId() + " - Cửa hàng hiện tại";
+                storeIds.put(label, AppSession.getStoreId());
+                cboCuaHang.addItem(label);
+            }
+        } catch (SQLException ex) {
+            lblLuuYMK.setText("<html>Không tải được danh sách cửa hàng: "
+                    + escapeHtml(ex.getMessage()) + "</html>");
+        }
+    }
+
+    private void wireActions() {
+        btnLuu.addActionListener(e -> saveEmployee());
+    }
+
+    private void saveEmployee() {
+        String code = txtMaNV.getText();
+        String fullName = txtHoTen.getText();
+        String username = txtTenDangNhap.getText();
+        String email = txtEmail.getText();
+        String phone = txtSĐT.getText();
+        String role = roleCode((String) cboVaiTro.getSelectedItem());
+        String status = statusCode((String) cboTrangThai.getSelectedItem());
+        Long storeId = storeIds.get((String) cboCuaHang.getSelectedItem());
+        char[] password = txtMatKhau.getPassword();
+        char[] confirm = txtXacNhanMK.getPassword();
+
+        try {
+            if (storeId == null) {
+                throw new IllegalArgumentException("Vui lòng chọn cửa hàng.");
+            }
+            if (employeeToEdit == null) {
+                if (!Arrays.equals(password, confirm)) {
+                    throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
+                }
+                employeeService.create(code, fullName, username, email, phone,
+                        role, storeId, password);
+            } else {
+                if (password.length > 0 && !Arrays.equals(password, confirm)) {
+                    throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
+                }
+                employeeService.update(number(employeeToEdit.get("employee_id")),
+                        code, fullName, username, email, phone, role, storeId,
+                        status, password);
+            }
+
+            if (onSaved != null) onSaved.run();
+            dispose();
+        } catch (SQLException | IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Không thể lưu tài khoản nhân viên", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            Arrays.fill(password, (char) 0);
+            Arrays.fill(confirm, (char) 0);
+        }
+    }
+
+    private static String roleCode(String label) {
+        if (label == null) return "SALES";
+        return switch (label) {
+            case "Quản trị viên" -> "ADMIN";
+            case "Kho" -> "WAREHOUSE";
+            case "Hậu mãi" -> "AFTERSALES";
+            default -> "SALES";
+        };
+    }
+
+    private static String roleLabel(String role) {
+        return switch (role == null ? "" : role.toUpperCase(java.util.Locale.ROOT)) {
+            case "ADMIN" -> "Quản trị viên";
+            case "WAREHOUSE" -> "Kho";
+            case "AFTERSALES" -> "Hậu mãi";
+            default -> "Bán hàng";
+        };
+    }
+
+    private static String statusCode(String label) {
+        return "Đang khóa".equals(label) ? "LOCKED" : "ACTIVE";
+    }
+
+    private static String statusLabel(String status) {
+        return "LOCKED".equalsIgnoreCase(status) ? "Đang khóa" : "Đang hoạt động";
+    }
+
+    private static String value(Map<String, Object> row, String key) {
+        Object value = row.get(key);
+        return value == null ? "" : value.toString();
+    }
+
+    private static long number(Object value) {
+        return value instanceof Number number ? number.longValue() : -1L;
+    }
+
+    private static String escapeHtml(String value) {
+        if (value == null) return "Lỗi cơ sở dữ liệu.";
+        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents

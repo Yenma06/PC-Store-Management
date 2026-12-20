@@ -61,7 +61,18 @@ public final class NavIcon implements Icon {
                 case "promotion" -> drawPercent(g);
                 case "warrantyReturns" -> drawShield(g);
                 case "reports" -> drawChart(g);
-                case "employees" -> drawEmployee(g);
+                case "employees", "account" -> drawEmployee(g);
+                case "brand" -> drawBrand(g);
+                case "logout" -> drawLogout(g);
+                case "refresh" -> drawRefresh(g);
+                case "add" -> drawAdd(g);
+                case "eye" -> drawEye(g);
+                case "edit" -> drawEdit(g);
+                case "lock" -> drawLock(g);
+                case "unlock" -> drawUnlock(g);
+                case "save" -> drawSave(g);
+                case "close" -> drawClose(g);
+                case "money" -> drawMoney(g);
                 default -> drawDefault(g);
             }
         } finally {
@@ -177,6 +188,77 @@ public final class NavIcon implements Icon {
     private static void drawEmployee(Graphics2D g) {
         g.draw(new Ellipse2D.Float(6.2f, 2.0f, 6.2f, 6.2f));
         g.draw(new Arc2D.Float(3.0f, 8.3f, 12.8f, 9.8f, 0, 180, Arc2D.OPEN));
+    }
+
+
+    private static void drawBrand(Graphics2D g) {
+        g.drawRoundRect(2, 2, 15, 15, 3, 3);
+        g.drawLine(9.5f, 3, 9.5f, 16);
+        g.drawLine(3, 9.5f, 16, 9.5f);
+    }
+
+    private static void drawLogout(Graphics2D g) {
+        g.drawRoundRect(2.5f, 2.5f, 8.5f, 14, 1.5f, 1.5f);
+        g.drawLine(8, 9.5f, 17, 9.5f);
+        g.drawLine(13.5f, 6, 17, 9.5f);
+        g.drawLine(13.5f, 13, 17, 9.5f);
+    }
+
+    private static void drawRefresh(Graphics2D g) {
+        g.draw(new Arc2D.Float(3, 3, 13, 13, 40, 285, Arc2D.OPEN));
+        g.drawLine(13.5f, 2.5f, 17, 3.5f);
+        g.drawLine(17, 3.5f, 16, 7);
+    }
+
+    private static void drawAdd(Graphics2D g) {
+        g.draw(new Ellipse2D.Float(2.5f, 2.5f, 14, 14));
+        g.draw(new Line2D.Float(9.5f, 5.5f, 9.5f, 13.5f));
+        g.draw(new Line2D.Float(5.5f, 9.5f, 13.5f, 9.5f));
+    }
+
+    private static void drawEye(Graphics2D g) {
+        g.draw(new Arc2D.Float(1.5f, 4, 16, 11, 0, 180, Arc2D.OPEN));
+        g.draw(new Arc2D.Float(1.5f, 4, 16, 11, 180, 180, Arc2D.OPEN));
+        g.draw(new Ellipse2D.Float(7, 7, 5, 5));
+    }
+
+    private static void drawEdit(Graphics2D g) {
+        g.draw(new Line2D.Float(4, 15, 14.5f, 4.5f));
+        g.draw(new Line2D.Float(12.8f, 3, 16, 6.2f));
+        g.draw(new Line2D.Float(3, 16, 7, 15));
+        g.draw(new Line2D.Float(3, 16, 4, 12));
+    }
+
+    private static void drawLock(Graphics2D g) {
+        g.drawRoundRect(3, 8, 13, 9, 2, 2);
+        g.draw(new Arc2D.Float(5, 2, 9, 12, 0, 180, Arc2D.OPEN));
+        g.draw(new Line2D.Float(9.5f, 11, 9.5f, 14));
+    }
+
+    private static void drawUnlock(Graphics2D g) {
+        g.drawRoundRect(3, 8, 13, 9, 2, 2);
+        g.draw(new Arc2D.Float(5, 2, 9, 12, 30, 150, Arc2D.OPEN));
+        g.draw(new Line2D.Float(9.5f, 11, 9.5f, 14));
+    }
+
+    private static void drawSave(Graphics2D g) {
+        g.drawRoundRect(2.5f, 2.5f, 15, 15, 1.5f, 1.5f);
+        g.drawRect(6, 3.5f, 8, 5);
+        g.drawRect(5.5f, 11, 8, 6);
+        g.drawLine(8, 13, 11, 13);
+    }
+
+    private static void drawClose(Graphics2D g) {
+        g.draw(new Ellipse2D.Float(2.5f, 2.5f, 14, 14));
+        g.draw(new Line2D.Float(6.5f, 6.5f, 12.5f, 12.5f));
+        g.draw(new Line2D.Float(12.5f, 6.5f, 6.5f, 12.5f));
+    }
+
+    private static void drawMoney(Graphics2D g) {
+        g.drawRoundRect(2, 4, 15, 11, 2, 2);
+        g.draw(new Ellipse2D.Float(7, 6, 5, 7));
+        g.drawLine(4, 7, 5, 7);
+        g.drawLine(14, 12, 15, 12);
     }
 
     private static void drawDefault(Graphics2D g) {

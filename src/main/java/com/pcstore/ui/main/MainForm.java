@@ -65,6 +65,19 @@ public class MainForm extends JFrame {
 
     private void configureShell() {
         setTitle("PC STORE MANAGEMENT");
+        sidebarPanel.setBackground(UITheme.NAVY);
+        menuPanel.setBackground(UITheme.NAVY);
+        lblBrand.setForeground(Color.WHITE);
+        lblBrand.setIcon(new NavIcon("brand"));
+        lblBrand.setIconTextGap(10);
+        lblSubtitle.setForeground(new Color(190, 207, 235));
+        lblSectionOverview.setForeground(new Color(170, 190, 220));
+        lblSectionBusiness.setForeground(new Color(170, 190, 220));
+        lblSectionProducts.setForeground(new Color(170, 190, 220));
+        lblSectionWarehouse.setForeground(new Color(170, 190, 220));
+        lblSectionServices.setForeground(new Color(170, 190, 220));
+        lblSidebarFooter.setForeground(new Color(170, 190, 220));
+        lblPageTitle.setForeground(UITheme.TEXT);
         sidebarPanel.setBorder(BorderFactory.createEmptyBorder(18, 12, 14, 12));
         brandPanel.setBorder(BorderFactory.createEmptyBorder(4, 10, 2, 0));
         lblSubtitle.setBorder(BorderFactory.createEmptyBorder(0, 11, 22, 0));
@@ -82,11 +95,15 @@ public class MainForm extends JFrame {
         lblAvatar.setHorizontalAlignment(SwingConstants.CENTER);
         lblAvatar.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
         btnAccount.setFont(UITheme.FONT_BOLD);
+        btnAccount.setIcon(new NavIcon("account"));
+        btnAccount.setIconTextGap(8);
         btnAccount.setForeground(UITheme.TEXT);
         btnAccount.setBackground(Color.WHITE);
         btnAccount.setFocusPainted(false);
         btnAccount.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         btnLogout.setFont(UITheme.FONT);
+        btnLogout.setIcon(new NavIcon("logout"));
+        btnLogout.setIconTextGap(7);
         btnLogout.setForeground(new Color(166, 55, 55));
         btnLogout.setBackground(Color.WHITE);
         btnLogout.setFocusPainted(false);
