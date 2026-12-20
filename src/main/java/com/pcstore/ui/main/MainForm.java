@@ -199,7 +199,7 @@ public class MainForm extends JFrame {
         card.add(page, BorderLayout.CENTER);
 
         if (page.getComponentCount() == 0) {
-            JLabel hint = new JLabel("  " + owner + " • Mở " + sourcePath
+            JLabel hint = new JLabel("  " + owner + " | Mở " + sourcePath
                     + " để thiết kế trang này trong NetBeans Design.");
             hint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
             hint.setForeground(UITheme.MUTED);
