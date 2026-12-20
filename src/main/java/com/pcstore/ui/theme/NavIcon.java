@@ -191,24 +191,26 @@ public final class NavIcon implements Icon {
     }
 
 
-    private static void drawBrand(Graphics2D g) {
-        g.drawRoundRect(2, 2, 15, 15, 3, 3);
-        g.drawLine(9.5f, 3, 9.5f, 16);
-        g.drawLine(3, 9.5f, 16, 9.5f);
-    }
+private static void drawBrand(Graphics2D g) {
+    g.drawRoundRect(2, 2, 15, 15, 3, 3);
+    g.draw(new Line2D.Float(9.5f, 3, 9.5f, 16));
+    g.draw(new Line2D.Float(3, 9.5f, 16, 9.5f));
+}
 
-    private static void drawLogout(Graphics2D g) {
-        g.drawRoundRect(2.5f, 2.5f, 8.5f, 14, 1.5f, 1.5f);
-        g.drawLine(8, 9.5f, 17, 9.5f);
-        g.drawLine(13.5f, 6, 17, 9.5f);
-        g.drawLine(13.5f, 13, 17, 9.5f);
-    }
+private static void drawLogout(Graphics2D g) {
+    g.draw(new RoundRectangle2D.Float(
+            2.5f, 2.5f, 8.5f, 14, 1.5f, 1.5f
+    ));
+    g.draw(new Line2D.Float(8, 9.5f, 17, 9.5f));
+    g.draw(new Line2D.Float(13.5f, 6, 17, 9.5f));
+    g.draw(new Line2D.Float(13.5f, 13, 17, 9.5f));
+}
 
-    private static void drawRefresh(Graphics2D g) {
-        g.draw(new Arc2D.Float(3, 3, 13, 13, 40, 285, Arc2D.OPEN));
-        g.drawLine(13.5f, 2.5f, 17, 3.5f);
-        g.drawLine(17, 3.5f, 16, 7);
-    }
+private static void drawRefresh(Graphics2D g) {
+    g.draw(new Arc2D.Float(3, 3, 13, 13, 40, 285, Arc2D.OPEN));
+    g.draw(new Line2D.Float(13.5f, 2.5f, 17, 3.5f));
+    g.draw(new Line2D.Float(17, 3.5f, 16, 7));
+}
 
     private static void drawAdd(Graphics2D g) {
         g.draw(new Ellipse2D.Float(2.5f, 2.5f, 14, 14));
@@ -242,11 +244,14 @@ public final class NavIcon implements Icon {
     }
 
     private static void drawSave(Graphics2D g) {
-        g.drawRoundRect(2.5f, 2.5f, 15, 15, 1.5f, 1.5f);
-        g.drawRect(6, 3.5f, 8, 5);
-        g.drawRect(5.5f, 11, 8, 6);
-        g.drawLine(8, 13, 11, 13);
-    }
+         g.draw(new RoundRectangle2D.Float(
+            2.5f, 2.5f, 15f, 15f, 1.5f, 1.5f
+            ));
+
+          g.draw(new Rectangle2D.Float(6f, 3.5f, 8f, 5f));
+          g.draw(new Rectangle2D.Float(5.5f, 11f, 8f, 6f));
+          g.draw(new Line2D.Float(8f, 13f, 11f, 13f));
+}
 
     private static void drawClose(Graphics2D g) {
         g.draw(new Ellipse2D.Float(2.5f, 2.5f, 14, 14));
