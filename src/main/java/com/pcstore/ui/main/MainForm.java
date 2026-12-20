@@ -126,6 +126,7 @@ public class MainForm extends JFrame {
         configureNavButton("warrantyReturns", btnWarrantyReturns);
         configureNavButton("reports", btnReports);
         configureNavButton("employees", btnEmployees);
+        btnEmployees.setVisible("ADMIN".equalsIgnoreCase(AppSession.getRole()));
 
         btnAccount.addActionListener(e -> showAccountMenu(btnAccount));
         btnLogout.addActionListener(e -> logout());
@@ -223,6 +224,13 @@ public class MainForm extends JFrame {
      */
     public void showPage(String key) {
         if (key == null || !pageTitles.containsKey(key)) {
+            return;
+        }
+        if ("employees".equals(key)
+                && !"ADMIN".equalsIgnoreCase(AppSession.getRole())) {
+            JOptionPane.showMessageDialog(this,
+                    "Chỉ quản trị viên mới được truy cập chức năng quản lý nhân viên.",
+                    "Không đủ quyền", JOptionPane.WARNING_MESSAGE);
             return;
         }
 

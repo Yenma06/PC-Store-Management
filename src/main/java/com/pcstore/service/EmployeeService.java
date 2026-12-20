@@ -30,6 +30,7 @@ public final class EmployeeService {
     public void create(
             String employeeCode, String fullName, String username, String email,
             String phone, String role, long storeId, char[] password) throws SQLException {
+        requireAdmin();
         String code = normalizeCode(employeeCode);
         String name = required(fullName, "Họ và tên");
         String login = normalizeUsername(username);
@@ -55,6 +56,7 @@ public final class EmployeeService {
             long employeeId, String employeeCode, String fullName, String username,
             String email, String phone, String role, long storeId, String status,
             char[] newPassword) throws SQLException {
+        requireAdmin();
         if (employeeId <= 0) {
             throw new IllegalArgumentException("Không xác định được nhân viên cần cập nhật.");
         }
@@ -97,6 +99,13 @@ public final class EmployeeService {
             throw new IllegalArgumentException("Bạn không thể tự khóa tài khoản đang đăng nhập.");
         }
         employeeDAO.updateStatus(employeeId, status);
+    }
+
+    private static void requireAdmin() {
+        if (!AppSession.isAuthenticated()
+                || !"ADMIN".equalsIgnoreCase(AppSession.getRole())) {
+            throw new SecurityException("Chỉ quản trị viên mới được quản lý tài khoản nhân viên.");
+        }
     }
 
     private static void validateCommon(
