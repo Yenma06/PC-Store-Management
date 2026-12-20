@@ -135,9 +135,21 @@
                     <Component class="javax.swing.JTextField" name="txtSearch">
                       <Properties><Property name="toolTipText" type="java.lang.String" value="Tìm mã NV, tên, username, số điện thoại hoặc email"/></Properties>
                     </Component>
-                    <Component class="javax.swing.JComboBox" name="cboRole"/>
-                    <Component class="javax.swing.JComboBox" name="cboStore"/>
-                    <Component class="javax.swing.JComboBox" name="cboStatus"/>
+                    <Component class="javax.swing.JComboBox" name="cboRole">
+                  <AuxValues>
+                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+                  </AuxValues>
+                </Component>
+                    <Component class="javax.swing.JComboBox" name="cboStore">
+                  <AuxValues>
+                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+                  </AuxValues>
+                </Component>
+                    <Component class="javax.swing.JComboBox" name="cboStatus">
+                  <AuxValues>
+                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+                  </AuxValues>
+                </Component>
                   </SubComponents>
                 </Container>
                 <Container class="javax.swing.JPanel" name="pnlRowActions">
