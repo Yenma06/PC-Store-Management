@@ -62,6 +62,34 @@ public final class DashboardDAO {
                 storeId);
     }
 
+    /**
+     * Revenue by calendar day for an inclusive date range.
+     * Uses an exclusive upper bound so all times on endDate are included.
+     */
+    public List<Map<String, Object>> findRevenueByDateRange(
+            long storeId, java.time.LocalDate startDate, java.time.LocalDate endDate)
+            throws SQLException {
+        if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Khoảng ngày doanh thu không hợp lệ.");
+        }
+        return JdbcExecutor.query(
+                """
+                SELECT CONVERT(date, o.order_date) AS revenue_date,
+                       SUM(o.total_amount) AS revenue_amount
+                FROM dbo.sales_orders o
+                WHERE o.store_id = ?
+                  AND o.order_date >= ?
+                  AND o.order_date < DATEADD(day, 1, ?)
+                  AND o.payment_status = N'PAID'
+                  AND o.order_status <> N'CANCELLED'
+                GROUP BY CONVERT(date, o.order_date)
+                ORDER BY revenue_date
+                """,
+                storeId,
+                java.sql.Date.valueOf(startDate),
+                java.sql.Date.valueOf(endDate));
+    }
+
     public List<Map<String, Object>> findRecentOrders(long storeId) throws SQLException {
         return JdbcExecutor.query(
                 """

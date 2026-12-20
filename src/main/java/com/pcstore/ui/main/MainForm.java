@@ -95,6 +95,7 @@ public class MainForm extends JFrame {
         lblAvatar.setHorizontalAlignment(SwingConstants.CENTER);
         lblAvatar.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
         btnAccount.setFont(UITheme.FONT_BOLD);
+        btnAccount.setText("Tài khoản");
         btnAccount.setIcon(new NavIcon("account"));
         btnAccount.setIconTextGap(8);
         btnAccount.setForeground(UITheme.TEXT);
@@ -421,7 +422,7 @@ public class MainForm extends JFrame {
         menuScroll.setViewportView(menuPanel);
         sidebarPanel.add(menuScroll, java.awt.BorderLayout.CENTER);
         lblSidebarFooter.setForeground(new java.awt.Color(153, 171, 194));
-        lblSidebarFooter.setText("Java Swing  •  SQL Server");
+        lblSidebarFooter.setText("Java Swing | SQL Server");
         sidebarPanel.add(lblSidebarFooter, java.awt.BorderLayout.SOUTH);
 
         mainAreaPanel.setBackground(new java.awt.Color(246, 248, 251));
@@ -452,7 +453,7 @@ public class MainForm extends JFrame {
         lblRole.setText("Quản trị viên");
         userInfoPanel.add(lblRole);
         headerActionsPanel.add(userInfoPanel);
-        btnAccount.setText("Tài khoản  ▾");
+        btnAccount.setText("Tài khoản");
         headerActionsPanel.add(btnAccount);
         btnLogout.setText("Đăng xuất");
         headerActionsPanel.add(btnLogout);
