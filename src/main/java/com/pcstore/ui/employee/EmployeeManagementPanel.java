@@ -14,6 +14,7 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Rectangle;
 import java.awt.Window;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -52,7 +53,7 @@ public class EmployeeManagementPanel extends JPanel {
     private final List<Map<String, Object>> employees = new ArrayList<>();
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new Object[]{"ID", "Mã NV", "Họ tên", "Tên đăng nhập", "Vai trò",
-                "Cửa hàng", "Số điện thoại", "Email", "Trạng thái"}, 0) {
+                "Cửa hàng", "Số điện thoại", "Email", "Trạng thái", "Thao tác"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -100,11 +101,14 @@ public class EmployeeManagementPanel extends JPanel {
         txtSearch.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UITheme.BORDER),
                 BorderFactory.createEmptyBorder(8, 10, 8, 10)));
-        txtSearch.setPreferredSize(new Dimension(245, 36));
+        txtSearch.setPreferredSize(new Dimension(190, 36));
 
         styleCombo(cboRole);
         styleCombo(cboStore);
         styleCombo(cboStatus);
+        cboRole.setPreferredSize(new Dimension(112, 36));
+        cboStore.setPreferredSize(new Dimension(132, 36));
+        cboStatus.setPreferredSize(new Dimension(122, 36));
 
         tblEmployees.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         tblEmployees.setForeground(UITheme.TEXT);
@@ -125,6 +129,12 @@ public class EmployeeManagementPanel extends JPanel {
         tblEmployees.getColumnModel().getColumn(0).setPreferredWidth(0);
         tblEmployees.getColumnModel().getColumn(8)
                 .setCellRenderer(new StatusRenderer());
+        tblEmployees.getColumnModel().getColumn(9)
+                .setPreferredWidth(176);
+        tblEmployees.getColumnModel().getColumn(9)
+                .setMinWidth(166);
+        tblEmployees.getColumnModel().getColumn(9)
+                .setCellRenderer(new ActionRenderer());
 
         lblDataStatus.setForeground(UITheme.MUTED);
         lblDataStatus.setFont(new Font("Segoe UI", Font.PLAIN, 10));
@@ -190,7 +200,24 @@ public class EmployeeManagementPanel extends JPanel {
         tblEmployees.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                if (e.getClickCount() == 2 && tblEmployees.getSelectedRow() >= 0) {
+                int row = tblEmployees.rowAtPoint(e.getPoint());
+                int column = tblEmployees.columnAtPoint(e.getPoint());
+                if (row < 0 || column < 0) return;
+
+                int modelColumn = tblEmployees.convertColumnIndexToModel(column);
+                if (modelColumn == 9) {
+                    tblEmployees.setRowSelectionInterval(row, row);
+                    Rectangle cell = tblEmployees.getCellRect(row, column, true);
+                    int localX = e.getX() - cell.x;
+                    if (localX < 52) {
+                        viewSelectedEmployee();
+                    } else if (localX < 108) {
+                        openEmployeeForm(selectedEmployee());
+                    } else {
+                        toggleSelectedStatus();
+                    }
+                } else if (e.getClickCount() == 2) {
+                    tblEmployees.setRowSelectionInterval(row, row);
                     viewSelectedEmployee();
                 }
             }
@@ -297,7 +324,8 @@ public class EmployeeManagementPanel extends JPanel {
                 storeName,
                 text(employee.get("phone")),
                 text(employee.get("email")),
-                statusLabel(employeeStatus)
+                statusLabel(employeeStatus),
+                actionLabel(employeeStatus)
             });
         }
         updateActionButtons();
@@ -426,6 +454,11 @@ public class EmployeeManagementPanel extends JPanel {
             case "AFTERSALES" -> "Hậu mãi";
             default -> "Chưa phân quyền";
         };
+    }
+
+    private static String actionLabel(String status) {
+        return "LOCKED".equalsIgnoreCase(status)
+                ? "Xem     Sửa     Mở khóa" : "Xem     Sửa     Khóa";
     }
 
     private static String statusCode(String label) {
@@ -588,6 +621,24 @@ public class EmployeeManagementPanel extends JPanel {
             List<Map<String, Object>> employees,
             Map<String, Object> summary,
             List<Map<String, Object>> stores) { }
+
+    private static final class ActionRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(
+                JTable table, Object value, boolean selected,
+                boolean focused, int row, int column) {
+            JLabel label = (JLabel) super.getTableCellRendererComponent(
+                    table, value, selected, focused, row, column);
+            label.setHorizontalAlignment(SwingConstants.CENTER);
+            label.setFont(new Font("Segoe UI", Font.BOLD, 10));
+            label.setForeground(selected ? table.getSelectionForeground()
+                    : new Color(37, 99, 235));
+            label.setBackground(selected ? table.getSelectionBackground() : Color.WHITE);
+            label.setBorder(BorderFactory.createEmptyBorder(2, 3, 2, 3));
+            label.setOpaque(true);
+            return label;
+        }
+    }
 
     private static final class StatusRenderer extends DefaultTableCellRenderer {
         @Override
