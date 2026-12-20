@@ -267,7 +267,7 @@ public class DashboardPanel extends JPanel {
         styleSecondaryButton(btnApplyRevenueRange);
         btnApplyRevenueRange.addActionListener(e -> applyRevenueDateRange());
 
-        lblRevenueLegend.setText("Đã thanh toán");
+        lblRevenueLegend.setText("Doanh thu đã thanh toán");
         lblRevenueLegend.setIcon(new NavIcon("money"));
         lblRevenueLegend.setIconTextGap(5);
         lblRevenueLegend.setForeground(UITheme.MUTED);
@@ -299,7 +299,7 @@ public class DashboardPanel extends JPanel {
     private static JSpinner createDatePicker(LocalDate initialDate) {
         Date initial = Date.from(initialDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
         JSpinner spinner = new JSpinner(new SpinnerDateModel(
-                initial, null, null, Calendar.DAY_OF_MONTH));
+                initial, null, new Date(), Calendar.DAY_OF_MONTH));
         spinner.setEditor(new JSpinner.DateEditor(spinner, "dd/MM/yyyy"));
         spinner.setPreferredSize(new Dimension(100, 30));
         return spinner;
@@ -334,6 +334,12 @@ public class DashboardPanel extends JPanel {
                 JOptionPane.showMessageDialog(this,
                         "Ngày bắt đầu không được sau ngày kết thúc.",
                         "Khoảng thời gian không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (to.isAfter(LocalDate.now())) {
+                JOptionPane.showMessageDialog(this,
+                        "Không thể xem doanh thu của ngày trong tương lai.",
+                        "Ngày kết thúc không hợp lệ", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             long days = ChronoUnit.DAYS.between(from, to) + 1;
