@@ -1,0 +1,17 @@
+Fonts for the M2 product view
+
+The following static font instances are bundled under the SIL Open Font License 1.1.
+Each family has its copyright and license in the accompanying *-OFL.txt file.
+Body and Label derive from Instrument Sans Regular and SemiBold.
+Title derives from Red Hat Text SemiBold. These three instances include Vietnamese
+glyphs and a dong sign from Arimo Regular or Bold where the originals lack them.
+Mono derives from Source Code Pro Medium. These derivatives have new family names.
+
+https://github.com/google/fonts/tree/main/ofl/instrumentsans
+https://github.com/google/fonts/tree/main/ofl/redhattext
+https://github.com/google/fonts/tree/main/ofl/arimo
+https://github.com/google/fonts/tree/main/ofl/sourcecodepro
+
+Icons is a renamed subset of Material Symbols Outlined (weight 600, default optical size).
+Copyright Google LLC. Apache License 2.0, see material-LICENSE.txt.
+https://github.com/google/material-design-icons/tree/master/variablefont
