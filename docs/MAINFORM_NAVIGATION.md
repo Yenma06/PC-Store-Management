@@ -1,22 +1,32 @@
-# Navigation – hai shell
+# Employee MainForm navigation
 
-## Staff MainForm
+`MainForm` là JFrame duy nhất sau đăng nhập. Sidebar trái và header trên dùng chung; các màn hình nghiệp vụ được nạp vào `workspacePanel` bằng CardLayout.
 
-Giữ sidebar trái/header/CardLayout hiện tại. Routes: dashboard, employees, products, catalog, pcbuilder, customers, sales, orders, inventory, stockHistory, supplierImport, promotion, warrantyReturns, reports. Chỉ M1 sửa MainForm.
-
-## CustomerMainForm
-
-JFrame source-managed, không có sidebar quản trị. Header có PC STORE, tìm kiếm, tài khoản và giỏ hàng; thanh ngang cho Trang chủ, Sản phẩm, Xây dựng PC, Khuyến mãi, Bảo hành, Đơn hàng.
-
-| Key | Panel | Owner |
+| Key | Trang | Owner |
 |---|---|---|
-| home | StoreHomePanel | M1 |
-| catalog | StoreCatalogPanel | M2 |
-| pcbuilder | CustomerPCBuilderPanel | M2 |
-| promotions | CustomerPromotionPanel | M5 |
-| cart | CustomerCartPanel | M3 |
-| orders | CustomerOrderHistoryPanel | M3 |
-| warranty | CustomerWarrantyPanel | M5 |
-| profile | CustomerProfilePanel | M1 |
+| dashboard | Tổng quan | M1 |
+| employees | Quản lý nhân viên | M1 |
+| products | Quản lý sản phẩm | M2 |
+| catalog | Danh mục và thương hiệu | M2 |
+| pcbuilder | Xây dựng cấu hình PC | M2 |
+| sales | Bán hàng POS | M3 |
+| orders | Quản lý đơn hàng | M3 |
+| inventory | Quản lý kho | M4 |
+| stockHistory | Lịch sử nhập/xuất | M4 |
+| supplierImport | Nhà cung cấp và nhập hàng | M4 |
+| promotion | Khuyến mãi và voucher | M5 |
+| warrantyReturns | Bảo hành và đổi trả | M5 |
+| reports | Báo cáo và thống kê | M5 |
 
-M1 đăng ký các JPanel và cung cấp `showPage(String key)`. Nội dung từng JPanel/Dialog thuộc owner trong bảng. Logout clear AppSession và quay về LoginForm.
+Không còn CustomerMainForm, storefront hoặc route quản lý khách hàng độc lập. Không thêm key route mới nếu chưa cập nhật MainForm, bản đồ Form và owner liên quan.
+
+
+## Dashboard và thao tác nhanh
+
+DashboardPanel dùng callback điều hướng từ MainForm.showPage(String key). Các thao tác nhanh dùng route đã đăng ký:
+- Tạo đơn hàng → sales
+- Thêm sản phẩm → products
+- Nhập kho → supplierImport
+- Xem tất cả đơn hàng → orders
+
+Khi mở lại route dashboard, MainForm gọi DashboardPanel.refreshData() để cập nhật số liệu cho store_id trong AppSession.

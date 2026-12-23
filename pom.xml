@@ -20,10 +20,38 @@
             <artifactId>mssql-jdbc</artifactId>
             <version>13.6.2.jre11</version>
         </dependency>
+        <!-- Windows Integrated Authentication native libraries. The app loads
+             only the DLL matching the architecture of the active JVM. -->
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc_auth</artifactId>
+            <version>13.6.2.x64</version>
+            <type>dll</type>
+            <scope>runtime</scope>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-sqlserver-auth-native-libraries</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <includeArtifactIds>mssql-jdbc_auth</includeArtifactIds>
+                            <includeTypes>dll</includeTypes>
+                            <outputDirectory>${project.build.directory}/native</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

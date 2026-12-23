@@ -1,50 +1,38 @@
-# Feature-to-SQL mapping – base schema + storefront migration
+# Feature-to-SQL mapping – employee application
 
-## Schema
+## Schema nền
 
-Schema gốc `Database/pc_store_management_sqlserver.sql` tạo 17 bảng: stores, employees, customers, categories, brands, products, inventory, suppliers, purchase_receipts, purchase_receipt_items, promotions, sales_orders, sales_order_items, pc_builds, pc_build_items, warranty_cards, return_requests.
+`Database/pc_store_management_sqlserver.sql` tạo 17 bảng: stores, employees, customers, categories, brands, products, inventory, suppliers, purchase_receipts, purchase_receipt_items, promotions, sales_orders, sales_order_items, pc_builds, pc_build_items, warranty_cards và return_requests.
 
-Migration `Database/02_customer_storefront_migration.sql` thêm:
-- `customer_accounts`;
-- `sales_orders.order_channel`, `recipient_name`, `recipient_phone`, `shipping_address`, `customer_note`;
-- cho phép `sales_orders.employee_id` NULL cho đơn CUSTOMER;
-- cho phép `pc_builds.employee_id` NULL khi cấu hình của khách có customer_id.
+Không có migration storefront trong nhánh hiện tại. Không có customer_accounts, order_channel hoặc các cột giao hàng trực tuyến.
 
-Sau migration có 18 bảng. Thứ tự chạy và kiểm tra nằm trong README và SQL_DATABASE_AUDIT.md.
-
-## Mapping
-
-| Hạng mục | Bảng | Owner | Lưu ý |
+| Chức năng | Bảng | Owner | Quy tắc |
 |---|---|---|---|
-| Đăng nhập nhân viên | employees | M1 | Seed password_hash NULL, M1 cần quy trình khởi tạo hash |
-| Đăng ký/đăng nhập khách | customers, customer_accounts | M1 | Tạo hồ sơ + credential trong transaction |
-| Hồ sơ khách đang đăng nhập | customers/customer_accounts | M1 | Không lộ hash; CustomerProfilePanel thuộc M1 |
-| Quản lý danh sách khách nội bộ | customers | M3 | CustomerDAO chỉ phục vụ nhân viên |
-| Store/catalog/detail | products, categories, brands | M2 | ProductService cung cấp read API |
-| Tồn theo cửa hàng | inventory | M4 | Dùng InventoryService.availableQuantity(storeId, productId) |
-| Trang chủ khách | products/categories; tổng tồn dùng tham khảo | M1 đọc ProductService M2 | featuredProducts giới hạn 12; không dùng tổng tồn để hứa còn hàng tại chi nhánh |
-| PC build khách | pc_builds, pc_build_items | M2 | customer_id; employee_id NULL; lọc theo session |
-| Cart | In-memory | M3 | Không lưu SQL ở phiên bản này |
-| Đặt đơn online | sales_orders, sales_order_items, inventory, promotions | M3 + M4 + M5 | Customer channel, employee_id NULL, recipient fields required |
-| POS | sales_orders, sales_order_items, inventory | M3 + M4 | Store channel, employee_id required |
-| Lịch sử đơn khách | sales_orders/items | M3 | Bắt buộc filter current customer_id |
-| Voucher | promotions | M5 (service), M3 caller | Không map tới SKU/category |
-| Warranty | warranty_cards + order items | M5 | Lọc theo khách |
-| Return | return_requests | M5 | Cấp đơn, không item level |
-| Nhập hàng/nhà cung cấp | suppliers, purchase_receipts, purchase_receipt_items, inventory | M4 | M4 ghi tồn kho khi xác nhận phiếu |
-| Báo cáo doanh thu | sales_orders | M5 | Theo thời gian, loại đơn hủy |
-| F43/stock report | inventory + sales_order_items | M4 | M4 owner |
+| Đăng nhập nhân viên | employees | M1 | status ACTIVE; xác minh password_hash |
+| Quản lý nhân viên | employees, stores | M1 | store_id và role hợp lệ |
+| Sản phẩm | products | M2 | sale_price/cost_price và status |
+| Danh mục/thương hiệu | categories, brands | M2 | Unique name |
+| Build PC nội bộ | pc_builds, pc_build_items | M2 | employee_id NOT NULL |
+| POS | sales_orders, sales_order_items | M3 | employee_id và store_id bắt buộc |
+| Người mua trên hóa đơn | customers, sales_orders | M3 | customer_id nullable; dữ liệu tham chiếu |
+| Voucher | promotions | M5 service, M3 caller | M3 gọi validateForCheckout |
+| Tồn theo cửa hàng | inventory | M4 | M2/M3 chỉ gọi InventoryService |
+| Nhập hàng | suppliers, purchase_receipts, purchase_receipt_items, inventory | M4 | Xác nhận phiếu cộng tồn một lần |
+| Bảo hành | warranty_cards, sales_order_items, sales_orders, products, customers | M5 | Liên kết tới order item; customers chỉ để hiển thị liên hệ |
+| Đổi trả | return_requests, sales_orders, customers | M5 | Lưu yêu cầu cấp đơn, không có return_items |
+| Báo cáo doanh thu | sales_orders, sales_order_items | M5 | Theo thời gian/store; xử lý đơn hủy |
+| Báo cáo tồn | inventory, products | M4 | M4 owner |
 
-## Giới hạn schema
+## Checkout POS
 
-Không có cổng ngân hàng, thanh toán COD thực, theo dõi shipper, hóa đơn VAT/e-invoice, wishlist, product reviews, chat, service_tickets hoặc return_items. Không có bảng invoice riêng. Không có quan hệ promotion-product/category. Do đó không thiết kế các chức năng này như đã được lưu trong DB.
+1. Lấy employee_id và store_id từ AppSession; không nhận chúng làm giá trị tin cậy từ UI.
+2. customer_id có thể null; nếu có, phải là bản ghi hợp lệ trong customers.
+3. Đọc lại giá sản phẩm qua ProductService trước khi ghi.
+4. Kiểm tra voucher qua PromotionService.
+5. Khóa/kiểm tra/trừ tồn qua InventoryService bằng cùng JDBC Connection.
+6. Insert sales_orders và sales_order_items trong một transaction; rollback nếu bất kỳ bước nào thất bại.
+7. Schema nền yêu cầu employee_id NOT NULL. Không insert order_channel hoặc các trường recipient/shipping.
 
-## Checkout contract
+## Giới hạn
 
-1. Lấy customer_id/employee_id từ AppSession tương ứng.
-2. Chọn store_id hợp lệ; không dùng -1.
-3. Đọc lại giá và trạng thái sản phẩm từ ProductService M2 trước khi ghi đơn.
-4. Kiểm tra voucher qua PromotionService M5.
-5. Kiểm tra/khóa/trừ tồn qua InventoryService M4 bằng cùng JDBC Connection.
-6. Insert sales_orders + sales_order_items trong một transaction; rollback nếu bất kỳ bước nào thất bại.
-7. Không tin tổng tiền, employee_id hoặc customer_id do client gửi.
+Không có cổng ngân hàng, theo dõi shipper, hóa đơn VAT/e-invoice, return_items, service_tickets hoặc invoice table riêng. Không thiết kế các chức năng này như thể đã được persist.

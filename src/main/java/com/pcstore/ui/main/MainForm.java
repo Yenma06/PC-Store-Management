@@ -7,7 +7,6 @@ import com.pcstore.ui.employee.EmployeeManagementPanel;
 import com.pcstore.ui.product.ProductManagementPanel;
 import com.pcstore.ui.product.CatalogManagementPanel;
 import com.pcstore.ui.pcbuilder.PCBuilderPanel;
-import com.pcstore.ui.customer.CustomerManagementPanel;
 import com.pcstore.ui.sales.SalesPanel;
 import com.pcstore.ui.sales.OrderManagementPanel;
 import com.pcstore.ui.inventory.InventoryPanel;
@@ -25,6 +24,7 @@ import com.pcstore.ui.theme.NavIcon;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.ContainerAdapter;
@@ -39,231 +39,156 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 
 /**
- * Shared application shell. Keep this file owned by M1.
- * M2-M5 must create content inside their own JPanel Forms and must not create another JFrame.
+ * JFrame shell cho nhân viên.
+ * Bố cục tĩnh được quản lý bằng NetBeans GUI Builder; các trang nghiệp vụ
+ * được đăng ký và điều hướng bằng CardLayout.
  */
 public class MainForm extends JFrame {
-    private final CardLayout cardLayout = new CardLayout();
-    private final JPanel workspace = new JPanel(cardLayout);
+
     private final Map<String, JButton> navigationButtons = new LinkedHashMap<>();
     private final Map<String, String> pageTitles = new LinkedHashMap<>();
-    private JLabel pageTitleLabel;
-    private JLabel userNameLabel;
-    private JLabel roleLabel;
+    private DashboardPanel dashboardPanel;
 
     public MainForm() {
-        super("PC STORE MANAGEMENT");
-        buildWindow();
+        initComponents();
+        setMinimumSize(new Dimension(1180, 760));
+        setSize(1440, 900);
+        setLocationRelativeTo(null);
+
+        configureShell();
         registerPages();
         showPage("dashboard");
     }
 
-    private void buildWindow() {
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1180, 760));
-        setSize(1440, 900);
-        setLocationRelativeTo(null);
-        getContentPane().setLayout(new BorderLayout());
-        getContentPane().setBackground(UITheme.WORKSPACE);
-        getContentPane().add(buildSidebar(), BorderLayout.WEST);
-        getContentPane().add(buildMainArea(), BorderLayout.CENTER);
-    }
-
-    private JPanel buildSidebar() {
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setPreferredSize(new Dimension(238, 0));
-        sidebar.setBackground(UITheme.NAVY);
-        sidebar.setBorder(BorderFactory.createEmptyBorder(18, 12, 14, 12));
-
-        JPanel top = new JPanel();
-        top.setOpaque(false);
-        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
-        JLabel brand = new JLabel("PC STORE");
-        brand.setForeground(Color.WHITE);
-        brand.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        brand.setBorder(BorderFactory.createEmptyBorder(4, 10, 2, 0));
-        JLabel subtitle = new JLabel("MANAGEMENT SYSTEM");
-        subtitle.setForeground(new Color(174, 192, 214));
-        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 9));
-        subtitle.setBorder(BorderFactory.createEmptyBorder(0, 11, 22, 0));
-        top.add(brand);
-        top.add(subtitle);
-
-        JPanel menu = new JPanel();
-        menu.setOpaque(false);
-        menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
-        addMenuSection(menu, "TỔNG QUAN", new String[][]{
-            {"dashboard", "Tổng quan"}
-        });
-        addMenuSection(menu, "Kinh doanh", new String[][]{
-            {"sales", "Bán hàng"},
-            {"orders", "Đơn hàng"},
-            {"customers", "Khách hàng"}
-        });
-        addMenuSection(menu, "Sản phẩm", new String[][]{
-            {"products", "Sản phẩm"},
-            {"catalog", "Danh mục & thương hiệu"},
-            {"pcbuilder", "Xây dựng PC"}
-        });
-        addMenuSection(menu, "Kho & nhà cung cấp", new String[][]{
-            {"inventory", "Kho hàng"},
-            {"stockHistory", "Lịch sử nhập/xuất"},
-            {"supplierImport", "Nhà cung cấp & nhập hàng"}
-        });
-        addMenuSection(menu, "Dịch vụ", new String[][]{
-            {"promotion", "Khuyến mãi & voucher"},
-            {"warrantyReturns", "Bảo hành & đổi trả"},
-            {"reports", "Báo cáo"},
-            {"employees", "Nhân viên"}
-        });
-
-        JScrollPane menuScroll = new JScrollPane(menu);
+    private void configureShell() {
+        setTitle("PC STORE MANAGEMENT");
+        sidebarPanel.setBorder(BorderFactory.createEmptyBorder(18, 12, 14, 12));
+        brandPanel.setBorder(BorderFactory.createEmptyBorder(4, 10, 2, 0));
+        lblSubtitle.setBorder(BorderFactory.createEmptyBorder(0, 11, 22, 0));
+        lblSidebarFooter.setBorder(BorderFactory.createEmptyBorder(14, 10, 0, 0));
         menuScroll.setBorder(null);
         menuScroll.setOpaque(false);
         menuScroll.getViewport().setOpaque(false);
-        menuScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        menuScroll.setHorizontalScrollBarPolicy(
+                javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         menuScroll.getVerticalScrollBar().setUnitIncrement(16);
 
-        JLabel footer = new JLabel("Java Swing  •  SQL Server");
-        footer.setForeground(new Color(153, 171, 194));
-        footer.setFont(new Font("Segoe UI", Font.PLAIN, 10));
-        footer.setBorder(BorderFactory.createEmptyBorder(14, 10, 0, 0));
-
-        sidebar.add(top, BorderLayout.NORTH);
-        sidebar.add(menuScroll, BorderLayout.CENTER);
-        sidebar.add(footer, BorderLayout.SOUTH);
-        return sidebar;
-    }
-
-    private void addMenuSection(JPanel menu, String title, String[][] items) {
-        JLabel section = new JLabel(title.toUpperCase());
-        section.setForeground(new Color(143, 164, 190));
-        section.setFont(new Font("Segoe UI", Font.BOLD, 9));
-        section.setBorder(BorderFactory.createEmptyBorder(10, 10, 6, 0));
-        section.setAlignmentX(LEFT_ALIGNMENT);
-        menu.add(section);
-        for (String[] item : items) {
-            JButton button = new JButton(item[1]);
-            button.setIcon(new NavIcon(item[0]));
-            button.setIconTextGap(12);
-            button.setName("nav_" + item[0]);
-            button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-            button.setAlignmentX(LEFT_ALIGNMENT);
-            UITheme.styleNavButton(button, false);
-            button.addActionListener(e -> showPage(item[0]));
-            navigationButtons.put(item[0], button);
-            menu.add(button);
-            menu.add(Box.createVerticalStrut(3));
-        }
-    }
-
-    private JPanel buildMainArea() {
-        JPanel main = new JPanel(new BorderLayout());
-        main.setBackground(UITheme.WORKSPACE);
-        main.add(buildHeader(), BorderLayout.NORTH);
-        workspace.setBackground(UITheme.WORKSPACE);
-        main.add(workspace, BorderLayout.CENTER);
-        return main;
-    }
-
-    private JPanel buildHeader() {
-        JPanel header = new JPanel(new BorderLayout(16, 0));
-        header.setBackground(Color.WHITE);
-        header.setBorder(BorderFactory.createCompoundBorder(
+        headerPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER),
                 BorderFactory.createEmptyBorder(12, 24, 12, 22)));
-        pageTitleLabel = new JLabel("Tổng quan");
-        pageTitleLabel.setForeground(UITheme.TEXT);
-        pageTitleLabel.setFont(new Font("Segoe UI", Font.BOLD, 19));
+        lblAvatar.setHorizontalAlignment(SwingConstants.CENTER);
+        lblAvatar.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
+        btnAccount.setFont(UITheme.FONT_BOLD);
+        btnAccount.setForeground(UITheme.TEXT);
+        btnAccount.setBackground(Color.WHITE);
+        btnAccount.setFocusPainted(false);
+        btnAccount.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        btnLogout.setFont(UITheme.FONT);
+        btnLogout.setForeground(new Color(166, 55, 55));
+        btnLogout.setBackground(Color.WHITE);
+        btnLogout.setFocusPainted(false);
+        btnLogout.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 0));
 
-        JPanel right = new JPanel();
-        right.setOpaque(false);
-        right.setLayout(new BoxLayout(right, BoxLayout.X_AXIS));
-        JButton accountButton = new JButton("Tài khoản  ▾");
-        accountButton.setFont(UITheme.FONT_BOLD);
-        accountButton.setForeground(UITheme.TEXT);
-        accountButton.setBackground(Color.WHITE);
-        accountButton.setFocusPainted(false);
-        accountButton.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        accountButton.addActionListener(e -> showAccountMenu(accountButton));
+        lblUserName.setText(AppSession.getFullName());
+        lblRole.setText(roleText(AppSession.getRole()));
+        lblAvatar.setText(initials(AppSession.getFullName()));
 
-        JPanel userText = new JPanel();
-        userText.setOpaque(false);
-        userText.setLayout(new BoxLayout(userText, BoxLayout.Y_AXIS));
-        userNameLabel = new JLabel(AppSession.getFullName());
-        userNameLabel.setFont(UITheme.FONT_BOLD);
-        userNameLabel.setForeground(UITheme.TEXT);
-        roleLabel = new JLabel(roleText(AppSession.getRole()));
-        roleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        roleLabel.setForeground(UITheme.MUTED);
-        userText.add(userNameLabel);
-        userText.add(roleLabel);
+        configureNavButton("dashboard", btnDashboard);
+        configureNavButton("sales", btnSales);
+        configureNavButton("orders", btnOrders);
+        configureNavButton("products", btnProducts);
+        configureNavButton("catalog", btnCatalog);
+        configureNavButton("pcbuilder", btnPcBuilder);
+        configureNavButton("inventory", btnInventory);
+        configureNavButton("stockHistory", btnStockHistory);
+        configureNavButton("supplierImport", btnSupplierImport);
+        configureNavButton("promotion", btnPromotion);
+        configureNavButton("warrantyReturns", btnWarrantyReturns);
+        configureNavButton("reports", btnReports);
+        configureNavButton("employees", btnEmployees);
 
-        JLabel avatar = new JLabel(initials(AppSession.getFullName()), SwingConstants.CENTER);
-        avatar.setOpaque(true);
-        avatar.setBackground(new Color(225, 237, 253));
-        avatar.setForeground(UITheme.BLUE);
-        avatar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        avatar.setPreferredSize(new Dimension(36, 36));
-        avatar.setMinimumSize(new Dimension(36, 36));
+        btnAccount.addActionListener(e -> showAccountMenu(btnAccount));
+        btnLogout.addActionListener(e -> logout());
+    }
 
-        JButton logout = new JButton("Đăng xuất");
-        logout.setFont(UITheme.FONT);
-        logout.setForeground(new Color(166, 55, 55));
-        logout.setBackground(Color.WHITE);
-        logout.setFocusPainted(false);
-        logout.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 0));
-        logout.addActionListener(e -> logout());
-
-        right.add(avatar);
-        right.add(Box.createHorizontalStrut(9));
-        right.add(userText);
-        right.add(Box.createHorizontalStrut(12));
-        right.add(accountButton);
-        right.add(Box.createHorizontalStrut(8));
-        right.add(logout);
-        header.add(pageTitleLabel, BorderLayout.WEST);
-        header.add(right, BorderLayout.EAST);
-        return header;
+    private void configureNavButton(String key, JButton button) {
+        button.setName("nav_" + key);
+        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        button.setIcon(new NavIcon(key));
+        button.setIconTextGap(12);
+        UITheme.styleNavButton(button, false);
+        button.addActionListener(e -> showPage(key));
+        navigationButtons.put(key, button);
     }
 
     private void registerPages() {
-        addPage("dashboard", "Tổng quan", new DashboardPanel(), "M1", "dashboard/DashboardPanel.java");
-        addPage("employees", "Quản lý nhân viên", new EmployeeManagementPanel(), "M1", "employee/EmployeeManagementPanel.java");
-        addPage("products", "Quản lý sản phẩm", new ProductManagementPanel(), "M2", "product/ProductManagementPanel.java");
-        addPage("catalog", "Danh mục và thương hiệu", new CatalogManagementPanel(), "M2", "product/CatalogManagementPanel.java");
-        addPage("pcbuilder", "Xây dựng cấu hình PC", new PCBuilderPanel(), "M2", "pcbuilder/PCBuilderPanel.java");
-        addPage("customers", "Quản lý khách hàng", new CustomerManagementPanel(), "M3", "customer/CustomerManagementPanel.java");
-        addPage("sales", "Bán hàng POS", new SalesPanel(), "M3", "sales/SalesPanel.java");
-        addPage("orders", "Quản lý đơn hàng", new OrderManagementPanel(), "M3", "sales/OrderManagementPanel.java");
-        addPage("inventory", "Quản lý kho", new InventoryPanel(), "M4", "inventory/InventoryPanel.java");
-        addPage("stockHistory", "Lịch sử nhập/xuất", new StockHistoryPanel(), "M4", "inventory/StockHistoryPanel.java");
-        addPage("supplierImport", "Nhà cung cấp và nhập hàng", new SupplierImportPanel(), "M4", "supplier/SupplierImportPanel.java");
-        addPage("promotion", "Khuyến mãi và voucher", new PromotionManagementPanel(), "M5", "promotion/PromotionManagementPanel.java");
-        addPage("warrantyReturns", "Bảo hành và đổi trả", new WarrantyReturnPanel(), "M5", "aftersales/WarrantyReturnPanel.java");
-        addPage("reports", "Báo cáo và thống kê", new ReportsPanel(), "M5", "report/ReportsPanel.java");
+        workspacePanel.removeAll();
+        dashboardPanel = new DashboardPanel(this::showPage);
+
+        addPage("dashboard", "Tổng quan", dashboardPanel, "M1",
+                "dashboard/DashboardPanel.java");
+        addPage("employees", "Quản lý nhân viên",
+                new EmployeeManagementPanel(), "M1",
+                "employee/EmployeeManagementPanel.java");
+        addPage("products", "Quản lý sản phẩm",
+                new ProductManagementPanel(), "M2",
+                "product/ProductManagementPanel.java");
+        addPage("catalog", "Danh mục và thương hiệu",
+                new CatalogManagementPanel(), "M2",
+                "product/CatalogManagementPanel.java");
+        addPage("pcbuilder", "Xây dựng cấu hình PC",
+                new PCBuilderPanel(), "M2",
+                "pcbuilder/PCBuilderPanel.java");
+        addPage("sales", "Bán hàng POS",
+                new SalesPanel(), "M3",
+                "sales/SalesPanel.java");
+        addPage("orders", "Quản lý đơn hàng",
+                new OrderManagementPanel(), "M3",
+                "sales/OrderManagementPanel.java");
+        addPage("inventory", "Quản lý kho",
+                new InventoryPanel(), "M4",
+                "inventory/InventoryPanel.java");
+        addPage("stockHistory", "Lịch sử nhập/xuất",
+                new StockHistoryPanel(), "M4",
+                "inventory/StockHistoryPanel.java");
+        addPage("supplierImport", "Nhà cung cấp và nhập hàng",
+                new SupplierImportPanel(), "M4",
+                "supplier/SupplierImportPanel.java");
+        addPage("promotion", "Khuyến mãi và voucher",
+                new PromotionManagementPanel(), "M5",
+                "promotion/PromotionManagementPanel.java");
+        addPage("warrantyReturns", "Bảo hành và đổi trả",
+                new WarrantyReturnPanel(), "M5",
+                "aftersales/WarrantyReturnPanel.java");
+        addPage("reports", "Báo cáo và thống kê",
+                new ReportsPanel(), "M5",
+                "report/ReportsPanel.java");
     }
 
-    private void addPage(String key, String title, JPanel page, String owner, String sourcePath) {
+    private void addPage(
+            String key, String title, JPanel page, String owner, String sourcePath) {
         pageTitles.put(key, title);
         page.setBackground(UITheme.WORKSPACE);
         page.setName(key + "Page");
+
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(UITheme.WORKSPACE);
         card.add(page, BorderLayout.CENTER);
+
         if (page.getComponentCount() == 0) {
-            JLabel hint = new JLabel("  " + owner + " • Mở " + sourcePath + " để thiết kế trang này trong NetBeans Design.");
+            JLabel hint = new JLabel("  " + owner + " • Mở " + sourcePath
+                    + " để thiết kế trang này trong NetBeans Design.");
             hint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
             hint.setForeground(UITheme.MUTED);
             hint.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
             card.add(hint, BorderLayout.SOUTH);
             page.addContainerListener(new ContainerAdapter() {
-                @Override public void componentAdded(ContainerEvent e) {
+                @Override
+                public void componentAdded(ContainerEvent e) {
                     card.remove(hint);
                     card.revalidate();
                     card.repaint();
@@ -271,24 +196,45 @@ public class MainForm extends JFrame {
                 }
             });
         }
-        workspace.add(card, key);
+
+        workspacePanel.add(card, key);
     }
 
+    /**
+     * Selects a registered workspace card and synchronizes sidebar state.
+     * Dashboard quick actions use this same route map.
+     */
     public void showPage(String key) {
-        if (!pageTitles.containsKey(key)) return;
-        cardLayout.show(workspace, key);
-        pageTitleLabel.setText(pageTitles.get(key));
-        navigationButtons.forEach((id, button) -> UITheme.styleNavButton(button, id.equals(key)));
+        if (key == null || !pageTitles.containsKey(key)) {
+            return;
+        }
+
+        ((CardLayout) workspacePanel.getLayout()).show(workspacePanel, key);
+        lblPageTitle.setText(pageTitles.get(key));
+        navigationButtons.forEach((id, button) ->
+                UITheme.styleNavButton(button, id.equals(key)));
+
+        if ("dashboard".equals(key) && dashboardPanel != null) {
+            dashboardPanel.refreshData();
+        }
+
+        workspacePanel.revalidate();
+        workspacePanel.repaint();
     }
 
-    private void showAccountMenu(java.awt.Component anchor) {
+    private void showAccountMenu(Component anchor) {
         javax.swing.JPopupMenu popup = new javax.swing.JPopupMenu();
+
         javax.swing.JMenuItem info = new javax.swing.JMenuItem("Thông tin tài khoản");
         info.addActionListener(e -> new AccountInfoDialog(this).setVisible(true));
+
         javax.swing.JMenuItem password = new javax.swing.JMenuItem("Đổi mật khẩu");
         password.addActionListener(e -> new ChangePasswordDialog(this).setVisible(true));
-        javax.swing.JMenuItem storeInfo = new javax.swing.JMenuItem("Thông tin cửa hàng và chính sách");
+
+        javax.swing.JMenuItem storeInfo =
+                new javax.swing.JMenuItem("Thông tin cửa hàng và chính sách");
         storeInfo.addActionListener(e -> new StoreInfoDialog(this).setVisible(true));
+
         popup.add(info);
         popup.add(password);
         popup.addSeparator();
@@ -297,9 +243,12 @@ public class MainForm extends JFrame {
     }
 
     private void logout() {
-        int choice = JOptionPane.showConfirmDialog(this,
+        int choice = JOptionPane.showConfirmDialog(
+                this,
                 "Bạn muốn thoát khỏi phiên làm việc hiện tại?",
-                "Xác nhận đăng xuất", JOptionPane.YES_NO_OPTION);
+                "Xác nhận đăng xuất",
+                JOptionPane.YES_NO_OPTION);
+
         if (choice == JOptionPane.YES_OPTION) {
             AppSession.clear();
             dispose();
@@ -318,9 +267,231 @@ public class MainForm extends JFrame {
     }
 
     private static String initials(String name) {
-        if (name == null || name.isBlank()) return "PC";
-        String[] parts = name.trim().split("\s+");
-        if (parts.length == 1) return parts[0].substring(0, 1).toUpperCase();
-        return (parts[parts.length - 2].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
+        if (name == null || name.isBlank()) {
+            return "PC";
+        }
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, 1).toUpperCase();
+        }
+        return (parts[parts.length - 2].substring(0, 1)
+                + parts[parts.length - 1].substring(0, 1)).toUpperCase();
     }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        mainPanel = new javax.swing.JPanel();
+        sidebarPanel = new javax.swing.JPanel();
+        brandPanel = new javax.swing.JPanel();
+        lblBrand = new javax.swing.JLabel();
+        lblSubtitle = new javax.swing.JLabel();
+        menuScroll = new javax.swing.JScrollPane();
+        menuPanel = new javax.swing.JPanel();
+        lblSectionOverview = new javax.swing.JLabel();
+        btnDashboard = new javax.swing.JButton();
+        lblSectionBusiness = new javax.swing.JLabel();
+        btnSales = new javax.swing.JButton();
+        btnOrders = new javax.swing.JButton();
+        lblSectionProducts = new javax.swing.JLabel();
+        btnProducts = new javax.swing.JButton();
+        btnCatalog = new javax.swing.JButton();
+        btnPcBuilder = new javax.swing.JButton();
+        lblSectionWarehouse = new javax.swing.JLabel();
+        btnInventory = new javax.swing.JButton();
+        btnStockHistory = new javax.swing.JButton();
+        btnSupplierImport = new javax.swing.JButton();
+        lblSectionServices = new javax.swing.JLabel();
+        btnPromotion = new javax.swing.JButton();
+        btnWarrantyReturns = new javax.swing.JButton();
+        btnReports = new javax.swing.JButton();
+        btnEmployees = new javax.swing.JButton();
+        lblSidebarFooter = new javax.swing.JLabel();
+        mainAreaPanel = new javax.swing.JPanel();
+        headerPanel = new javax.swing.JPanel();
+        lblPageTitle = new javax.swing.JLabel();
+        headerActionsPanel = new javax.swing.JPanel();
+        lblAvatar = new javax.swing.JLabel();
+        userInfoPanel = new javax.swing.JPanel();
+        lblUserName = new javax.swing.JLabel();
+        lblRole = new javax.swing.JLabel();
+        btnAccount = new javax.swing.JButton();
+        btnLogout = new javax.swing.JButton();
+        workspacePanel = new javax.swing.JPanel();
+        workspacePlaceholderPanel = new javax.swing.JPanel();
+        lblWorkspaceHint = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("PC STORE MANAGEMENT");
+
+        mainPanel.setBackground(new java.awt.Color(246, 248, 251));
+        mainPanel.setLayout(new java.awt.BorderLayout());
+
+        sidebarPanel.setBackground(new java.awt.Color(20, 35, 59));
+        sidebarPanel.setPreferredSize(new java.awt.Dimension(238, 0));
+        sidebarPanel.setLayout(new java.awt.BorderLayout());
+
+        brandPanel.setOpaque(false);
+        brandPanel.setLayout(new javax.swing.BoxLayout(brandPanel, javax.swing.BoxLayout.Y_AXIS));
+        lblBrand.setFont(new java.awt.Font("Segoe UI", 1, 22));
+        lblBrand.setForeground(new java.awt.Color(255, 255, 255));
+        lblBrand.setText("PC STORE");
+        brandPanel.add(lblBrand);
+        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 9));
+        lblSubtitle.setForeground(new java.awt.Color(174, 192, 214));
+        lblSubtitle.setText("MANAGEMENT SYSTEM");
+        brandPanel.add(lblSubtitle);
+        sidebarPanel.add(brandPanel, java.awt.BorderLayout.NORTH);
+
+        menuScroll.setHorizontalScrollBarPolicy(javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        menuPanel.setOpaque(false);
+        menuPanel.setLayout(new javax.swing.BoxLayout(menuPanel, javax.swing.BoxLayout.Y_AXIS));
+        lblSectionOverview.setFont(new java.awt.Font("Segoe UI", 1, 9));
+        lblSectionOverview.setForeground(new java.awt.Color(143, 164, 190));
+        lblSectionOverview.setText("TỔNG QUAN");
+        menuPanel.add(lblSectionOverview);
+        btnDashboard.setText("Tổng quan");
+        menuPanel.add(btnDashboard);
+        lblSectionBusiness.setFont(new java.awt.Font("Segoe UI", 1, 9));
+        lblSectionBusiness.setForeground(new java.awt.Color(143, 164, 190));
+        lblSectionBusiness.setText("KINH DOANH");
+        menuPanel.add(lblSectionBusiness);
+        btnSales.setText("Bán hàng");
+        menuPanel.add(btnSales);
+        btnOrders.setText("Đơn hàng");
+        menuPanel.add(btnOrders);
+        lblSectionProducts.setFont(new java.awt.Font("Segoe UI", 1, 9));
+        lblSectionProducts.setForeground(new java.awt.Color(143, 164, 190));
+        lblSectionProducts.setText("SẢN PHẨM");
+        menuPanel.add(lblSectionProducts);
+        btnProducts.setText("Sản phẩm");
+        menuPanel.add(btnProducts);
+        btnCatalog.setText("Danh mục & thương hiệu");
+        menuPanel.add(btnCatalog);
+        btnPcBuilder.setText("Xây dựng PC");
+        menuPanel.add(btnPcBuilder);
+        lblSectionWarehouse.setFont(new java.awt.Font("Segoe UI", 1, 9));
+        lblSectionWarehouse.setForeground(new java.awt.Color(143, 164, 190));
+        lblSectionWarehouse.setText("KHO & NHÀ CUNG CẤP");
+        menuPanel.add(lblSectionWarehouse);
+        btnInventory.setText("Kho hàng");
+        menuPanel.add(btnInventory);
+        btnStockHistory.setText("Lịch sử nhập/xuất");
+        menuPanel.add(btnStockHistory);
+        btnSupplierImport.setText("Nhà cung cấp & nhập hàng");
+        menuPanel.add(btnSupplierImport);
+        lblSectionServices.setFont(new java.awt.Font("Segoe UI", 1, 9));
+        lblSectionServices.setForeground(new java.awt.Color(143, 164, 190));
+        lblSectionServices.setText("DỊCH VỤ");
+        menuPanel.add(lblSectionServices);
+        btnPromotion.setText("Khuyến mãi & voucher");
+        menuPanel.add(btnPromotion);
+        btnWarrantyReturns.setText("Bảo hành & đổi trả");
+        menuPanel.add(btnWarrantyReturns);
+        btnReports.setText("Báo cáo");
+        menuPanel.add(btnReports);
+        btnEmployees.setText("Nhân viên");
+        menuPanel.add(btnEmployees);
+        menuScroll.setViewportView(menuPanel);
+        sidebarPanel.add(menuScroll, java.awt.BorderLayout.CENTER);
+        lblSidebarFooter.setForeground(new java.awt.Color(153, 171, 194));
+        lblSidebarFooter.setText("Java Swing  •  SQL Server");
+        sidebarPanel.add(lblSidebarFooter, java.awt.BorderLayout.SOUTH);
+
+        mainAreaPanel.setBackground(new java.awt.Color(246, 248, 251));
+        mainAreaPanel.setLayout(new java.awt.BorderLayout());
+        headerPanel.setBackground(java.awt.Color.WHITE);
+        headerPanel.setLayout(new java.awt.BorderLayout());
+        lblPageTitle.setFont(new java.awt.Font("Segoe UI", 1, 19));
+        lblPageTitle.setForeground(new java.awt.Color(35, 47, 62));
+        lblPageTitle.setText("Tổng quan");
+        headerPanel.add(lblPageTitle, java.awt.BorderLayout.WEST);
+        headerActionsPanel.setOpaque(false);
+        headerActionsPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 12, 0));
+        lblAvatar.setBackground(new java.awt.Color(225, 237, 253));
+        lblAvatar.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        lblAvatar.setForeground(new java.awt.Color(45, 105, 190));
+        lblAvatar.setOpaque(true);
+        lblAvatar.setPreferredSize(new java.awt.Dimension(36, 36));
+        lblAvatar.setText("PC");
+        headerActionsPanel.add(lblAvatar);
+        userInfoPanel.setOpaque(false);
+        userInfoPanel.setLayout(new javax.swing.BoxLayout(userInfoPanel, javax.swing.BoxLayout.Y_AXIS));
+        lblUserName.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        lblUserName.setForeground(new java.awt.Color(35, 47, 62));
+        lblUserName.setText("Chế độ thiết kế");
+        userInfoPanel.add(lblUserName);
+        lblRole.setFont(new java.awt.Font("Segoe UI", 0, 11));
+        lblRole.setForeground(new java.awt.Color(111, 125, 144));
+        lblRole.setText("Quản trị viên");
+        userInfoPanel.add(lblRole);
+        headerActionsPanel.add(userInfoPanel);
+        btnAccount.setText("Tài khoản  ▾");
+        headerActionsPanel.add(btnAccount);
+        btnLogout.setText("Đăng xuất");
+        headerActionsPanel.add(btnLogout);
+        headerPanel.add(headerActionsPanel, java.awt.BorderLayout.EAST);
+        mainAreaPanel.add(headerPanel, java.awt.BorderLayout.NORTH);
+
+        workspacePanel.setBackground(new java.awt.Color(246, 248, 251));
+        workspacePanel.setLayout(new java.awt.CardLayout());
+        workspacePlaceholderPanel.setBackground(new java.awt.Color(246, 248, 251));
+        workspacePlaceholderPanel.setLayout(new java.awt.BorderLayout());
+        lblWorkspaceHint.setForeground(new java.awt.Color(111, 125, 144));
+        lblWorkspaceHint.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        lblWorkspaceHint.setText("Khu vực nội dung: các màn hình nghiệp vụ sẽ được nạp tại đây.");
+        workspacePlaceholderPanel.add(lblWorkspaceHint, java.awt.BorderLayout.CENTER);
+        workspacePanel.add(workspacePlaceholderPanel, "design-preview");
+        mainAreaPanel.add(workspacePanel, java.awt.BorderLayout.CENTER);
+
+        getContentPane().setLayout(new java.awt.BorderLayout());
+        getContentPane().add(mainPanel, java.awt.BorderLayout.CENTER);
+        mainPanel.add(sidebarPanel, java.awt.BorderLayout.WEST);
+        mainPanel.add(mainAreaPanel, java.awt.BorderLayout.CENTER);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel mainPanel;
+    private javax.swing.JPanel sidebarPanel;
+    private javax.swing.JPanel brandPanel;
+    private javax.swing.JLabel lblBrand;
+    private javax.swing.JLabel lblSubtitle;
+    private javax.swing.JScrollPane menuScroll;
+    private javax.swing.JPanel menuPanel;
+    private javax.swing.JLabel lblSectionOverview;
+    private javax.swing.JButton btnDashboard;
+    private javax.swing.JLabel lblSectionBusiness;
+    private javax.swing.JButton btnSales;
+    private javax.swing.JButton btnOrders;
+    private javax.swing.JLabel lblSectionProducts;
+    private javax.swing.JButton btnProducts;
+    private javax.swing.JButton btnCatalog;
+    private javax.swing.JButton btnPcBuilder;
+    private javax.swing.JLabel lblSectionWarehouse;
+    private javax.swing.JButton btnInventory;
+    private javax.swing.JButton btnStockHistory;
+    private javax.swing.JButton btnSupplierImport;
+    private javax.swing.JLabel lblSectionServices;
+    private javax.swing.JButton btnPromotion;
+    private javax.swing.JButton btnWarrantyReturns;
+    private javax.swing.JButton btnReports;
+    private javax.swing.JButton btnEmployees;
+    private javax.swing.JLabel lblSidebarFooter;
+    private javax.swing.JPanel mainAreaPanel;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JLabel lblPageTitle;
+    private javax.swing.JPanel headerActionsPanel;
+    private javax.swing.JLabel lblAvatar;
+    private javax.swing.JPanel userInfoPanel;
+    private javax.swing.JLabel lblUserName;
+    private javax.swing.JLabel lblRole;
+    private javax.swing.JButton btnAccount;
+    private javax.swing.JButton btnLogout;
+    private javax.swing.JPanel workspacePanel;
+    private javax.swing.JPanel workspacePlaceholderPanel;
+    private javax.swing.JLabel lblWorkspaceHint;
+    // End of variables declaration//GEN-END:variables
 }

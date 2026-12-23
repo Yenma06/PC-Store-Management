@@ -1,7 +1,10 @@
-# form-giaodienlog – Đăng nhập
+# form-giaodienlog – Đăng nhập nhân viên
 
 - Phụ trách: M1.
-- File Java thực tế trong Maven: `src/main/java/com/pcstore/ui/auth/LoginForm.java`.
-- Mở file `.java` trong NetBeans và chọn Design. Luôn giữ cặp `.java` + `.form`.
-- Dùng prompt tương ứng trong `stitch/STITCH_PROMPTS.md`.
-- Thư mục root này dùng để tổ chức theo kiểu repository nghiệp vụ, không đặt bản Java thứ hai vào đây.
+- File chạy thực tế: `src/main/java/com/pcstore/ui/auth/LoginForm.java` và `LoginForm.form`.
+- Màn hình chỉ gồm tên đăng nhập, mật khẩu và nút Đăng nhập.
+- Xác thực tài khoản từ bảng `employees` qua `EmployeeAccountService`.
+- Tài khoản phải ACTIVE, có `password_hash` hợp lệ và được gán cửa hàng.
+- Mở file `.java` trong NetBeans rồi chọn Design để chỉnh giao diện; luôn commit cả cặp `.java` + `.form`.
+- Không có chế độ khách hàng, đăng ký khách hoặc luồng chuyển sang CustomerMainForm.
+- Không gửi hoặc commit `Properties/db.properties`; file này đã được gitignore.

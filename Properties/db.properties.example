@@ -1,8 +1,14 @@
-# Copy this file to Properties/db.properties and enter your own SQL Server login.
-# Example for SQL Server using TCP port 1433:
+# SQL Server connection - Windows Authentication (recommended for local SSMS setup).
+# Maven downloads the matching 32/64-bit auth DLL and copies it to target/native.
+db.authentication=windows
 db.url=jdbc:sqlserver://localhost:1433;databaseName=pc_store_management;encrypt=true;trustServerCertificate=true;loginTimeout=10
-db.user=sa
-db.password=CHANGE_ME
+db.user=
+db.password=
 
-# For SQL Server Express named instance, use this URL instead:
+# SQL Server Express named instance example:
 # db.url=jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=pc_store_management;encrypt=true;trustServerCertificate=true;loginTimeout=10
+
+# For SQL Server Authentication instead:
+# db.authentication=sql
+# db.user=your_sql_login
+# db.password=your_sql_password
