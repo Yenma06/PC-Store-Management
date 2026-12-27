@@ -5,6 +5,18 @@ import java.awt.Dimension;
 import java.awt.Window;
 import javax.swing.JDialog;
 import javax.swing.WindowConstants;
+import com.pcstore.config.AppSession;
+import com.pcstore.service.EmployeeService;
+import com.pcstore.service.ProfileService;
+import com.pcstore.ui.UiTask;
+import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
+import javax.swing.*;
+
 
 /** Thông tin tài khoản - design this dialog in NetBeans GUI Builder. */
 public class AccountInfoDialog extends JDialog {
@@ -15,12 +27,35 @@ public class AccountInfoDialog extends JDialog {
     public AccountInfoDialog(Window owner) {
         super(owner, "Thông tin tài khoản", ModalityType.APPLICATION_MODAL);
         initComponents();
+        setupAccount();
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(640, 420));
         setSize(820, 560);
         setLocationRelativeTo(owner);
     }
-
+    private void setupAccount() {
+    for (JLabel label : new JLabel[]{lblFullName, lblAvatar, lblStatus, lblMeta,
+            lblRoleValue, lblStoreValue, lblPhoneValue, lblEmailValue})
+        label.setText("—");
+    addWindowListener(new java.awt.event.WindowAdapter() {
+        @Override public void windowOpened(java.awt.event.WindowEvent e) {
+            UiTask.run(btnChangePass, btnChangePass, new ProfileService()::account, r -> {
+                String name = Objects.toString(r.get("full_name"), "").strip();
+                lblFullName.setText(name);
+                String[] parts = name.split("\\s+");
+                String first = name.isEmpty() ? "?" : parts[0].substring(0, 1);
+                String last = parts.length < 2 ? "" : parts[parts.length-1].substring(0, 1);
+                lblAvatar.setText((first + last).toUpperCase(Locale.ROOT));
+                lblMeta.setText("Mã NV: " + r.get("employee_code") + "  •  @" + r.get("username"));
+                lblRoleValue.setText(Objects.toString(r.get("role"), "—"));
+                lblStoreValue.setText(Objects.toString(r.get("store_name"), "—"));
+                lblPhoneValue.setText(Objects.toString(r.get("phone"), "—"));
+                lblEmailValue.setText(Objects.toString(r.get("email"), "—"));
+                lblStatus.setText("ACTIVE".equals(r.get("status")) ? "Đang hoạt động" : "Đang khóa");
+            });
+        }
+    });
+}
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -273,7 +308,7 @@ public class AccountInfoDialog extends JDialog {
     }//GEN-LAST:event_btnCloseFooterActionPerformed
 
     private void btnChangePassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnChangePassActionPerformed
-  
+        new ChangePasswordDialog(this).setVisible(true);
     }//GEN-LAST:event_btnChangePassActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed

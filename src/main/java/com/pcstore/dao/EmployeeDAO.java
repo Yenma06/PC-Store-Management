@@ -86,7 +86,7 @@ public class EmployeeDAO {
             String email, String phone, String role, long storeId, String status,
             String passwordHash) throws SQLException {
         if (passwordHash == null || passwordHash.isBlank()) {
-            JdbcExecutor.update(
+            updateOne(
                     """
                     UPDATE dbo.employees
                     SET employee_code = ?, full_name = ?, username = ?, email = ?,
@@ -96,7 +96,7 @@ public class EmployeeDAO {
                     employeeCode, fullName, username, email, phone, role, storeId,
                     status, employeeId);
         } else {
-            JdbcExecutor.update(
+            updateOne(
                     """
                     UPDATE dbo.employees
                     SET employee_code = ?, full_name = ?, username = ?, email = ?,
@@ -109,8 +109,13 @@ public class EmployeeDAO {
     }
 
     public void updateStatus(long employeeId, String status) throws SQLException {
-        JdbcExecutor.update(
+        updateOne(
                 "UPDATE dbo.employees SET status = ? WHERE employee_id = ?",
                 status, employeeId);
     }
+    private static void updateOne(String sql, Object... args) throws SQLException {
+    if (JdbcExecutor.update(sql, args) != 1) {
+        throw new SQLException("Không cập nhật được đúng một bản ghi.");
+    }
+}
 }

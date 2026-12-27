@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+
 <Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
   <Properties>
     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-      <Color red="f6" green="f8" blue="fb" type="rgb"/>
+      <Color blue="fb" green="f8" red="f6" type="rgb"/>
     </Property>
   </Properties>
   <AuxValues>
@@ -15,7 +16,9 @@
     <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="0"/>
     <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
     <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
+    <AuxValue name="designerSize" type="java.awt.Dimension" value="-84,-19,0,5,115,114,0,18,106,97,118,97,46,97,119,116,46,68,105,109,101,110,115,105,111,110,65,-114,-39,-41,-84,95,68,20,2,0,2,73,0,6,104,101,105,103,104,116,73,0,5,119,105,100,116,104,120,112,0,0,1,58,0,0,2,6"/>
   </AuxValues>
+
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
   <SubComponents>
     <Container class="javax.swing.JScrollPane" name="scrollPanel">
@@ -24,12 +27,14 @@
           <BorderConstraints direction="Center"/>
         </Constraint>
       </Constraints>
+
       <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
       <SubComponents>
         <Container class="javax.swing.JPanel" name="pnlContent">
           <Properties>
             <Property name="opaque" type="boolean" value="false"/>
           </Properties>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBoxLayout">
             <Property name="axis" type="int" value="1"/>
           </Layout>
@@ -38,6 +43,7 @@
               <Properties>
                 <Property name="opaque" type="boolean" value="false"/>
               </Properties>
+
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
                 <Container class="javax.swing.JPanel" name="pnlHeadingText">
@@ -49,15 +55,16 @@
                       <BorderConstraints direction="Center"/>
                     </Constraint>
                   </Constraints>
+
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBoxLayout">
                     <Property name="axis" type="int" value="1"/>
                   </Layout>
                   <SubComponents>
                     <Component class="javax.swing.JLabel" name="lblHeading">
                       <Properties>
-                        <Property name="text" type="java.lang.String" value="Quản lý nhân viên"/>
+                        <Property name="text" type="java.lang.String" value="Qu&#x1ea3;n l&#xfd; nh&#xe2;n vi&#xea;n"/>
                         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color red="23" green="2f" blue="3e" type="rgb"/>
+                          <Color blue="3e" green="2f" red="23" type="rgb"/>
                         </Property>
                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                           <Font name="Segoe UI" size="22" style="1"/>
@@ -66,12 +73,9 @@
                     </Component>
                     <Component class="javax.swing.JLabel" name="lblSubtitle">
                       <Properties>
-                        <Property name="text" type="java.lang.String" value="Quản trị tài khoản, vai trò và quyền truy cập hệ thống"/>
+                        <Property name="text" type="java.lang.String" value="Qu&#x1ea3;n tr&#x1ecb; t&#xe0;i kho&#x1ea3;n, vai tr&#xf2; v&#xe0; quy&#x1ec1;n truy c&#x1ead;p h&#x1ec7; th&#x1ed1;ng"/>
                         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color red="6f" green="7d" blue="90" type="rgb"/>
-                        </Property>
-                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                          <Font name="Segoe UI" size="12" style="0"/>
+                          <Color blue="90" green="7d" red="6f" type="rgb"/>
                         </Property>
                       </Properties>
                     </Component>
@@ -79,7 +83,7 @@
                 </Container>
                 <Component class="javax.swing.JButton" name="btnAdd">
                   <Properties>
-                    <Property name="text" type="java.lang.String" value="Thêm nhân viên"/>
+                    <Property name="text" type="java.lang.String" value="Th&#xea;m nh&#xe2;n vi&#xea;n"/>
                   </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
@@ -93,88 +97,130 @@
               <Properties>
                 <Property name="opaque" type="boolean" value="false"/>
               </Properties>
+
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
                 <Property name="alignment" type="int" value="0"/>
-                <Property name="hgap" type="int" value="12"/>
-                <Property name="vgap" type="int" value="0"/>
               </Layout>
               <SubComponents>
                 <Container class="javax.swing.JPanel" name="pnlTotalCard">
-                  <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color red="ff" green="ff" blue="ff" type="rgb"/></Property></Properties>
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                    </Property>
+                  </Properties>
+
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
                 </Container>
                 <Container class="javax.swing.JPanel" name="pnlActiveCard">
-                  <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color red="ff" green="ff" blue="ff" type="rgb"/></Property></Properties>
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                    </Property>
+                  </Properties>
+
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
                 </Container>
                 <Container class="javax.swing.JPanel" name="pnlLockedCard">
-                  <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color red="ff" green="ff" blue="ff" type="rgb"/></Property></Properties>
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                    </Property>
+                  </Properties>
+
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
                 </Container>
               </SubComponents>
             </Container>
             <Container class="javax.swing.JPanel" name="pnlFilters">
               <Properties>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color red="ff" green="ff" blue="ff" type="rgb"/></Property>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                </Property>
               </Properties>
+
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
                 <Container class="javax.swing.JPanel" name="pnlFilterControls">
-                  <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+                  <Properties>
+                    <Property name="opaque" type="boolean" value="false"/>
+                  </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
                       <BorderConstraints direction="Center"/>
                     </Constraint>
                   </Constraints>
+
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
                     <Property name="alignment" type="int" value="0"/>
-                    <Property name="hgap" type="int" value="8"/>
-                    <Property name="vgap" type="int" value="0"/>
                   </Layout>
                   <SubComponents>
                     <Component class="javax.swing.JTextField" name="txtSearch">
-                      <Properties><Property name="toolTipText" type="java.lang.String" value="Tìm mã NV, tên, username, số điện thoại hoặc email"/></Properties>
+                      <Properties>
+                        <Property name="toolTipText" type="java.lang.String" value="T&#xec;m m&#xe3; NV, t&#xea;n, username, s&#x1ed1; &#x111;i&#x1ec7;n tho&#x1ea1;i ho&#x1eb7;c email"/>
+                      </Properties>
                     </Component>
                     <Component class="javax.swing.JComboBox" name="cboRole">
-                  <AuxValues>
-                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
-                  </AuxValues>
-                </Component>
+                      <AuxValues>
+                        <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+                      </AuxValues>
+                    </Component>
                     <Component class="javax.swing.JComboBox" name="cboStore">
-                  <AuxValues>
-                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
-                  </AuxValues>
-                </Component>
+                      <AuxValues>
+                        <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+                      </AuxValues>
+                    </Component>
                     <Component class="javax.swing.JComboBox" name="cboStatus">
-                  <AuxValues>
-                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
-                  </AuxValues>
-                </Component>
+                      <AuxValues>
+                        <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+                      </AuxValues>
+                    </Component>
                   </SubComponents>
                 </Container>
                 <Container class="javax.swing.JPanel" name="pnlRowActions">
-                  <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+                  <Properties>
+                    <Property name="opaque" type="boolean" value="false"/>
+                  </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
                       <BorderConstraints direction="East"/>
                     </Constraint>
                   </Constraints>
+
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
                     <Property name="alignment" type="int" value="2"/>
-                    <Property name="hgap" type="int" value="6"/>
-                    <Property name="vgap" type="int" value="0"/>
                   </Layout>
                   <SubComponents>
-                    <Component class="javax.swing.JButton" name="btnRefresh"><Properties><Property name="text" type="java.lang.String" value="Làm mới"/></Properties></Component>
-                    <Component class="javax.swing.JButton" name="btnView"><Properties><Property name="text" type="java.lang.String" value="Xem"/></Properties></Component>
-                    <Component class="javax.swing.JButton" name="btnEdit"><Properties><Property name="text" type="java.lang.String" value="Sửa"/></Properties></Component>
-                    <Component class="javax.swing.JButton" name="btnToggleStatus"><Properties><Property name="text" type="java.lang.String" value="Khóa tài khoản"/></Properties></Component>
+                    <Component class="javax.swing.JButton" name="btnRefresh">
+                      <Properties>
+                        <Property name="text" type="java.lang.String" value="L&#xe0;m m&#x1edb;i"/>
+                      </Properties>
+                    </Component>
+                    <Component class="javax.swing.JButton" name="btnView">
+                      <Properties>
+                        <Property name="text" type="java.lang.String" value="Xem"/>
+                      </Properties>
+                    </Component>
+                    <Component class="javax.swing.JButton" name="btnEdit">
+                      <Properties>
+                        <Property name="text" type="java.lang.String" value="S&#x1eed;a"/>
+                      </Properties>
+                    </Component>
+                    <Component class="javax.swing.JButton" name="btnToggleStatus">
+                      <Properties>
+                        <Property name="text" type="java.lang.String" value="Kh&#xf3;a t&#xe0;i kho&#x1ea3;n"/>
+                      </Properties>
+                    </Component>
                   </SubComponents>
                 </Container>
               </SubComponents>
             </Container>
             <Container class="javax.swing.JPanel" name="pnlTable">
-              <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor"><Color red="ff" green="ff" blue="ff" type="rgb"/></Property></Properties>
+              <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                </Property>
+              </Properties>
+
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
                 <Container class="javax.swing.JScrollPane" name="scrollTable">
@@ -183,19 +229,26 @@
                       <BorderConstraints direction="Center"/>
                     </Constraint>
                   </Constraints>
+
                   <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
                   <SubComponents>
-                    <Component class="javax.swing.JTable" name="tblEmployees"/>
+                    <Component class="javax.swing.JTable" name="tblEmployees">
+                    </Component>
                   </SubComponents>
                 </Container>
               </SubComponents>
             </Container>
             <Container class="javax.swing.JPanel" name="pnlFooter">
-              <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+              <Properties>
+                <Property name="opaque" type="boolean" value="false"/>
+              </Properties>
+
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
                 <Component class="javax.swing.JLabel" name="lblDataStatus">
-                  <Properties><Property name="text" type="java.lang.String" value="Chưa tải dữ liệu."/></Properties>
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="Ch&#x1b0;a t&#x1ea3;i d&#x1eef; li&#x1ec7;u."/>
+                  </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
                       <BorderConstraints direction="West"/>

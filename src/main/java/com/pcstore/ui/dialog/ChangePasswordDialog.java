@@ -5,6 +5,17 @@ import java.awt.Dimension;
 import java.awt.Window;
 import javax.swing.JDialog;
 import javax.swing.WindowConstants;
+import com.pcstore.config.AppSession;
+import com.pcstore.service.EmployeeService;
+import com.pcstore.service.ProfileService;
+import com.pcstore.ui.UiTask;
+import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
+import javax.swing.*;
 
 /** Đổi mật khẩu - design this dialog in NetBeans GUI Builder. */
 public class ChangePasswordDialog extends JDialog {
@@ -15,10 +26,47 @@ public class ChangePasswordDialog extends JDialog {
     public ChangePasswordDialog(Window owner) {
         super(owner, "Đổi mật khẩu", ModalityType.APPLICATION_MODAL);
         initComponents();
+        bindEye(btnEyeCurrent, txtCurrentPass);
+        bindEye(btnEyeNew, txtNewPass);
+        bindEye(btnEyeConfirm, txtConfirmPass);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(640, 420));
         setSize(820, 560);
         setLocationRelativeTo(owner);
+    }
+    private void bindEye(JToggleButton button, JPasswordField field) {
+        char mask = field.getEchoChar();
+        button.setText("Hiện");
+        button.addItemListener(e -> {
+              boolean visible = button.isSelected();
+              field.setEchoChar(visible ? (char)0 : mask);
+              button.setText(visible ? "Ẩn" : "Hiện");
+    });
+}
+
+    private void submitPassword() {
+        char[] old = txtCurrentPass.getPassword();
+        char[] next = txtNewPass.getPassword();
+        char[] confirm = txtConfirmPass.getPassword();
+        txtCurrentPass.setText("");
+        txtNewPass.setText("");
+        txtConfirmPass.setText("");
+        btnEyeCurrent.setSelected(false);
+        btnEyeNew.setSelected(false);
+        btnEyeConfirm.setSelected(false);
+        UiTask.run(this, btnUpdatePass, () -> {
+            try {
+                new ProfileService().changePassword(old, next, confirm);
+                return true;
+            } finally {
+                Arrays.fill(old, '\0');
+                Arrays.fill(next, '\0');
+                Arrays.fill(confirm, '\0');
+            }
+        }, ok -> {
+            JOptionPane.showMessageDialog(this, "Đã đổi mật khẩu.");
+            dispose();
+        });
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -107,7 +155,8 @@ public class ChangePasswordDialog extends JDialog {
         btnEyeCurrent.setContentAreaFilled(false);
         btnEyeCurrent.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnEyeCurrent.setFocusPainted(false);
-        btnEyeCurrent.setPreferredSize(new java.awt.Dimension(38, 36));
+        btnEyeCurrent.setMargin(new java.awt.Insets(2, 4, 3, 4));
+        btnEyeCurrent.setPreferredSize(new java.awt.Dimension(72, 36));
         pnlCurrentBox.add(btnEyeCurrent, java.awt.BorderLayout.LINE_END);
 
         pnlBody.add(pnlCurrentBox);
@@ -134,7 +183,8 @@ public class ChangePasswordDialog extends JDialog {
         btnEyeNew.setContentAreaFilled(false);
         btnEyeNew.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnEyeNew.setFocusPainted(false);
-        btnEyeNew.setPreferredSize(new java.awt.Dimension(38, 36));
+        btnEyeNew.setMargin(new java.awt.Insets(2, 4, 3, 4));
+        btnEyeNew.setPreferredSize(new java.awt.Dimension(72, 36));
         pnlNewBox1.add(btnEyeNew, java.awt.BorderLayout.LINE_END);
 
         pnlBody.add(pnlNewBox1);
@@ -161,7 +211,8 @@ public class ChangePasswordDialog extends JDialog {
         btnEyeConfirm.setContentAreaFilled(false);
         btnEyeConfirm.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnEyeConfirm.setFocusPainted(false);
-        btnEyeConfirm.setPreferredSize(new java.awt.Dimension(38, 36));
+        btnEyeConfirm.setMargin(new java.awt.Insets(2, 4, 3, 4));
+        btnEyeConfirm.setPreferredSize(new java.awt.Dimension(72, 36));
         pnlConfirmBox2.add(btnEyeConfirm, java.awt.BorderLayout.LINE_END);
 
         pnlBody.add(pnlConfirmBox2);
@@ -217,7 +268,7 @@ public class ChangePasswordDialog extends JDialog {
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void btnUpdatePassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdatePassActionPerformed
-
+        submitPassword();
     }//GEN-LAST:event_btnUpdatePassActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

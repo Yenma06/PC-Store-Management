@@ -5,6 +5,17 @@ import java.awt.Dimension;
 import java.awt.Window;
 import javax.swing.JDialog;
 import javax.swing.WindowConstants;
+import com.pcstore.config.AppSession;
+import com.pcstore.service.EmployeeService;
+import com.pcstore.service.ProfileService;
+import com.pcstore.ui.UiTask;
+import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
+import javax.swing.*;
 
 /** Thông tin cửa hàng và chính sách - M1 owns this dialog. */
 public class StoreInfoDialog extends JDialog {
@@ -16,10 +27,76 @@ public class StoreInfoDialog extends JDialog {
     public StoreInfoDialog(Window owner) {
         super(owner, "Thông tin cửa hàng và chính sách", ModalityType.APPLICATION_MODAL);
         initComponents();
+        setupStore();
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(640, 420));
         setSize(820, 560);
         setLocationRelativeTo(owner);
+    }
+    private final ProfileService profile = new ProfileService();
+    private boolean loaded;
+
+    private void allowEdit(boolean editable) {
+        txtStoreName.setEditable(editable);
+        txtPhone.setEditable(editable);
+        txtAddress.setEditable(editable);
+        cboStatus.setEnabled(editable);
+        btnSave.setEnabled(editable);
+    }
+
+    private void setupStore() {
+        txtStoreCode.setEditable(false);
+        txtEmail.setText("");
+        txtEmail.setEnabled(false);
+        txtEmail.setToolTipText("Bảng stores chưa có cột email.");
+        txtStoreCode.setText("");
+        txtStoreName.setText("");
+        txtPhone.setText("");
+        txtAddress.setText("");
+        lblBannerTitle.setText("Thông tin cửa hàng");
+        lblBannerMeta.setText("");
+        lblStatusBadge.setText("—");
+        cboStatus.setSelectedIndex(-1);
+        allowEdit(false);
+        btnSave.addActionListener(e -> saveStore());
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override public void windowOpened(java.awt.event.WindowEvent e) {
+                btnSave.setEnabled(true);
+                UiTask.load(btnSave, profile::store, r -> {
+                    String name = Objects.toString(r.get("store_name"), "");
+                    String code = Objects.toString(r.get("store_code"), "");
+                    txtStoreName.setText(name);
+                    txtStoreCode.setText(code);
+                    txtPhone.setText(Objects.toString(r.get("phone"), ""));
+                    txtAddress.setText(Objects.toString(r.get("address"), ""));
+                    lblBannerTitle.setText(name);
+                    lblBannerMeta.setText("Mã cửa hàng: " + code);
+                    Object state = r.get("is_active");
+                    boolean active = Boolean.TRUE.equals(state) || "1".equals(String.valueOf(state));
+                    cboStatus.setSelectedIndex(active ? 0 : 1);
+                    lblStatusBadge.setText(active ? "Đang hoạt động" : "Tạm ngưng");
+                    loaded = true;
+                    allowEdit("ADMIN".equals(AppSession.getRole()));
+                });
+            }
+        });
+    }
+
+    private void saveStore() {
+        if (!loaded) return;
+        String name = txtStoreName.getText().strip();
+        String phone = txtPhone.getText().strip();
+        String address = txtAddress.getText().strip();
+        boolean active = cboStatus.getSelectedIndex() == 0;
+        if (!active && JOptionPane.showConfirmDialog(this, "Tạm ngưng cửa hàng này?",
+                "Xác nhận", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        UiTask.run(this, btnSave, () -> {
+            profile.saveStore(name, phone, address, active);
+            return true;
+        }, ok -> {
+            JOptionPane.showMessageDialog(this, "Đã lưu thông tin cửa hàng.");
+            dispose();
+        });
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
