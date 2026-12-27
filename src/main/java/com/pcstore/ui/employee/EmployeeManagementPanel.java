@@ -1,8 +1,5 @@
 package com.pcstore.ui.employee;
 
-import com.pcstore.config.AppSession;
-import com.pcstore.service.EmployeeService;
-import com.pcstore.ui.employee.dialog.EmployeeFormDialog;
 import com.pcstore.ui.theme.NavIcon;
 import com.pcstore.ui.theme.UITheme;
 import java.awt.BorderLayout;
@@ -11,46 +8,28 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.Rectangle;
-import java.awt.Window;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ExecutionException;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.SwingWorker;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Màn hình quản lý tài khoản nhân viên của M1.
- * Danh sách và số liệu được tải từ SQL Server; bộ lọc thực hiện trên dữ liệu đã tải.
- */
+/** Giao diện quản lý nhân viên của M1. */
 public class EmployeeManagementPanel extends JPanel {
     private static final Color BLUE = new Color(37, 99, 235);
     private static final Color GREEN = new Color(22, 132, 78);
     private static final Color RED = new Color(185, 55, 55);
 
-    private final EmployeeService employeeService = new EmployeeService();
-    private final List<Map<String, Object>> employees = new ArrayList<>();
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new Object[]{"ID", "Mã NV", "Họ tên", "Tên đăng nhập", "Vai trò",
                 "Cửa hàng", "Số điện thoại", "Email", "Trạng thái", "Thao tác"}, 0) {
@@ -60,14 +39,10 @@ public class EmployeeManagementPanel extends JPanel {
         }
     };
 
-
-
     public EmployeeManagementPanel() {
         initComponents();
         setName("EmployeeManagementPanel");
         stylePanel();
-        wireActions();
-        refreshData();
     }
 
     private void stylePanel() {
@@ -85,9 +60,9 @@ public class EmployeeManagementPanel extends JPanel {
         lblSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblSubtitle.setForeground(UITheme.MUTED);
 
-        styleMetric(pnlTotalCard, lblTotalValue, BLUE);
-        styleMetric(pnlActiveCard, lblActiveValue, GREEN);
-        styleMetric(pnlLockedCard, lblLockedValue, RED);
+        styleMetric(pnlTotalCard, "Tổng nhân viên", "employees", BLUE);
+        styleMetric(pnlActiveCard, "Đang hoạt động", "active", GREEN);
+        styleMetric(pnlLockedCard, "Đang khóa", "locked", RED);
 
         styleButton(btnAdd, BLUE, Color.WHITE, true);
         styleButton(btnRefresh, Color.WHITE, UITheme.TEXT, false);
@@ -119,7 +94,7 @@ public class EmployeeManagementPanel extends JPanel {
         tblEmployees.setFillsViewportHeight(true);
         tblEmployees.setShowVerticalLines(false);
         tblEmployees.setGridColor(new Color(232, 237, 244));
-        tblEmployees.setAutoCreateRowSorter(true);
+        tblEmployees.setModel(tableModel);
         tblEmployees.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 11));
         tblEmployees.getTableHeader().setForeground(new Color(72, 86, 105));
         tblEmployees.getTableHeader().setBackground(new Color(241, 245, 251));
@@ -138,19 +113,16 @@ public class EmployeeManagementPanel extends JPanel {
 
         lblDataStatus.setForeground(UITheme.MUTED);
         lblDataStatus.setFont(new Font("Segoe UI", Font.PLAIN, 10));
-        updateActionButtons();
-    }
-
-    private static void styleMetric(JPanel card, JLabel value, Color accent) {
-        card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UITheme.BORDER),
-                BorderFactory.createEmptyBorder(12, 14, 10, 14)));
-        card.setPreferredSize(new Dimension(220, 88));
-        card.setMinimumSize(new Dimension(160, 84));
-        value.setFont(new Font("Segoe UI", Font.BOLD, 23));
-        value.setForeground(accent);
-        value.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 0));
+        lblDataStatus.setText("Chỉ hiển thị giao diện quản lý nhân viên.");
+        btnAdd.setEnabled(false);
+        btnRefresh.setEnabled(false);
+        btnView.setEnabled(false);
+        btnEdit.setEnabled(false);
+        btnToggleStatus.setEnabled(false);
+        txtSearch.setEnabled(false);
+        cboRole.setEnabled(false);
+        cboStore.setEnabled(false);
+        cboStatus.setEnabled(false);
     }
 
     private static void styleButton(
@@ -165,8 +137,6 @@ public class EmployeeManagementPanel extends JPanel {
         button.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(primary ? background : UITheme.BORDER),
                 BorderFactory.createEmptyBorder(7, 10, 7, 10)));
-        button.setCursor(java.awt.Cursor.getPredefinedCursor(
-                java.awt.Cursor.HAND_CURSOR));
         button.setIconTextGap(7);
     }
 
@@ -176,326 +146,6 @@ public class EmployeeManagementPanel extends JPanel {
         combo.setBackground(Color.WHITE);
         combo.setPreferredSize(new Dimension(138, 36));
     }
-
-    private void wireActions() {
-        txtSearch.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { applyFilters(); }
-            @Override public void removeUpdate(DocumentEvent e) { applyFilters(); }
-            @Override public void changedUpdate(DocumentEvent e) { applyFilters(); }
-        });
-        cboRole.addActionListener(e -> applyFilters());
-        cboStore.addActionListener(e -> applyFilters());
-        cboStatus.addActionListener(e -> applyFilters());
-        btnAdd.addActionListener(e -> openEmployeeForm(null));
-        btnRefresh.addActionListener(e -> refreshData());
-        btnView.addActionListener(e -> viewSelectedEmployee());
-        btnEdit.addActionListener(e -> {
-            Map<String, Object> selected = selectedEmployee();
-            if (selected != null) openEmployeeForm(selected);
-        });
-        btnToggleStatus.addActionListener(e -> toggleSelectedStatus());
-        tblEmployees.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) updateActionButtons();
-        });
-        tblEmployees.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                int row = tblEmployees.rowAtPoint(e.getPoint());
-                int column = tblEmployees.columnAtPoint(e.getPoint());
-                if (row < 0 || column < 0) return;
-
-                int modelColumn = tblEmployees.convertColumnIndexToModel(column);
-                if (modelColumn == 9) {
-                    tblEmployees.setRowSelectionInterval(row, row);
-                    Rectangle cell = tblEmployees.getCellRect(row, column, true);
-                    int localX = e.getX() - cell.x;
-                    if (localX < 52) {
-                        viewSelectedEmployee();
-                    } else if (localX < 108) {
-                        openEmployeeForm(selectedEmployee());
-                    } else {
-                        toggleSelectedStatus();
-                    }
-                } else if (e.getClickCount() == 2) {
-                    tblEmployees.setRowSelectionInterval(row, row);
-                    viewSelectedEmployee();
-                }
-            }
-        });
-    }
-
-    public void refreshData() {
-        if (!AppSession.isAuthenticated()) {
-            clearRows();
-            lblDataStatus.setText("Đăng nhập bằng tài khoản nhân viên để tải danh sách.");
-            setActionAvailability(false);
-            return;
-        }
-        if (!"ADMIN".equalsIgnoreCase(AppSession.getRole())) {
-            clearRows();
-            lblDataStatus.setText("Chỉ quản trị viên mới được quản lý tài khoản nhân viên.");
-            setActionAvailability(false);
-            return;
-        }
-
-        btnRefresh.setEnabled(false);
-        lblDataStatus.setText("Đang tải dữ liệu nhân viên...");
-        SwingWorker<LoadedData, Void> worker = new SwingWorker<>() {
-            @Override
-            protected LoadedData doInBackground() throws Exception {
-                return new LoadedData(employeeService.findAll(),
-                        employeeService.findSummary(), employeeService.findStores());
-            }
-
-            @Override
-            protected void done() {
-                btnRefresh.setEnabled(true);
-                try {
-                    LoadedData data = get();
-                    employees.clear();
-                    employees.addAll(data.employees());
-                    updateSummary(data.summary());
-                    updateStoreFilter(data.stores());
-                    applyFilters();
-                    lblDataStatus.setText("Đã tải " + employees.size()
-                            + " tài khoản nhân viên.");
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                    lblDataStatus.setText("Đã dừng tải danh sách nhân viên.");
-                } catch (ExecutionException ex) {
-                    Throwable cause = ex.getCause() == null ? ex : ex.getCause();
-                    lblDataStatus.setText("Không tải được dữ liệu: "
-                            + safeMessage(cause.getMessage()));
-                }
-            }
-        };
-        worker.execute();
-    }
-
-    private void updateSummary(Map<String, Object> summary) {
-        lblTotalValue.setText(count(summary.get("total_count")));
-        lblActiveValue.setText(count(summary.get("active_count")));
-        lblLockedValue.setText(count(summary.get("locked_count")));
-    }
-
-    private void updateStoreFilter(List<Map<String, Object>> stores) {
-        String current = (String) cboStore.getSelectedItem();
-        cboStore.removeAllItems();
-        cboStore.addItem("Tất cả cửa hàng");
-        for (Map<String, Object> store : stores) {
-            String name = text(store.get("store_name"));
-            cboStore.addItem(name);
-        }
-        if (current != null) cboStore.setSelectedItem(current);
-        if (cboStore.getSelectedIndex() < 0) cboStore.setSelectedIndex(0);
-    }
-
-    private void applyFilters() {
-        if (tblEmployees == null) return;
-        String query = txtSearch.getText().trim().toLowerCase(Locale.ROOT);
-        String role = roleCode((String) cboRole.getSelectedItem());
-        String store = (String) cboStore.getSelectedItem();
-        String status = statusCode((String) cboStatus.getSelectedItem());
-        tableModel.setRowCount(0);
-
-        for (Map<String, Object> employee : employees) {
-            String employeeStatus = text(employee.get("status"));
-            String employeeRole = text(employee.get("role"));
-            String storeName = text(employee.get("store_name"));
-            String searchable = String.join(" ",
-                    text(employee.get("employee_code")),
-                    text(employee.get("full_name")),
-                    text(employee.get("username")),
-                    text(employee.get("phone")),
-                    text(employee.get("email"))).toLowerCase(Locale.ROOT);
-
-            if (!query.isEmpty() && !searchable.contains(query)) continue;
-            if (!role.isEmpty() && !role.equalsIgnoreCase(employeeRole)) continue;
-            if (store != null && !"Tất cả cửa hàng".equals(store)
-                    && !store.equalsIgnoreCase(storeName)) continue;
-            if (!status.isEmpty() && !status.equalsIgnoreCase(employeeStatus)) continue;
-
-            tableModel.addRow(new Object[]{
-                employee.get("employee_id"),
-                text(employee.get("employee_code")),
-                text(employee.get("full_name")),
-                text(employee.get("username")),
-                roleLabel(employeeRole),
-                storeName,
-                text(employee.get("phone")),
-                text(employee.get("email")),
-                statusLabel(employeeStatus),
-                actionLabel(employeeStatus)
-            });
-        }
-        updateActionButtons();
-    }
-
-    private Map<String, Object> selectedEmployee() {
-        int viewRow = tblEmployees.getSelectedRow();
-        if (viewRow < 0) return null;
-        int modelRow = tblEmployees.convertRowIndexToModel(viewRow);
-        Object idValue = tableModel.getValueAt(modelRow, 0);
-        long selectedId = idValue instanceof Number n ? n.longValue() : -1L;
-        return employees.stream()
-                .filter(row -> row.get("employee_id") instanceof Number n
-                        && n.longValue() == selectedId)
-                .findFirst().orElse(null);
-    }
-
-    private void updateActionButtons() {
-        boolean selected = tblEmployees != null && tblEmployees.getSelectedRow() >= 0;
-        if (btnView != null) btnView.setEnabled(selected && canManage());
-        if (btnEdit != null) btnEdit.setEnabled(selected && canManage());
-        if (btnToggleStatus != null) {
-            Map<String, Object> employee = selected ? selectedEmployee() : null;
-            btnToggleStatus.setEnabled(employee != null && canManage()
-                    && !isCurrentEmployee(employee));
-            boolean locked = employee != null
-                    && "LOCKED".equalsIgnoreCase(text(employee.get("status")));
-            btnToggleStatus.setText(locked ? "Mở khóa tài khoản" : "Khóa tài khoản");
-            btnToggleStatus.setIcon(new NavIcon(locked ? "unlock" : "lock"));
-        }
-    }
-
-    private boolean canManage() {
-        return AppSession.isAuthenticated()
-                && "ADMIN".equalsIgnoreCase(AppSession.getRole());
-    }
-
-    private boolean isCurrentEmployee(Map<String, Object> employee) {
-        Object id = employee.get("employee_id");
-        return id instanceof Number number
-                && number.longValue() == AppSession.getEmployeeId();
-    }
-
-    private void setActionAvailability(boolean enabled) {
-        btnAdd.setEnabled(enabled);
-        btnRefresh.setEnabled(true);
-        btnView.setEnabled(false);
-        btnEdit.setEnabled(false);
-        btnToggleStatus.setEnabled(false);
-    }
-
-    private void clearRows() {
-        employees.clear();
-        tableModel.setRowCount(0);
-        lblTotalValue.setText("0");
-        lblActiveValue.setText("0");
-        lblLockedValue.setText("0");
-    }
-
-    private void openEmployeeForm(Map<String, Object> employee) {
-        if (!canManage()) {
-            JOptionPane.showMessageDialog(this,
-                    "Bạn không có quyền quản lý tài khoản nhân viên.",
-                    "Không đủ quyền", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        Window owner = javax.swing.SwingUtilities.getWindowAncestor(this);
-        EmployeeFormDialog dialog = new EmployeeFormDialog(
-                owner, employeeService, employee, this::refreshData);
-        dialog.setVisible(true);
-    }
-
-    private void viewSelectedEmployee() {
-        Map<String, Object> employee = selectedEmployee();
-        if (employee == null) return;
-        String details = "Mã nhân viên: " + text(employee.get("employee_code"))
-                + "\nHọ tên: " + text(employee.get("full_name"))
-                + "\nTên đăng nhập: " + text(employee.get("username"))
-                + "\nVai trò: " + roleLabel(text(employee.get("role")))
-                + "\nCửa hàng: " + text(employee.get("store_name"))
-                + "\nSố điện thoại: " + text(employee.get("phone"))
-                + "\nEmail: " + text(employee.get("email"))
-                + "\nTrạng thái: " + statusLabel(text(employee.get("status")));
-        JOptionPane.showMessageDialog(this, details,
-                "Thông tin nhân viên", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private void toggleSelectedStatus() {
-        Map<String, Object> employee = selectedEmployee();
-        if (employee == null) return;
-        String oldStatus = text(employee.get("status"));
-        String newStatus = "LOCKED".equalsIgnoreCase(oldStatus) ? "ACTIVE" : "LOCKED";
-        String action = "LOCKED".equals(newStatus) ? "khóa" : "mở khóa";
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Bạn có chắc muốn " + action + " tài khoản "
-                        + text(employee.get("full_name")) + "?",
-                "Xác nhận thay đổi trạng thái",
-                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (confirm != JOptionPane.YES_OPTION) return;
-
-        try {
-            employeeService.setStatus(number(employee.get("employee_id")), newStatus);
-            refreshData();
-        } catch (SQLException | IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Không thể cập nhật trạng thái", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private static String roleCode(String label) {
-        if (label == null || "Tất cả vai trò".equals(label)) return "";
-        return switch (label) {
-            case "Quản trị viên" -> "ADMIN";
-            case "Bán hàng" -> "SALES";
-            case "Kho" -> "WAREHOUSE";
-            case "Hậu mãi" -> "AFTERSALES";
-            default -> "";
-        };
-    }
-
-    private static String roleLabel(String role) {
-        return switch (role == null ? "" : role.toUpperCase(Locale.ROOT)) {
-            case "ADMIN" -> "Quản trị viên";
-            case "SALES" -> "Bán hàng";
-            case "WAREHOUSE" -> "Kho";
-            case "AFTERSALES" -> "Hậu mãi";
-            default -> "Chưa phân quyền";
-        };
-    }
-
-    private static String actionLabel(String status) {
-        return "LOCKED".equalsIgnoreCase(status)
-                ? "Xem     Sửa     Mở khóa" : "Xem     Sửa     Khóa";
-    }
-
-    private static String statusCode(String label) {
-        if (label == null || "Tất cả trạng thái".equals(label)) return "";
-        return "Đang hoạt động".equals(label) ? "ACTIVE" : "LOCKED";
-    }
-
-    private static String statusLabel(String status) {
-        return "LOCKED".equalsIgnoreCase(status) ? "Đang khóa" : "Đang hoạt động";
-    }
-
-    private static String text(Object value) {
-        return value == null || value.toString().isBlank() ? "—" : value.toString();
-    }
-
-    private static String count(Object value) {
-        if (value instanceof Number number) {
-            return java.text.NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"))
-                    .format(number.longValue());
-        }
-        return value == null ? "0" : value.toString();
-    }
-
-    private static long number(Object value) {
-        return value instanceof Number n ? n.longValue() : -1L;
-    }
-
-    private static String safeMessage(String message) {
-        if (message == null || message.isBlank()) return "Lỗi kết nối cơ sở dữ liệu.";
-        String flat = message.replaceAll("[\\r\\n\\t]+", " ").trim();
-        return flat.length() > 110 ? flat.substring(0, 110) + "…" : flat;
-    }
-
-
-    private JLabel lblTotalValue;
-    private JLabel lblActiveValue;
-    private JLabel lblLockedValue;
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -524,9 +174,9 @@ public class EmployeeManagementPanel extends JPanel {
 
         pnlMetrics = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         pnlMetrics.setOpaque(false);
-        pnlTotalCard = createMetricCard("Tổng nhân viên", "0", "employees", BLUE);
-        pnlActiveCard = createMetricCard("Đang hoạt động", "0", "active", GREEN);
-        pnlLockedCard = createMetricCard("Đang khóa", "0", "locked", RED);
+        pnlTotalCard = new JPanel(new BorderLayout());
+        pnlActiveCard = new JPanel(new BorderLayout());
+        pnlLockedCard = new JPanel(new BorderLayout());
         pnlMetrics.add(pnlTotalCard);
         pnlMetrics.add(pnlActiveCard);
         pnlMetrics.add(pnlLockedCard);
@@ -573,7 +223,7 @@ public class EmployeeManagementPanel extends JPanel {
 
         pnlTable = new JPanel(new BorderLayout());
         pnlTable.setBackground(Color.WHITE);
-        tblEmployees = new JTable(tableModel);
+        tblEmployees = new JTable();
         scrollTable = new JScrollPane(tblEmployees);
         scrollTable.setBorder(BorderFactory.createEmptyBorder());
         pnlTable.add(scrollTable, BorderLayout.CENTER);
@@ -594,16 +244,23 @@ public class EmployeeManagementPanel extends JPanel {
         add(scrollPanel, BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private JPanel createMetricCard(String title, String initialValue, String iconKey,
-            Color accent) {
-        JPanel card = new JPanel(new BorderLayout(10, 4));
+    private static void styleMetric(JPanel card, String title, String iconKey, Color accent) {
+        card.setLayout(new BorderLayout(10, 4));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UITheme.BORDER),
+                BorderFactory.createEmptyBorder(12, 14, 10, 14)));
+        card.setPreferredSize(new Dimension(220, 88));
+        card.setMinimumSize(new Dimension(160, 84));
         card.setBackground(Color.WHITE);
         JLabel icon = new JLabel(new MetricIcon(iconKey, accent));
         icon.setPreferredSize(new Dimension(38, 38));
         JLabel titleLabel = new JLabel(title);
         titleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         titleLabel.setForeground(UITheme.MUTED);
-        JLabel valueLabel = new JLabel(initialValue);
+        JLabel valueLabel = new JLabel("0");
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 23));
+        valueLabel.setForeground(accent);
+        valueLabel.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 0));
         card.add(icon, BorderLayout.WEST);
         JPanel textPanel = new JPanel();
         textPanel.setOpaque(false);
@@ -611,16 +268,7 @@ public class EmployeeManagementPanel extends JPanel {
         textPanel.add(titleLabel);
         textPanel.add(valueLabel);
         card.add(textPanel, BorderLayout.CENTER);
-        if ("Tổng nhân viên".equals(title)) lblTotalValue = valueLabel;
-        if ("Đang hoạt động".equals(title)) lblActiveValue = valueLabel;
-        if ("Đang khóa".equals(title)) lblLockedValue = valueLabel;
-        return card;
     }
-
-    private record LoadedData(
-            List<Map<String, Object>> employees,
-            Map<String, Object> summary,
-            List<Map<String, Object>> stores) { }
 
     private static final class ActionRenderer extends DefaultTableCellRenderer {
         @Override
