@@ -1,23 +1,23 @@
 package com.pcstore.ui.employee.dialog;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
 import javax.swing.JDialog;
 import javax.swing.WindowConstants;
 
-/** Thông tin nhân viên - design this dialog in NetBeans GUI Builder. */
+/** Giao diện thêm nhân viên trong NetBeans GUI Builder. */
 public class EmployeeFormDialog extends JDialog {
     public EmployeeFormDialog() {
         this((Window) null);
     }
 
     public EmployeeFormDialog(Window owner) {
-        super(owner, "Thông tin nhân viên", ModalityType.APPLICATION_MODAL);
+        super(owner, ModalityType.APPLICATION_MODAL);
         initComponents();
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(640, 420));
         setSize(820, 560);
+        btnLuu.setEnabled(false);
         setLocationRelativeTo(owner);
     }
 
@@ -74,7 +74,7 @@ public class EmployeeFormDialog extends JDialog {
         txtXacNhanMK = new javax.swing.JPasswordField();
         lblLuuYMK = new javax.swing.JLabel();
 
-        setTitle("Thêm nhân viên (EmployeeFormDialog)");
+        setTitle("Thêm nhân viên mới");
         setModal(true);
         setUndecorated(true);
         setResizable(false);
@@ -86,7 +86,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
         lblTitle.setForeground(new java.awt.Color(255, 255, 255));
-        lblTitle.setText("Thêm nhân viên (EmployeeFormDialog)");
+        lblTitle.setText("Thêm nhân viên mới");
         pnlHeader.add(lblTitle, java.awt.BorderLayout.CENTER);
 
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
@@ -125,7 +125,7 @@ public class EmployeeFormDialog extends JDialog {
         btnLuu.setBackground(new java.awt.Color(10, 33, 86));
         btnLuu.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnLuu.setForeground(new java.awt.Color(255, 255, 255));
-        btnLuu.setText("Lưu nhân viên");
+        btnLuu.setText("Tạo nhân viên");
         btnLuu.setBorderPainted(false);
         btnLuu.setOpaque(true);
         btnLuu.setPreferredSize(new java.awt.Dimension(136, 36));
@@ -156,7 +156,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrMaNV.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrMaNV.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrMaNV.setText("\" \"");
+        lblErrMaNV.setText(" ");
         lblErrMaNV.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlMaNV.add(lblErrMaNV, java.awt.BorderLayout.PAGE_END);
 
@@ -172,7 +172,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrMaNV1.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrMaNV1.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrMaNV1.setText("\" \"");
+        lblErrMaNV1.setText(" ");
         lblErrMaNV1.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlTrangThai.add(lblErrMaNV1, java.awt.BorderLayout.PAGE_END);
 
@@ -197,7 +197,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrHoten.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrHoten.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrHoten.setText("\" \"");
+        lblErrHoten.setText(" ");
         lblErrHoten.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlHoTen.add(lblErrHoten, java.awt.BorderLayout.PAGE_END);
 
@@ -208,7 +208,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblTendangnhap.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTendangnhap.setForeground(new java.awt.Color(15, 23, 42));
-        lblTendangnhap.setText("jLabel1");
+        lblTendangnhap.setText("Tên đăng nhập *");
         pnlTendangnhap.add(lblTendangnhap, java.awt.BorderLayout.PAGE_START);
 
         txtTenDangNhap.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
@@ -219,7 +219,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrMaNV3.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrMaNV3.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrMaNV3.setText("\" \"");
+        lblErrMaNV3.setText(" ");
         lblErrMaNV3.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlTendangnhap.add(lblErrMaNV3, java.awt.BorderLayout.PAGE_END);
 
@@ -241,7 +241,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrMaNV4.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrMaNV4.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrMaNV4.setText("\" \"");
+        lblErrMaNV4.setText(" ");
         lblErrMaNV4.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlEmail.add(lblErrMaNV4, java.awt.BorderLayout.PAGE_END);
 
@@ -257,7 +257,7 @@ public class EmployeeFormDialog extends JDialog {
         pnlSĐT.add(lblSĐT, java.awt.BorderLayout.PAGE_START);
 
         txtSĐT.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        txtSĐT.setText("0");
+        txtSĐT.setText("");
         txtSĐT.setToolTipText("Nhập số điện thoại");
         txtSĐT.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)), javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 10)));
         txtSĐT.setPreferredSize(new java.awt.Dimension(0, 36));
@@ -265,7 +265,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrMaNV5.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrMaNV5.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrMaNV5.setText("\" \"");
+        lblErrMaNV5.setText(" ");
         lblErrMaNV5.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlSĐT.add(lblErrMaNV5, java.awt.BorderLayout.PAGE_END);
 
@@ -281,11 +281,11 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrMaNV6.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrMaNV6.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrMaNV6.setText("\" \"");
+        lblErrMaNV6.setText(" ");
         lblErrMaNV6.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlVaitro.add(lblErrMaNV6, java.awt.BorderLayout.PAGE_END);
 
-        cboVaiTro.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cboVaiTro.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Quản trị viên", "Bán hàng", "Kho", "Hậu mãi" }));
         pnlVaitro.add(cboVaiTro, java.awt.BorderLayout.CENTER);
 
         pnlFormGrid.add(pnlVaitro);
@@ -301,7 +301,7 @@ public class EmployeeFormDialog extends JDialog {
 
         lblErrMaNV7.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblErrMaNV7.setForeground(new java.awt.Color(220, 38, 38));
-        lblErrMaNV7.setText("\" \"");
+        lblErrMaNV7.setText(" ");
         lblErrMaNV7.setPreferredSize(new java.awt.Dimension(0, 15));
         pnlCuahang.add(lblErrMaNV7, java.awt.BorderLayout.PAGE_END);
 
@@ -322,10 +322,10 @@ public class EmployeeFormDialog extends JDialog {
         pnlMK1.setOpaque(false);
         pnlMK1.setLayout(new java.awt.BorderLayout(0, 4));
 
-        lblMatKhau.setText("jLabel1");
+        lblMatKhau.setText("Mật khẩu *");
         pnlMK1.add(lblMatKhau, java.awt.BorderLayout.PAGE_START);
 
-        txtMatKhau.setText("jPasswordField1");
+        txtMatKhau.setText("");
         txtMatKhau.setPreferredSize(new java.awt.Dimension(0, 36));
         pnlMK1.add(txtMatKhau, java.awt.BorderLayout.CENTER);
 
@@ -334,10 +334,10 @@ public class EmployeeFormDialog extends JDialog {
         pnlMK2.setOpaque(false);
         pnlMK2.setLayout(new java.awt.BorderLayout(0, 4));
 
-        lblXacNhanMK.setText("jLabel1");
+        lblXacNhanMK.setText("Xác nhận mật khẩu *");
         pnlMK2.add(lblXacNhanMK, java.awt.BorderLayout.PAGE_START);
 
-        txtXacNhanMK.setText("jPasswordField1");
+        txtXacNhanMK.setText("");
         txtXacNhanMK.setPreferredSize(new java.awt.Dimension(0, 36));
         pnlMK2.add(txtXacNhanMK, java.awt.BorderLayout.CENTER);
 
@@ -358,7 +358,7 @@ public class EmployeeFormDialog extends JDialog {
 
     
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
-        dispose();        // TODO add your handling code here:
+        dispose();
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnHuyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHuyActionPerformed

@@ -65,6 +65,19 @@ public class MainForm extends JFrame {
 
     private void configureShell() {
         setTitle("PC STORE MANAGEMENT");
+        sidebarPanel.setBackground(UITheme.NAVY);
+        menuPanel.setBackground(UITheme.NAVY);
+        lblBrand.setForeground(Color.WHITE);
+        lblBrand.setIcon(new NavIcon("brand"));
+        lblBrand.setIconTextGap(10);
+        lblSubtitle.setForeground(new Color(190, 207, 235));
+        lblSectionOverview.setForeground(new Color(170, 190, 220));
+        lblSectionBusiness.setForeground(new Color(170, 190, 220));
+        lblSectionProducts.setForeground(new Color(170, 190, 220));
+        lblSectionWarehouse.setForeground(new Color(170, 190, 220));
+        lblSectionServices.setForeground(new Color(170, 190, 220));
+        lblSidebarFooter.setForeground(new Color(170, 190, 220));
+        lblPageTitle.setForeground(UITheme.TEXT);
         sidebarPanel.setBorder(BorderFactory.createEmptyBorder(18, 12, 14, 12));
         brandPanel.setBorder(BorderFactory.createEmptyBorder(4, 10, 2, 0));
         lblSubtitle.setBorder(BorderFactory.createEmptyBorder(0, 11, 22, 0));
@@ -82,11 +95,16 @@ public class MainForm extends JFrame {
         lblAvatar.setHorizontalAlignment(SwingConstants.CENTER);
         lblAvatar.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
         btnAccount.setFont(UITheme.FONT_BOLD);
+        btnAccount.setText("Tài khoản");
+        btnAccount.setIcon(new NavIcon("account"));
+        btnAccount.setIconTextGap(8);
         btnAccount.setForeground(UITheme.TEXT);
         btnAccount.setBackground(Color.WHITE);
         btnAccount.setFocusPainted(false);
         btnAccount.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         btnLogout.setFont(UITheme.FONT);
+        btnLogout.setIcon(new NavIcon("logout"));
+        btnLogout.setIconTextGap(7);
         btnLogout.setForeground(new Color(166, 55, 55));
         btnLogout.setBackground(Color.WHITE);
         btnLogout.setFocusPainted(false);
@@ -109,6 +127,7 @@ public class MainForm extends JFrame {
         configureNavButton("warrantyReturns", btnWarrantyReturns);
         configureNavButton("reports", btnReports);
         configureNavButton("employees", btnEmployees);
+        btnEmployees.setVisible("ADMIN".equalsIgnoreCase(AppSession.getRole()));
 
         btnAccount.addActionListener(e -> showAccountMenu(btnAccount));
         btnLogout.addActionListener(e -> logout());
@@ -180,7 +199,7 @@ public class MainForm extends JFrame {
         card.add(page, BorderLayout.CENTER);
 
         if (page.getComponentCount() == 0) {
-            JLabel hint = new JLabel("  " + owner + " • Mở " + sourcePath
+            JLabel hint = new JLabel("  " + owner + " | Mở " + sourcePath
                     + " để thiết kế trang này trong NetBeans Design.");
             hint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
             hint.setForeground(UITheme.MUTED);
@@ -206,6 +225,13 @@ public class MainForm extends JFrame {
      */
     public void showPage(String key) {
         if (key == null || !pageTitles.containsKey(key)) {
+            return;
+        }
+        if ("employees".equals(key)
+                && !"ADMIN".equalsIgnoreCase(AppSession.getRole())) {
+            JOptionPane.showMessageDialog(this,
+                    "Chỉ quản trị viên mới được truy cập chức năng quản lý nhân viên.",
+                    "Không đủ quyền", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -396,7 +422,7 @@ public class MainForm extends JFrame {
         menuScroll.setViewportView(menuPanel);
         sidebarPanel.add(menuScroll, java.awt.BorderLayout.CENTER);
         lblSidebarFooter.setForeground(new java.awt.Color(153, 171, 194));
-        lblSidebarFooter.setText("Java Swing  •  SQL Server");
+        lblSidebarFooter.setText("Java Swing | SQL Server");
         sidebarPanel.add(lblSidebarFooter, java.awt.BorderLayout.SOUTH);
 
         mainAreaPanel.setBackground(new java.awt.Color(246, 248, 251));
@@ -427,7 +453,7 @@ public class MainForm extends JFrame {
         lblRole.setText("Quản trị viên");
         userInfoPanel.add(lblRole);
         headerActionsPanel.add(userInfoPanel);
-        btnAccount.setText("Tài khoản  ▾");
+        btnAccount.setText("Tài khoản");
         headerActionsPanel.add(btnAccount);
         btnLogout.setText("Đăng xuất");
         headerActionsPanel.add(btnLogout);

@@ -3,6 +3,7 @@ package com.pcstore.ui.dashboard;
 import com.pcstore.config.AppSession;
 import com.pcstore.dao.DashboardDAO;
 import com.pcstore.ui.theme.UITheme;
+import com.pcstore.ui.theme.NavIcon;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -15,11 +16,15 @@ import java.awt.RenderingHints;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
+import java.text.ParseException;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,11 +33,17 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JOptionPane;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JSpinner;
+import javax.swing.JFormattedTextField;
 import javax.swing.SwingConstants;
+import javax.swing.SpinnerDateModel;
+import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
@@ -61,6 +72,11 @@ public class DashboardPanel extends JPanel {
     private JTable tblRecentOrders;
     private JTable tblLowStock;
     private RevenueChartPanel revenueChart;
+    private JSpinner dateFromPicker;
+    private JSpinner dateToPicker;
+    private JButton btnApplyRevenueRange;
+    private LocalDate selectedStartDate = LocalDate.now().minusDays(6);
+    private LocalDate selectedEndDate = LocalDate.now();
     private boolean loading;
     private boolean refreshQueued;
 
@@ -105,14 +121,19 @@ public class DashboardPanel extends JPanel {
 
         loading = true;
         btnRefresh.setEnabled(false);
-        lblDataStatus.setText("Đang cập nhật dữ liệu...");
+        setRevenueFilterEnabled(false);
+        LocalDate rangeStart = selectedStartDate;
+        LocalDate rangeEnd = selectedEndDate;
+        lblDataStatus.setText("Đang cập nhật dữ liệu doanh thu từ "
+                + rangeStart.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                + " đến " + rangeEnd.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + "...");
 
         SwingWorker<DashboardData, Void> worker = new SwingWorker<>() {
             @Override
             protected DashboardData doInBackground() throws Exception {
                 return new DashboardData(
                         dashboardDAO.findSummary(storeId),
-                        dashboardDAO.findRevenueLastSevenDays(storeId),
+                        dashboardDAO.findRevenueByDateRange(storeId, rangeStart, rangeEnd),
                         dashboardDAO.findRecentOrders(storeId),
                         dashboardDAO.findLowStockProducts(storeId));
             }
@@ -121,6 +142,7 @@ public class DashboardPanel extends JPanel {
             protected void done() {
                 loading = false;
                 btnRefresh.setEnabled(true);
+                setRevenueFilterEnabled(true);
                 try {
                     renderData(get());
                     lblDataStatus.setText("Cập nhật lúc "
@@ -184,8 +206,38 @@ public class DashboardPanel extends JPanel {
         styleSectionTitle(lblRevenueSectionTitle);
         styleSectionTitle(lblOrdersSectionTitle);
         styleSectionTitle(lblLowStockTitle);
+        lblHeading.setForeground(UITheme.TEXT);
+        lblSubtitle.setForeground(UITheme.MUTED);
+        lblRevenueTitle.setForeground(UITheme.TEXT);
+        lblOrdersTitle.setForeground(UITheme.TEXT);
+        lblProductsTitle.setForeground(UITheme.TEXT);
+        lblLowStockCardTitle.setForeground(UITheme.TEXT);
+        lblRevenueHint.setForeground(UITheme.MUTED);
+        lblOrdersHint.setForeground(UITheme.MUTED);
+        lblProductsHint.setForeground(UITheme.MUTED);
+        lblLowStockHint.setForeground(UITheme.MUTED);
+        lblRevenueTitle.setIcon(new NavIcon("money"));
+        lblOrdersTitle.setIcon(new NavIcon("orders"));
+        lblProductsTitle.setIcon(new NavIcon("products"));
+        lblLowStockCardTitle.setIcon(new NavIcon("inventory"));
+        lblRevenueTitle.setIconTextGap(8);
+        lblOrdersTitle.setIconTextGap(8);
+        lblProductsTitle.setIconTextGap(8);
+        lblLowStockCardTitle.setIconTextGap(8);
 
+        btnQuickOrder.setText("Tạo đơn hàng");
+        btnQuickProduct.setText("Thêm sản phẩm");
+        btnQuickImport.setText("Nhập kho");
+        btnRefresh.setText("");
         stylePrimaryButton(btnQuickOrder);
+        btnQuickOrder.setForeground(Color.WHITE);
+        btnQuickOrder.setBackground(BLUE);
+        btnQuickOrder.setIcon(new NavIcon("sales"));
+        btnQuickProduct.setIcon(new NavIcon("products"));
+        btnQuickImport.setIcon(new NavIcon("supplierImport"));
+        btnRefresh.setIcon(new NavIcon("refresh"));
+        btnViewOrders.setIcon(new NavIcon("orders"));
+        btnViewLowStock.setIcon(new NavIcon("inventory"));
         styleSecondaryButton(btnQuickProduct);
         styleSecondaryButton(btnQuickImport);
         styleSecondaryButton(btnRefresh);
@@ -194,12 +246,124 @@ public class DashboardPanel extends JPanel {
 
         lblDataStatus.setFont(new Font("Segoe UI", Font.PLAIN, 10));
         lblDataStatus.setForeground(UITheme.MUTED);
-        lblRevenueLegend.setForeground(UITheme.MUTED);
-        lblRevenueLegend.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        configureRevenueDateControls();
 
         pnlChartHost.setPreferredSize(new Dimension(900, 175));
         pnlRecentOrdersHost.setPreferredSize(new Dimension(900, 178));
         pnlLowStockHost.setPreferredSize(new Dimension(900, 178));
+    }
+
+    /**
+     * Date filters are installed at runtime so the chart remains a compact
+     * GUI Builder form while the date selection can be adjusted in Java.
+     */
+    private void configureRevenueDateControls() {
+        dateFromPicker = createDatePicker(selectedStartDate);
+        dateToPicker = createDatePicker(selectedEndDate);
+        btnApplyRevenueRange = new JButton("Áp dụng");
+
+        styleDatePicker(dateFromPicker);
+        styleDatePicker(dateToPicker);
+        styleSecondaryButton(btnApplyRevenueRange);
+        btnApplyRevenueRange.addActionListener(e -> applyRevenueDateRange());
+
+        lblRevenueLegend.setText("Doanh thu đã thanh toán");
+        lblRevenueLegend.setIcon(new NavIcon("money"));
+        lblRevenueLegend.setIconTextGap(5);
+        lblRevenueLegend.setForeground(UITheme.MUTED);
+        lblRevenueLegend.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+
+        JPanel rangePanel = new JPanel(new java.awt.FlowLayout(
+                java.awt.FlowLayout.RIGHT, 6, 0));
+        rangePanel.setOpaque(false);
+        JLabel lblFrom = new JLabel("Từ");
+        JLabel lblTo = new JLabel("Đến");
+        lblFrom.setForeground(UITheme.MUTED);
+        lblTo.setForeground(UITheme.MUTED);
+        lblFrom.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        lblTo.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+
+        rangePanel.add(lblRevenueLegend);
+        rangePanel.add(lblFrom);
+        rangePanel.add(dateFromPicker);
+        rangePanel.add(lblTo);
+        rangePanel.add(dateToPicker);
+        rangePanel.add(btnApplyRevenueRange);
+
+        pnlRevenueHeader.remove(lblRevenueLegend);
+        pnlRevenueHeader.add(rangePanel, BorderLayout.EAST);
+        pnlRevenueHeader.revalidate();
+        pnlRevenueHeader.repaint();
+    }
+
+    private static JSpinner createDatePicker(LocalDate initialDate) {
+        Date initial = Date.from(initialDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        JSpinner spinner = new JSpinner(new SpinnerDateModel(
+                initial, null, new Date(), Calendar.DAY_OF_MONTH));
+        spinner.setEditor(new JSpinner.DateEditor(spinner, "dd/MM/yyyy"));
+        spinner.setPreferredSize(new Dimension(100, 30));
+        return spinner;
+    }
+
+    private static void styleDatePicker(JSpinner spinner) {
+        spinner.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        JComponent editor = spinner.getEditor();
+        if (editor instanceof JSpinner.DateEditor dateEditor) {
+            JFormattedTextField field = dateEditor.getTextField();
+            field.setColumns(8);
+            field.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+            field.setForeground(UITheme.TEXT);
+            field.setBackground(Color.WHITE);
+            field.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(UITheme.BORDER),
+                    BorderFactory.createEmptyBorder(4, 6, 4, 6)));
+        }
+    }
+
+    private void applyRevenueDateRange() {
+        try {
+            dateFromPicker.commitEdit();
+            dateToPicker.commitEdit();
+
+            LocalDate from = ((Date) dateFromPicker.getValue()).toInstant()
+                    .atZone(ZoneId.systemDefault()).toLocalDate();
+            LocalDate to = ((Date) dateToPicker.getValue()).toInstant()
+                    .atZone(ZoneId.systemDefault()).toLocalDate();
+
+            if (from.isAfter(to)) {
+                JOptionPane.showMessageDialog(this,
+                        "Ngày bắt đầu không được sau ngày kết thúc.",
+                        "Khoảng thời gian không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (to.isAfter(LocalDate.now())) {
+                JOptionPane.showMessageDialog(this,
+                        "Không thể xem doanh thu của ngày trong tương lai.",
+                        "Ngày kết thúc không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            long days = ChronoUnit.DAYS.between(from, to) + 1;
+            if (days > 31) {
+                JOptionPane.showMessageDialog(this,
+                        "Biểu đồ chỉ hỗ trợ tối đa 31 ngày mỗi lần để bảo đảm dễ đọc.",
+                        "Khoảng thời gian quá dài", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            selectedStartDate = from;
+            selectedEndDate = to;
+            refreshData();
+        } catch (ParseException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Ngày nhập không hợp lệ. Vui lòng dùng định dạng dd/MM/yyyy.",
+                    "Ngày không hợp lệ", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void setRevenueFilterEnabled(boolean enabled) {
+        if (dateFromPicker != null) dateFromPicker.setEnabled(enabled);
+        if (dateToPicker != null) dateToPicker.setEnabled(enabled);
+        if (btnApplyRevenueRange != null) btnApplyRevenueRange.setEnabled(enabled);
     }
 
     /**
@@ -311,8 +475,9 @@ public class DashboardPanel extends JPanel {
         }
 
         List<RevenuePoint> points = new ArrayList<>();
-        for (int dayOffset = 6; dayOffset >= 0; dayOffset--) {
-            LocalDate date = LocalDate.now().minusDays(dayOffset);
+        for (LocalDate date = selectedStartDate;
+                !date.isAfter(selectedEndDate);
+                date = date.plusDays(1)) {
             points.add(new RevenuePoint(
                     date.format(CHART_DATE),
                     revenueByDate.getOrDefault(date, 0.0)));
@@ -351,15 +516,17 @@ public class DashboardPanel extends JPanel {
     }
 
     private static void stylePrimaryButton(JButton button) {
+        // BasicButtonUI paints the configured background/foreground consistently
+        // across Nimbus and other installed Look & Feels.
+        button.setUI(new BasicButtonUI());
         button.setFont(new Font("Segoe UI", Font.BOLD, 11));
         button.setForeground(Color.WHITE);
         button.setBackground(BLUE);
         button.setOpaque(true);
         button.setContentAreaFilled(true);
+        button.setBorderPainted(false);
         button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BLUE),
-                BorderFactory.createEmptyBorder(8, 11, 8, 11)));
+        button.setBorder(BorderFactory.createEmptyBorder(9, 13, 9, 13));
         button.setCursor(java.awt.Cursor.getPredefinedCursor(
                 java.awt.Cursor.HAND_CURSOR));
     }
@@ -575,13 +742,13 @@ public class DashboardPanel extends JPanel {
 
         pnlActions.setOpaque(false);
         pnlActions.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
-        btnQuickOrder.setText("＋ Tạo đơn hàng");
+        btnQuickOrder.setText("Tạo đơn hàng");
         pnlActions.add(btnQuickOrder);
-        btnQuickProduct.setText("＋ Thêm sản phẩm");
+        btnQuickProduct.setText("Thêm sản phẩm");
         pnlActions.add(btnQuickProduct);
-        btnQuickImport.setText("↓ Nhập kho");
+        btnQuickImport.setText("Nhập kho");
         pnlActions.add(btnQuickImport);
-        btnRefresh.setText("↻");
+        btnRefresh.setText("");
         btnRefresh.setToolTipText("Làm mới số liệu Dashboard");
         pnlActions.add(btnRefresh);
         pnlHeading.add(pnlActions, java.awt.BorderLayout.EAST);
@@ -640,7 +807,7 @@ public class DashboardPanel extends JPanel {
         pnlRevenueHeader.setLayout(new java.awt.BorderLayout());
         lblRevenueSectionTitle.setText("Doanh thu theo ngày");
         pnlRevenueHeader.add(lblRevenueSectionTitle, java.awt.BorderLayout.WEST);
-        lblRevenueLegend.setText("●  Doanh thu đã thanh toán  •  7 ngày gần nhất");
+        lblRevenueLegend.setText("Đã thanh toán");
         pnlRevenueHeader.add(lblRevenueLegend, java.awt.BorderLayout.EAST);
         pnlRevenueSection.add(pnlRevenueHeader, java.awt.BorderLayout.NORTH);
         pnlChartHost.setOpaque(false);
