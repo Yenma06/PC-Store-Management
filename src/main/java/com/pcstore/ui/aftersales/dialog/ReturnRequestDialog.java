@@ -23,7 +23,7 @@ public class ReturnRequestDialog extends JDialog {
         setMinimumSize(new Dimension(560, 380));
         M5View.styleDialog(pagePanel, pageTitle, requestContent, requestActions);
         M5View.stylePrimary(send);
-        request = new ReturnRequestView(this, false, order, requestType, reason, description,
+        request = new ReturnRequestView(this, order, requestType, reason, description,
                 status, cancel, send, find, customerName);
         pack();
         setLocationRelativeTo(owner);

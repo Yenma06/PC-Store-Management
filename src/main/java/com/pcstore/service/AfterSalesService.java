@@ -18,10 +18,6 @@ public class AfterSalesService {
         return dao.findStoreWarranties(employeeStore(), keyword == null ? "" : keyword.strip());
     }
 
-    public List<Map<String, Object>> customerWarranties() throws SQLException {
-        return dao.findCustomerWarranties(customerId());
-    }
-
     public List<Map<String, Object>> soldItems(String orderCode) throws SQLException {
         return dao.findSoldItems(employeeStore(), orderCode(orderCode));
     }
@@ -66,14 +62,6 @@ public class AfterSalesService {
         return code;
     }
 
-    public String createCustomerReturn(String orderCode, String reason) throws SQLException {
-        long id = customerId();
-        String code = newCode("DT-");
-        requireChanged(dao.insertCustomerReturn(id, orderCode(orderCode), code, requiredReason(reason)),
-                "Không tìm thấy đơn đã thanh toán của bạn.");
-        return code;
-    }
-
     public void decideReturn(long returnId, boolean approved, String note) throws SQLException {
         long storeId = employeeStore();
         if (returnId <= 0) throw new IllegalArgumentException("Mã yêu cầu đổi trả không hợp lệ.");
@@ -98,13 +86,6 @@ public class AfterSalesService {
             throw new SecurityException("Cần đăng nhập bằng tài khoản nhân viên của cửa hàng.");
         }
         return AppSession.getStoreId();
-    }
-
-    private static long customerId() {
-        if (!AppSession.isAuthenticated() || !AppSession.isCustomer() || AppSession.getCustomerId() <= 0) {
-            throw new SecurityException("Cần đăng nhập bằng tài khoản khách hàng.");
-        }
-        return AppSession.getCustomerId();
     }
 
     private static String orderCode(String code) {

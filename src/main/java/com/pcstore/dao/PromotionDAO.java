@@ -44,17 +44,6 @@ public class PromotionDAO {
                 """);
     }
 
-    public List<Map<String, Object>> findCustomerOffers() throws SQLException {
-        return JdbcExecutor.query("""
-                SELECT promotion_code, promotion_name, discount_type, discount_value,
-                       minimum_order_value, maximum_discount, start_at, end_at, note,
-                       CASE WHEN start_at > GETDATE() THEN N'UPCOMING' ELSE N'RUNNING' END AS promotion_phase
-                FROM dbo.promotions
-                WHERE status = N'ACTIVE' AND end_at >= GETDATE()
-                ORDER BY CASE WHEN start_at <= GETDATE() THEN 0 ELSE 1 END, start_at, promotion_id
-                """);
-    }
-
     public long insert(String code, String name, String type, BigDecimal value, BigDecimal minimum,
                        BigDecimal maximum, LocalDateTime start, LocalDateTime end, String note,
                        String status) throws SQLException {

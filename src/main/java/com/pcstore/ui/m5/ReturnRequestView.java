@@ -3,12 +3,12 @@ package com.pcstore.ui.m5;
 import com.pcstore.service.AfterSalesService;
 import javax.swing.*;
 
-/** Order-level return request shared by the employee and customer dialogs. */
+/** Order-level return request controller for employee store returns. */
 public final class ReturnRequestView {
     private final AfterSalesService service = new AfterSalesService();
     private String submittedCode;
 
-    public ReturnRequestView(JDialog owner, boolean customer, JTextField order, JComboBox<String> requestType,
+    public ReturnRequestView(JDialog owner, JTextField order, JComboBox<String> requestType,
                              JTextArea reason, JTextArea description,
                              JLabel status, JButton cancel, JButton send, JButton find, JLabel customerName) {
         owner.getRootPane().setDefaultButton(send);
@@ -37,8 +37,7 @@ public final class ReturnRequestView {
             }
             String message = requestMessage((String) requestType.getSelectedItem(), reason.getText(),
                     description.getText());
-            M5View.run(status, "Đang gửi yêu cầu…", () -> customer
-                    ? service.createCustomerReturn(code, message) : service.createStoreReturn(code, message), saved -> {
+            M5View.run(status, "Đang gửi yêu cầu…", () -> service.createStoreReturn(code, message), saved -> {
                         submittedCode = saved;
                         JOptionPane.showMessageDialog(owner, "Mã yêu cầu đổi trả: " + saved);
                         owner.dispose();

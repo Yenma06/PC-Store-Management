@@ -33,10 +33,6 @@ public class PromotionService {
         return promotionDAO.findActivePromotions();
     }
 
-    public List<Map<String, Object>> customerOffers() throws SQLException {
-        return promotionDAO.findCustomerOffers();
-    }
-
     public long savePromotion(Long id, PromotionInput input) throws SQLException {
         requireEmployee();
         String name = input.name() == null ? "" : input.name().strip();

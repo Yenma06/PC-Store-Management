@@ -43,12 +43,6 @@ public class AfterSalesDAO {
                 """, storeId, keyword, filter, filter, filter);
     }
 
-    public List<Map<String, Object>> findCustomerWarranties(long customerId) throws SQLException {
-        return JdbcExecutor.query(WARRANTY_LIST + """
-                WHERE o.customer_id = ? ORDER BY w.end_date, w.warranty_id
-                """, customerId);
-    }
-
     public List<Map<String, Object>> findSoldItems(long storeId, String orderCode) throws SQLException {
         return JdbcExecutor.query("""
                 SELECT i.order_item_id, o.order_code, p.sku, p.product_name, i.quantity
@@ -109,10 +103,6 @@ public class AfterSalesDAO {
 
     public int insertStoreReturn(long storeId, String orderCode, String code, String reason) throws SQLException {
         return JdbcExecutor.update(RETURN_INSERT + "AND o.store_id = ?", code, reason, orderCode, storeId);
-    }
-
-    public int insertCustomerReturn(long customerId, String orderCode, String code, String reason) throws SQLException {
-        return JdbcExecutor.update(RETURN_INSERT + "AND o.customer_id = ?", code, reason, orderCode, customerId);
     }
 
     public int decideReturn(long storeId, long returnId, String status, String note) throws SQLException {

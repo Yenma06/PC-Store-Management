@@ -8,9 +8,6 @@ import com.pcstore.ui.aftersales.dialog.WarrantyDetailDialog;
 import com.pcstore.ui.promotion.PromotionManagementPanel;
 import com.pcstore.ui.promotion.dialog.PromotionFormDialog;
 import com.pcstore.ui.report.ReportsPanel;
-import com.pcstore.ui.storefront.CustomerPromotionPanel;
-import com.pcstore.ui.storefront.CustomerReturnRequestDialog;
-import com.pcstore.ui.storefront.CustomerWarrantyPanel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -26,7 +23,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-/** NetBeans Run File entry point for the five M5 panels and five dialogs. */
+/** NetBeans Run File entry point for the three M5 panels and four dialogs. */
 public final class M5Preview {
     private M5Preview() { }
 
@@ -52,8 +49,6 @@ public final class M5Preview {
         screens.addTab("Khuyến mãi và voucher", new PromotionManagementPanel());
         screens.addTab("Bảo hành và đổi trả", new WarrantyReturnPanel());
         screens.addTab("Báo cáo doanh thu", new ReportsPanel());
-        screens.addTab("Ưu đãi phía khách", new CustomerPromotionPanel());
-        screens.addTab("Bảo hành phía khách", new CustomerWarrantyPanel());
         window.add(screens, BorderLayout.CENTER);
         window.add(dialogChooser(window), BorderLayout.SOUTH);
         window.setLocationRelativeTo(null);
@@ -74,8 +69,7 @@ public final class M5Preview {
             new PreviewDialog("Tạo yêu cầu đổi trả", () -> new ReturnRequestDialog(owner)),
             new PreviewDialog("Chi tiết đổi trả", () -> new ReturnDetailDialog(owner, Map.of(
                     "return_id", 1L, "return_code", "DT-MẪU", "order_code", "ĐH-MẪU",
-                    "customer_name", "Khách hàng mẫu", "status", "PENDING", "reason", "Yêu cầu mẫu"))),
-            new PreviewDialog("Gửi yêu cầu đổi trả phía khách", () -> new CustomerReturnRequestDialog(owner, true))
+                    "customer_name", "Khách hàng mẫu", "status", "PENDING", "reason", "Yêu cầu mẫu")))
         });
         JButton open = new JButton("Mở");
         open.addActionListener(event -> {
