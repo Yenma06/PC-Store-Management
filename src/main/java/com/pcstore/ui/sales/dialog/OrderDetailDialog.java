@@ -31,8 +31,14 @@ public class OrderDetailDialog extends javax.swing.JDialog {
         }
         SalesUi.table(tblItems);
         OrderItemsTable.show(tblItems, List.of());
-        // Cancelling must give stock back, and only M4's InventoryService may write inventory.
         btnCancelOrder.setVisible(false);
+        btnCancelOrder.addActionListener(e -> {
+            String current = order.orderStatus();
+            change("Hủy đơn này và hoàn hàng về kho? Không thể hoàn tác.", () -> {
+                salesService.cancelOrder(orderId, current);
+                return null;
+            });
+        });
         btnClose.addActionListener(e -> dispose());
         btnInvoice.addActionListener(e -> new InvoiceDialog(this, orderId).setVisible(true));
         btnMarkPaid.addActionListener(e -> change(
@@ -93,6 +99,7 @@ public class OrderDetailDialog extends javax.swing.JDialog {
         String next = SalesService.nextStatus(order.orderStatus());
         btnAdvance.setVisible(next != null);
         if (next != null) btnAdvance.setText("Chuyển: " + SalesUi.orderStatus(next));
+        btnCancelOrder.setVisible(SalesService.canCancel(order.orderStatus()));
         btnMarkPaid.setVisible("UNPAID".equals(d.paymentStatus()) && !"CANCELLED".equals(order.orderStatus()));
     }
 

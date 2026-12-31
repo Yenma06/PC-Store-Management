@@ -75,4 +75,22 @@ public class InventoryService {
             }
         }
     }
+
+    /**
+     * Gives stock back when M3 cancels an order, inside M3's transaction.
+     * M3 guarantees that one order is cancelled only once.
+     */
+    public void restoreForCancel(Connection connection, long storeId, long productId, int quantity)
+            throws SQLException {
+        if (quantity <= 0) throw new IllegalArgumentException("Số lượng hoàn kho phải lớn hơn 0.");
+        lockAndReadQuantity(connection, storeId, productId);
+        String sql = "UPDATE dbo.inventory SET quantity=quantity+?, updated_at=SYSDATETIME() "
+                + "WHERE store_id=? AND product_id=?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, quantity);
+            statement.setLong(2, storeId);
+            statement.setLong(3, productId);
+            statement.executeUpdate();
+        }
+    }
 }

@@ -94,6 +94,13 @@ public class SalesOrderDAO {
         return rows.isEmpty() ? "" : String.valueOf(rows.get(0).get("store_name"));
     }
 
+    /** Product ids and quantities of an order, by product, inside the caller's transaction. */
+    public List<Map<String, Object>> findItemQuantities(Connection connection, long orderId) throws SQLException {
+        return JdbcExecutor.query(connection,
+                "SELECT product_id,quantity FROM dbo.sales_order_items WHERE order_id=? ORDER BY product_id",
+                orderId);
+    }
+
     /** Products the POS can offer: SELLING, with the stock of this store only. */
     public List<Map<String, Object>> findSellableProducts(long storeId) throws SQLException {
         return JdbcExecutor.query(

@@ -176,6 +176,30 @@ public class SalesService {
         if (!changed) throw staleOrder();
     }
 
+    /** Only an order that has not been completed can be cancelled; returns belong to M5. */
+    public static boolean canCancel(String orderStatus) {
+        return "PENDING".equals(orderStatus) || "DELIVERING".equals(orderStatus);
+    }
+
+    /** Cancels the order, refunds a paid one and returns its stock, all in one transaction. */
+    public void cancelOrder(long orderId, String currentStatus) throws SQLException {
+        requireSession();
+        if (!canCancel(currentStatus)) throw new IllegalArgumentException("Không thể hủy đơn hàng đã kết thúc.");
+        long storeId = AppSession.getStoreId();
+        JdbcExecutor.inTransaction(connection -> {
+            salesOrderDAO.updatePaymentStatus(connection, orderId, storeId, "PAID", "REFUNDED");
+            // Fails for the second of two simultaneous cancellations, so stock is returned once.
+            if (!salesOrderDAO.updateOrderStatus(connection, orderId, storeId, currentStatus, "CANCELLED")) {
+                throw staleOrder();
+            }
+            for (Map<String, Object> item : salesOrderDAO.findItemQuantities(connection, orderId)) {
+                inventoryService.restoreForCancel(connection, storeId,
+                        ((Number) item.get("product_id")).longValue(), ((Number) item.get("quantity")).intValue());
+            }
+            return null;
+        });
+    }
+
     private static SQLException staleOrder() {
         return new SQLException("Đơn hàng vừa được thay đổi ở nơi khác. Vui lòng tải lại.");
     }
