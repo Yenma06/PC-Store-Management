@@ -16,14 +16,17 @@ public final class EmployeeService {
     private final EmployeeDAO employeeDAO = new EmployeeDAO();
 
     public List<Map<String, Object>> findAll() throws SQLException {
+        requireAdmin();
         return employeeDAO.findAll();
     }
 
     public Map<String, Object> findSummary() throws SQLException {
+        requireAdmin();
         return employeeDAO.findSummary();
     }
 
     public List<Map<String, Object>> findStores() throws SQLException {
+        requireAdmin();
         return employeeDAO.findStores();
     }
 
@@ -92,6 +95,7 @@ public final class EmployeeService {
     }
 
     public void setStatus(long employeeId, String status) throws SQLException {
+        requireAdmin();
         if (employeeId <= 0 || !STATUSES.contains(status)) {
             throw new IllegalArgumentException("Thông tin trạng thái nhân viên không hợp lệ.");
         }

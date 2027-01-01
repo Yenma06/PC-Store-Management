@@ -4,9 +4,21 @@ import java.awt.Dimension;
 import java.awt.Window;
 import javax.swing.JDialog;
 import javax.swing.WindowConstants;
+import com.pcstore.config.AppSession;
+import com.pcstore.service.EmployeeService;
+import com.pcstore.ui.UiTask;
+import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
+import javax.swing.*;
+import javax.swing.DefaultComboBoxModel;
 
 /** Giao diện thêm nhân viên trong NetBeans GUI Builder. */
 public class EmployeeFormDialog extends JDialog {
+    private long editingId;
     public EmployeeFormDialog() {
         this((Window) null);
     }
@@ -20,6 +32,23 @@ public class EmployeeFormDialog extends JDialog {
         btnLuu.setEnabled(false);
         setLocationRelativeTo(owner);
     }
+    public EmployeeFormDialog(Window owner, Map<String,Object> row) {
+    this(owner);
+    editingId = ((Number) row.get("employee_id")).longValue();
+    txtMaNV.setText(Objects.toString(row.get("employee_code"), ""));
+    txtMaNV.setEditable(false);
+    txtHoTen.setText(Objects.toString(row.get("full_name"), ""));
+    txtTenDangNhap.setText(Objects.toString(row.get("username"), ""));
+    txtEmail.setText(Objects.toString(row.get("email"), ""));
+    txtSĐT.setText(Objects.toString(row.get("phone"), ""));
+    cboTrangThai.setModel(new DefaultComboBoxModel<>(
+            new String[]{"Đang hoạt động", "Đang khóa"}));
+    cboTrangThai.setSelectedIndex(
+            "LOCKED".equals(row.get("status")) ? 1 : 0);
+    long storeId = row.get("store_id") instanceof Number n
+            ? n.longValue() : -1L;
+    prepare(Objects.toString(row.get("role"), ""), storeId);
+}
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -356,7 +385,66 @@ public class EmployeeFormDialog extends JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    
+    private final EmployeeService service = new EmployeeService();
+    private final EmployeeOptions options = new EmployeeOptions();
+    private boolean saved;
+    public boolean isSaved() { return saved; }
+    private void prepare(String role, long storeId) {
+    cboTrangThai.setModel(new DefaultComboBoxModel<>(new String[]{"Đang hoạt động"}));
+    cboTrangThai.setEnabled(false);
+    prepare("SALES", AppSession.getStoreId());
+    cboCuaHang.removeAllItems();
+    cboVaiTro.setEnabled(false);
+    cboCuaHang.setEnabled(false);
+    btnLuu.addActionListener(e -> saveEmployee());
+    addWindowListener(new java.awt.event.WindowAdapter() {
+        @Override public void windowOpened(java.awt.event.WindowEvent e) {
+            btnLuu.setEnabled(true);
+            UiTask.load(btnLuu, service::findStores, rows -> {
+                options.fill(cboVaiTro, cboCuaHang, rows, role, storeId);
+                cboVaiTro.setEnabled(true);
+                cboCuaHang.setEnabled(true);
+                btnLuu.setEnabled(!rows.isEmpty());
+                if (rows.isEmpty()) JOptionPane.showMessageDialog(
+                        btnLuu, "Chưa có cửa hàng đang hoạt động.");
+            });
+        }
+    });
+}
+
+    private void finishSave() {
+        saved = true;
+        dispose();
+    }
+
+    private void saveEmployee() {
+    String code = txtMaNV.getText(), name = txtHoTen.getText();
+    String login = txtTenDangNhap.getText(), email = txtEmail.getText();
+    String phone = txtSĐT.getText(), role = options.role(cboVaiTro);
+    long store = options.store(cboCuaHang);
+    if (store <= 0 || role.isBlank()) {
+        JOptionPane.showMessageDialog(this, "Hãy chọn vai trò và cửa hàng.");
+        return;
+    }
+    char[] pass = txtMatKhau.getPassword(), confirm = txtXacNhanMK.getPassword();
+    boolean match = Arrays.equals(pass, confirm);
+    Arrays.fill(confirm, '\0');
+    if (!match || pass.length < 8) {
+        Arrays.fill(pass, '\0');
+        JOptionPane.showMessageDialog(this, "Mật khẩu phải có ít nhất 8 ký tự và khớp xác nhận.");
+        return;
+    }
+    txtMatKhau.setText("");
+    txtXacNhanMK.setText("");
+    UiTask.run(this, btnLuu, () -> {
+        try {
+            service.create(code, name, login, email, phone, role, store, pass);
+            return true;
+        } finally {
+            Arrays.fill(pass, '\0');
+        }
+    }, ok -> finishSave());
+}
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         dispose();
     }//GEN-LAST:event_btnCloseActionPerformed

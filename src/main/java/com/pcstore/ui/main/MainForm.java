@@ -51,6 +51,7 @@ public class MainForm extends JFrame {
     private final Map<String, JButton> navigationButtons = new LinkedHashMap<>();
     private final Map<String, String> pageTitles = new LinkedHashMap<>();
     private DashboardPanel dashboardPanel;
+    private EmployeeManagementPanel employeePanel;
 
     public MainForm() {
         initComponents();
@@ -147,11 +148,12 @@ public class MainForm extends JFrame {
     private void registerPages() {
         workspacePanel.removeAll();
         dashboardPanel = new DashboardPanel(this::showPage);
-
+ 
         addPage("dashboard", "Tổng quan", dashboardPanel, "M1",
                 "dashboard/DashboardPanel.java");
+        employeePanel = new EmployeeManagementPanel();
         addPage("employees", "Quản lý nhân viên",
-                new EmployeeManagementPanel(), "M1",
+                employeePanel, "M1",
                 "employee/EmployeeManagementPanel.java");
         addPage("products", "Quản lý sản phẩm",
                 new ProductManagementPanel(), "M2",
@@ -236,6 +238,7 @@ public class MainForm extends JFrame {
         }
 
         ((CardLayout) workspacePanel.getLayout()).show(workspacePanel, key);
+        if ("employees".equals(key)) employeePanel.refreshData();
         lblPageTitle.setText(pageTitles.get(key));
         navigationButtons.forEach((id, button) ->
                 UITheme.styleNavButton(button, id.equals(key)));
@@ -303,6 +306,7 @@ public class MainForm extends JFrame {
         return (parts[parts.length - 2].substring(0, 1)
                 + parts[parts.length - 1].substring(0, 1)).toUpperCase();
     }
+    
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents

@@ -23,6 +23,18 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import com.pcstore.config.AppSession;
+import com.pcstore.service.EmployeeService;
+import com.pcstore.ui.UiTask;
+import com.pcstore.ui.employee.dialog.EmployeeFormDialog;
+import com.pcstore.ui.employee.dialog.EmployeeEditDialog;
+import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
+import javax.swing.*;
 
 /** Giao diện quản lý nhân viên của M1. */
 public class EmployeeManagementPanel extends JPanel {
@@ -43,6 +55,7 @@ public class EmployeeManagementPanel extends JPanel {
         initComponents();
         setName("EmployeeManagementPanel");
         stylePanel();
+        wireActions();
     }
 
     private void stylePanel() {
@@ -60,9 +73,9 @@ public class EmployeeManagementPanel extends JPanel {
         lblSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblSubtitle.setForeground(UITheme.MUTED);
 
-        styleMetric(pnlTotalCard, "Tổng nhân viên", "employees", BLUE);
-        styleMetric(pnlActiveCard, "Đang hoạt động", "active", GREEN);
-        styleMetric(pnlLockedCard, "Đang khóa", "locked", RED);
+        totalValue = styleMetric(pnlTotalCard, "Tổng nhân viên", "employees", BLUE);
+        activeValue = styleMetric(pnlActiveCard, "Đang hoạt động", "active", GREEN);
+        lockedValue = styleMetric(pnlLockedCard, "Đang khóa", "locked", RED);
 
         styleButton(btnAdd, BLUE, Color.WHITE, true);
         styleButton(btnRefresh, Color.WHITE, UITheme.TEXT, false);
@@ -113,16 +126,16 @@ public class EmployeeManagementPanel extends JPanel {
 
         lblDataStatus.setForeground(UITheme.MUTED);
         lblDataStatus.setFont(new Font("Segoe UI", Font.PLAIN, 10));
-        lblDataStatus.setText("Chỉ hiển thị giao diện quản lý nhân viên.");
-        btnAdd.setEnabled(false);
-        btnRefresh.setEnabled(false);
-        btnView.setEnabled(false);
-        btnEdit.setEnabled(false);
-        btnToggleStatus.setEnabled(false);
-        txtSearch.setEnabled(false);
-        cboRole.setEnabled(false);
-        cboStore.setEnabled(false);
-        cboStatus.setEnabled(false);
+//        lblDataStatus.setText("Chỉ hiển thị giao diện quản lý nhân viên.");
+//        btnAdd.setEnabled(false);
+//        btnRefresh.setEnabled(false);
+//        btnView.setEnabled(false);
+//        btnEdit.setEnabled(false);
+//        btnToggleStatus.setEnabled(false);
+//        txtSearch.setEnabled(false);
+//        cboRole.setEnabled(false);
+//        cboStore.setEnabled(false);
+//        cboStatus.setEnabled(false);
     }
 
     private static void styleButton(
@@ -149,102 +162,136 @@ public class EmployeeManagementPanel extends JPanel {
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout());
-        setBackground(UITheme.WORKSPACE);
 
-        pnlContent = new JPanel();
+        scrollPanel = new javax.swing.JScrollPane();
+        pnlContent = new javax.swing.JPanel();
+        pnlHeading = new javax.swing.JPanel();
+        pnlHeadingText = new javax.swing.JPanel();
+        lblHeading = new javax.swing.JLabel();
+        lblSubtitle = new javax.swing.JLabel();
+        btnAdd = new javax.swing.JButton();
+        pnlMetrics = new javax.swing.JPanel();
+        pnlTotalCard = new javax.swing.JPanel();
+        pnlActiveCard = new javax.swing.JPanel();
+        pnlLockedCard = new javax.swing.JPanel();
+        pnlFilters = new javax.swing.JPanel();
+        pnlFilterControls = new javax.swing.JPanel();
+        txtSearch = new javax.swing.JTextField();
+        cboRole = new javax.swing.JComboBox<>();
+        cboStore = new javax.swing.JComboBox<>();
+        cboStatus = new javax.swing.JComboBox<>();
+        pnlRowActions = new javax.swing.JPanel();
+        btnRefresh = new javax.swing.JButton();
+        btnView = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnToggleStatus = new javax.swing.JButton();
+        pnlTable = new javax.swing.JPanel();
+        scrollTable = new javax.swing.JScrollPane();
+        tblEmployees = new javax.swing.JTable();
+        pnlFooter = new javax.swing.JPanel();
+        lblDataStatus = new javax.swing.JLabel();
+
+        setBackground(new java.awt.Color(246, 248, 251));
+        setLayout(new java.awt.BorderLayout());
+
         pnlContent.setOpaque(false);
-        pnlContent.setLayout(new BoxLayout(pnlContent, BoxLayout.Y_AXIS));
+        pnlContent.setLayout(new javax.swing.BoxLayout(pnlContent, javax.swing.BoxLayout.Y_AXIS));
 
-        pnlHeading = new JPanel(new BorderLayout(12, 4));
         pnlHeading.setOpaque(false);
-        pnlHeadingText = new JPanel();
+        pnlHeading.setLayout(new java.awt.BorderLayout());
+
         pnlHeadingText.setOpaque(false);
-        pnlHeadingText.setLayout(new BoxLayout(pnlHeadingText, BoxLayout.Y_AXIS));
-        lblHeading = new JLabel("Quản lý nhân viên");
-        lblSubtitle = new JLabel("Quản trị tài khoản, vai trò và quyền truy cập hệ thống");
+        pnlHeadingText.setLayout(new javax.swing.BoxLayout(pnlHeadingText, javax.swing.BoxLayout.Y_AXIS));
+
+        lblHeading.setText("Quản lý nhân viên");
+        lblHeading.setForeground(new java.awt.Color(35, 47, 62));
+        lblHeading.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
         pnlHeadingText.add(lblHeading);
+
+        lblSubtitle.setText("Quản trị tài khoản, vai trò và quyền truy cập hệ thống");
+        lblSubtitle.setForeground(new java.awt.Color(111, 125, 144));
         pnlHeadingText.add(lblSubtitle);
-        btnAdd = new JButton("Thêm nhân viên");
-        btnAdd.setIcon(new NavIcon("add"));
-        pnlHeading.add(pnlHeadingText, BorderLayout.CENTER);
-        pnlHeading.add(btnAdd, BorderLayout.EAST);
+
+        pnlHeading.add(pnlHeadingText, java.awt.BorderLayout.CENTER);
+
+        btnAdd.setText("Thêm nhân viên");
+        pnlHeading.add(btnAdd, java.awt.BorderLayout.EAST);
+
         pnlContent.add(pnlHeading);
-        pnlContent.add(Box.createVerticalStrut(14));
 
-        pnlMetrics = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         pnlMetrics.setOpaque(false);
-        pnlTotalCard = new JPanel(new BorderLayout());
-        pnlActiveCard = new JPanel(new BorderLayout());
-        pnlLockedCard = new JPanel(new BorderLayout());
-        pnlMetrics.add(pnlTotalCard);
-        pnlMetrics.add(pnlActiveCard);
-        pnlMetrics.add(pnlLockedCard);
-        pnlContent.add(pnlMetrics);
-        pnlContent.add(Box.createVerticalStrut(14));
+        pnlMetrics.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
 
-        pnlFilters = new JPanel(new BorderLayout(10, 0));
-        pnlFilters.setBackground(Color.WHITE);
-        pnlFilterControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        pnlTotalCard.setBackground(new java.awt.Color(255, 255, 255));
+        pnlTotalCard.setLayout(new java.awt.BorderLayout());
+        pnlMetrics.add(pnlTotalCard);
+
+        pnlActiveCard.setBackground(new java.awt.Color(255, 255, 255));
+        pnlActiveCard.setLayout(new java.awt.BorderLayout());
+        pnlMetrics.add(pnlActiveCard);
+
+        pnlLockedCard.setBackground(new java.awt.Color(255, 255, 255));
+        pnlLockedCard.setLayout(new java.awt.BorderLayout());
+        pnlMetrics.add(pnlLockedCard);
+
+        pnlContent.add(pnlMetrics);
+
+        pnlFilters.setBackground(new java.awt.Color(255, 255, 255));
+        pnlFilters.setLayout(new java.awt.BorderLayout());
+
         pnlFilterControls.setOpaque(false);
-        txtSearch = new JTextField();
+        pnlFilterControls.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
         txtSearch.setToolTipText("Tìm mã NV, tên, username, số điện thoại hoặc email");
-        txtSearch.setPreferredSize(new Dimension(245, 36));
-        cboRole = new JComboBox<>(new String[]{
-            "Tất cả vai trò", "Quản trị viên", "Bán hàng", "Kho", "Hậu mãi"
-        });
-        cboStore = new JComboBox<>(new String[]{"Tất cả cửa hàng"});
-        cboStatus = new JComboBox<>(new String[]{
-            "Tất cả trạng thái", "Đang hoạt động", "Đang khóa"
-        });
         pnlFilterControls.add(txtSearch);
         pnlFilterControls.add(cboRole);
         pnlFilterControls.add(cboStore);
         pnlFilterControls.add(cboStatus);
 
-        pnlRowActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        pnlFilters.add(pnlFilterControls, java.awt.BorderLayout.CENTER);
+
         pnlRowActions.setOpaque(false);
-        btnRefresh = new JButton("Làm mới");
-        btnRefresh.setIcon(new NavIcon("refresh"));
-        btnView = new JButton("Xem");
-        btnView.setIcon(new NavIcon("eye"));
-        btnEdit = new JButton("Sửa");
-        btnEdit.setIcon(new NavIcon("edit"));
-        btnToggleStatus = new JButton("Khóa tài khoản");
-        btnToggleStatus.setIcon(new NavIcon("lock"));
+        pnlRowActions.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+
+        btnRefresh.setText("Làm mới");
         pnlRowActions.add(btnRefresh);
+
+        btnView.setText("Xem");
         pnlRowActions.add(btnView);
+
+        btnEdit.setText("Sửa");
         pnlRowActions.add(btnEdit);
+
+        btnToggleStatus.setText("Khóa tài khoản");
         pnlRowActions.add(btnToggleStatus);
-        pnlFilters.add(pnlFilterControls, BorderLayout.CENTER);
-        pnlFilters.add(pnlRowActions, BorderLayout.EAST);
+
+        pnlFilters.add(pnlRowActions, java.awt.BorderLayout.EAST);
+
         pnlContent.add(pnlFilters);
-        pnlContent.add(Box.createVerticalStrut(12));
 
-        pnlTable = new JPanel(new BorderLayout());
-        pnlTable.setBackground(Color.WHITE);
-        tblEmployees = new JTable();
-        scrollTable = new JScrollPane(tblEmployees);
-        scrollTable.setBorder(BorderFactory.createEmptyBorder());
-        pnlTable.add(scrollTable, BorderLayout.CENTER);
+        pnlTable.setBackground(new java.awt.Color(255, 255, 255));
+        pnlTable.setLayout(new java.awt.BorderLayout());
+
+        scrollTable.setViewportView(tblEmployees);
+
+        pnlTable.add(scrollTable, java.awt.BorderLayout.CENTER);
+
         pnlContent.add(pnlTable);
-        pnlContent.add(Box.createVerticalStrut(8));
 
-        pnlFooter = new JPanel(new BorderLayout());
         pnlFooter.setOpaque(false);
-        lblDataStatus = new JLabel("Chưa tải dữ liệu.");
-        pnlFooter.add(lblDataStatus, BorderLayout.WEST);
+        pnlFooter.setLayout(new java.awt.BorderLayout());
+
+        lblDataStatus.setText("Chưa tải dữ liệu.");
+        pnlFooter.add(lblDataStatus, java.awt.BorderLayout.WEST);
+
         pnlContent.add(pnlFooter);
 
-        scrollPanel = new JScrollPane(pnlContent);
-        scrollPanel.setBorder(null);
-        scrollPanel.getVerticalScrollBar().setUnitIncrement(16);
-        scrollPanel.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        add(scrollPanel, BorderLayout.CENTER);
+        scrollPanel.setViewportView(pnlContent);
+
+        add(scrollPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private static void styleMetric(JPanel card, String title, String iconKey, Color accent) {
+    private static JLabel styleMetric(JPanel card, String title, String iconKey, Color accent) {
         card.setLayout(new BorderLayout(10, 4));
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UITheme.BORDER),
@@ -268,7 +315,15 @@ public class EmployeeManagementPanel extends JPanel {
         textPanel.add(titleLabel);
         textPanel.add(valueLabel);
         card.add(textPanel, BorderLayout.CENTER);
+        return valueLabel;
     }
+    private JLabel totalValue, activeValue, lockedValue;
+    private final EmployeeService service = new EmployeeService();
+    private List<Map<String,Object>> employees = List.of();
+    private final List<Map<String,Object>> shown = new ArrayList<>();
+    private boolean loading;
+
+    private static final String[] ROLE_CODES = {"", "ADMIN", "SALES", "WAREHOUSE", "AFTERSALES"};
 
     private static final class ActionRenderer extends DefaultTableCellRenderer {
         @Override
@@ -350,34 +405,180 @@ public class EmployeeManagementPanel extends JPanel {
             }
         }
     }
+    private boolean admin() {
+    return AppSession.isAuthenticated() && "ADMIN".equals(AppSession.getRole());
+}
+
+    private void ready(boolean enabled) {
+        boolean use = enabled && admin();
+        btnAdd.setEnabled(use);
+        txtSearch.setEnabled(use);
+        cboRole.setEnabled(use);
+        cboStatus.setEnabled(use);
+        cboStore.setEnabled(use);
+        tblEmployees.setEnabled(use);
+        boolean selected = use && tblEmployees.getSelectedRow() >= 0;
+        btnView.setEnabled(selected);
+        btnEdit.setEnabled(selected);
+        btnToggleStatus.setEnabled(selected);
+        btnToggleStatus.setText(selected && "LOCKED".equals(selectedRow().get("status"))
+                ? "Mở khóa" : "Khóa tài khoản");
+    }
+
+    public void refreshData() {
+        if (!admin() || !btnRefresh.isEnabled() || loading) return;
+        ready(false);
+        lblDataStatus.setText("Nếu tải lỗi, bấm Làm mới để thử lại.");
+        UiTask.run(this, btnRefresh, service::findAll, rows -> {
+            if (!admin()) return;
+            employees = rows;
+            long active = rows.stream().filter(r -> "ACTIVE".equals(r.get("status"))).count();
+            totalValue.setText(String.valueOf(rows.size()));
+            activeValue.setText(String.valueOf(active));
+            lockedValue.setText(String.valueOf(rows.size() - active));
+            var oldStore = cboStore.getSelectedItem();
+            loading = true;
+            cboStore.removeAllItems();
+            cboStore.addItem("Tất cả cửa hàng");
+            rows.stream().map(r -> text(r, "store_name")).distinct().sorted()
+                    .forEach(cboStore::addItem);
+            if (oldStore != null) cboStore.setSelectedItem(oldStore);
+            if (cboStore.getSelectedIndex() < 0) cboStore.setSelectedIndex(0);
+            loading = false;
+            filterRows();
+            ready(true);
+        });
+    }
+
+    private static String text(Map<String,Object> row, String key) {
+        return Objects.toString(row.get(key), "");
+    }
+
+    private void filterRows() {
+        if (loading || !admin()) return;
+        String q = txtSearch.getText().strip().toLowerCase(Locale.ROOT);
+        int role = cboRole.getSelectedIndex(), status = cboStatus.getSelectedIndex();
+        tblEmployees.clearSelection();
+        tableModel.setRowCount(0);
+        shown.clear();
+        for (var r : employees) {
+            String code = text(r,"employee_code"), name = text(r,"full_name");
+            String login = text(r,"username"), email = text(r,"email"), phone = text(r,"phone");
+            String store = text(r,"store_name"), job = text(r,"role");
+            boolean locked = "LOCKED".equals(r.get("status"));
+            if (!String.join(" ",code,name,login,email,phone).toLowerCase(Locale.ROOT).contains(q))
+                continue;
+            if (role > 0 && !ROLE_CODES[role].equals(job)) continue;
+            if (status > 0 && status != (locked ? 2 : 1)) continue;
+            if (cboStore.getSelectedIndex() > 0 && !store.equals(cboStore.getSelectedItem())) continue;
+            shown.add(r);
+            int i = Arrays.asList(ROLE_CODES).indexOf(job);
+            tableModel.addRow(new Object[]{r.get("employee_id"),code,name,login,
+                i > 0 ? cboRole.getItemAt(i) : job,store,phone,email,
+                locked ? "Đang khóa" : "Đang hoạt động", "Nhấp đúp để xem"});
+        }
+        lblDataStatus.setText("Hiển thị " + shown.size() + " / " + employees.size() + " nhân viên");
+    }
+
+    private Map<String,Object> selectedRow() {
+        int view = tblEmployees.getSelectedRow();
+        return view < 0 ? null : shown.get(tblEmployees.convertRowIndexToModel(view));
+}
+    private void wireActions() {
+        cboRole.setModel(new DefaultComboBoxModel<>(new String[]{
+            "Tất cả vai trò","Quản trị viên","Bán hàng","Kho","Hậu mãi"}));
+        cboStatus.setModel(new DefaultComboBoxModel<>(new String[]{
+            "Tất cả trạng thái","Đang hoạt động","Đang khóa"}));
+        tblEmployees.setAutoCreateRowSorter(true);
+        tblEmployees.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        ready(false);
+        btnRefresh.setEnabled(admin());
+        btnRefresh.addActionListener(e -> refreshData());
+        cboRole.addActionListener(e -> filterRows());
+        cboStore.addActionListener(e -> filterRows());
+        cboStatus.addActionListener(e -> filterRows());
+        txtSearch.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { filterRows(); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { filterRows(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { filterRows(); }
+        });
+        tblEmployees.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) ready(tblEmployees.isEnabled());
+        });
+        btnAdd.addActionListener(e -> {
+            var dialog = new EmployeeFormDialog(SwingUtilities.getWindowAncestor(this));
+            dialog.setVisible(true);
+            if (dialog.isSaved()) refreshData();
+        });
+        btnEdit.addActionListener(e -> {
+            var row = selectedRow();
+            if (row == null) return;
+            var dialog = new EmployeeEditDialog(SwingUtilities.getWindowAncestor(this), row);
+            dialog.setVisible(true);
+            if (dialog.isSaved()) refreshData();
+        });
+        btnView.addActionListener(e -> viewEmployee());
+        btnToggleStatus.addActionListener(e -> toggleStatus());
+        tblEmployees.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (tblEmployees.isEnabled() && e.getClickCount() == 2
+                        && tblEmployees.rowAtPoint(e.getPoint()) >= 0) viewEmployee();
+            }
+        });
+    }
+
+    private void viewEmployee() {
+        var r = selectedRow();
+        if (r == null) return;
+        JOptionPane.showMessageDialog(this, "Mã NV: " + text(r,"employee_code")
+            + "\nHọ tên: " + text(r,"full_name") + "\nĐăng nhập: " + text(r,"username")
+            + "\nVai trò: " + text(r,"role") + "\nCửa hàng: " + text(r,"store_name")
+            + "\nSĐT: " + text(r,"phone") + "\nEmail: " + text(r,"email")
+            + "\nTrạng thái: " + text(r,"status"));
+    }
+
+    private void toggleStatus() {
+        var r = selectedRow();
+        if (r == null) return;
+        long id = ((Number)r.get("employee_id")).longValue();
+        boolean unlock = "LOCKED".equals(r.get("status"));
+        String action = unlock ? "Mở khóa " : "Khóa ";
+        if (JOptionPane.showConfirmDialog(this, action + text(r,"full_name") + "?",
+                "Xác nhận", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        if (!btnRefresh.isEnabled()) return;
+        UiTask.run(this, btnRefresh, () -> {
+            service.setStatus(id, unlock ? "ACTIVE" : "LOCKED");
+            return true;
+        }, ok -> refreshData());
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private JPanel pnlContent;
-    private JPanel pnlHeading;
-    private JPanel pnlHeadingText;
-    private JLabel lblHeading;
-    private JLabel lblSubtitle;
-    private JButton btnAdd;
-    private JPanel pnlMetrics;
-    private JPanel pnlTotalCard;
-    private JPanel pnlActiveCard;
-    private JPanel pnlLockedCard;
-    private JPanel pnlFilters;
-    private JPanel pnlFilterControls;
-    private JTextField txtSearch;
-    private JComboBox<String> cboRole;
-    private JComboBox<String> cboStore;
-    private JComboBox<String> cboStatus;
-    private JPanel pnlRowActions;
-    private JButton btnRefresh;
-    private JButton btnView;
-    private JButton btnEdit;
-    private JButton btnToggleStatus;
-    private JPanel pnlTable;
-    private JTable tblEmployees;
-    private JPanel pnlFooter;
-    private JLabel lblDataStatus;
-    private JScrollPane scrollPanel;
-    private JScrollPane scrollTable;
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnToggleStatus;
+    private javax.swing.JButton btnView;
+    private javax.swing.JComboBox<String> cboRole;
+    private javax.swing.JComboBox<String> cboStatus;
+    private javax.swing.JComboBox<String> cboStore;
+    private javax.swing.JLabel lblDataStatus;
+    private javax.swing.JLabel lblHeading;
+    private javax.swing.JLabel lblSubtitle;
+    private javax.swing.JPanel pnlActiveCard;
+    private javax.swing.JPanel pnlContent;
+    private javax.swing.JPanel pnlFilterControls;
+    private javax.swing.JPanel pnlFilters;
+    private javax.swing.JPanel pnlFooter;
+    private javax.swing.JPanel pnlHeading;
+    private javax.swing.JPanel pnlHeadingText;
+    private javax.swing.JPanel pnlLockedCard;
+    private javax.swing.JPanel pnlMetrics;
+    private javax.swing.JPanel pnlRowActions;
+    private javax.swing.JPanel pnlTable;
+    private javax.swing.JPanel pnlTotalCard;
+    private javax.swing.JScrollPane scrollPanel;
+    private javax.swing.JScrollPane scrollTable;
+    private javax.swing.JTable tblEmployees;
+    private javax.swing.JTextField txtSearch;
     // End of variables declaration//GEN-END:variables
 }
